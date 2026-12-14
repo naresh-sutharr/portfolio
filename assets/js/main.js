@@ -36,7 +36,7 @@
     const flat = "M0 2S175 1 500 1s500 1 500 1V0H0Z";
     // Text animation
     tl.to(".preloader-heading .load-text, .preloader-heading .cont", {
-      delay: 1,
+      delay: 0.5,
       y: -80,
       opacity: 0,
       duration: 0.6,
@@ -112,8 +112,33 @@
 
   ////////////////////////////////////////////////////
   // 04. offcanvas Menu JS
+  // The panel is `inert` while closed so keyboard and screen-reader users
+  // cannot reach its links; opening removes that and moves focus inside.
+  function setOffcanvasOpen(open) {
+    var area = document.querySelector(".tw-offcanvas-2-area");
+    if (!area) return;
+    area.toggleAttribute("inert", !open);
+    $(".tw-offcanvas-open-btn").attr("aria-expanded", open ? "true" : "false");
+    if (open) {
+      var closeBtn = $(area).find(".tw-offcanvas-2-close-btn:visible").get(0);
+      if (closeBtn) setTimeout(function () { closeBtn.focus(); }, 50);
+    } else {
+      $(".tw-offcanvas-open-btn").trigger("focus");
+    }
+  }
+  $(document).on("keydown", function (e) {
+    if (e.key === "Escape" && $(".tw-offcanvas-2-area").hasClass("opened")) {
+      $(".tw-offcanvas-2-close-btn").first().trigger("click");
+    }
+  });
+  // Close the panel when one of its in-page links is followed.
+  $(".tw-main-menu-mobile").on("click", "a[href^='#']", function () {
+    $(".tw-offcanvas-2-close-btn").first().trigger("click");
+  });
+
   $(".tw-offcanvas-open-btn").on("click", function () {
     $(".tw-offcanvas-2-area").addClass("opened");
+    setOffcanvasOpen(true);
 
     setTimeout(() => {
       $(".tw-text-hover-effect-word").addClass("animated-text");
@@ -127,8 +152,10 @@
       $(".tw-text-hover-effect-word").removeClass("animated-text");
     }, 1200);
 
+    var wasOpen = $(".tw-offcanvas-2-area").hasClass("opened");
     $(".tw-offcanvas-2-area").removeClass("opened");
     $(".body-overlay").removeClass("opened");
+    if (wasOpen) setOffcanvasOpen(false);
   });
 
   ////////////////////////////////////////////////////
@@ -175,11 +202,13 @@
 
   ////////////////////////////////////////////////////
   // 09. Magnific Popup Js
-  $(".open-popup").magnificPopup({
-    type: "iframe",
-    removalDelay: 300,
-    mainClass: "mfp-fade",
-  });
+  if ($.fn.magnificPopup && $(".open-popup").length) {
+    $(".open-popup").magnificPopup({
+      type: "iframe",
+      removalDelay: 300,
+      mainClass: "mfp-fade",
+    });
+  }
 
   ////////////////////////////////////////////////////
   // 10. Counter Js

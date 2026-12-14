@@ -59,6 +59,18 @@
   }
 
   ////////////////////////////////////////////////////
+  // SplitText wraps every character in its own element, so assistive
+  // technology would read the heading letter by letter. Give each element
+  // that is about to be split an aria-label with its original text.
+  document
+    .querySelectorAll(".tw-char-animation, .tw-itm-title, .tw-sub-tilte, .animated-title")
+    .forEach(function (el) {
+      if (!el.hasAttribute("aria-label")) {
+        el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
+      }
+    });
+
+  ////////////////////////////////////////////////////
   // 02. Char SplitText Js
   if ($(window).width() > 576 && $(".tw-char-animation").length > 0) {
     let char_come = gsap.utils.toArray(".tw-char-animation");

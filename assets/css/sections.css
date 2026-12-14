@@ -1,0 +1,770 @@
+/* Experience, Achievements, Hackathons and Certificates sections, plus the
+   certificate viewer. Built from data/*.json by build/sections.mjs.
+   Uses the template's tokens: --heading-font, --body-font, --black,
+   --main-two (brand orange), --main (lime accent on dark). */
+
+.ns-section {
+  --ns-border: hsl(var(--black) / 0.1);
+  --ns-muted: hsl(204 16% 30%);
+}
+
+/* ---------- Section heading ---------- */
+.ns-section-head {
+  max-width: 760px;
+  margin-bottom: 48px;
+}
+
+.ns-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-accessible);
+}
+
+.ns-eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  background: currentColor;
+}
+
+.ns-eyebrow--dark {
+  color: hsl(var(--main));
+}
+
+.ns-eyebrow--dark::before {
+  display: none;
+}
+
+.ns-section-title {
+  font-family: var(--heading-font);
+  font-size: clamp(2.25rem, 1.5rem + 2.5vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: hsl(var(--black));
+  margin-bottom: 16px;
+}
+
+.ns-section-intro {
+  font-size: 1.125rem;
+  color: var(--ns-muted);
+}
+
+/* ---------- Cards ---------- */
+.ns-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--ns-border);
+  border-radius: 16px;
+  padding: clamp(24px, 2vw + 12px, 40px);
+  transition: box-shadow 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+}
+
+.ns-card:hover {
+  border-color: hsl(var(--black) / 0.2);
+  box-shadow: 0 18px 40px -24px hsl(var(--black) / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ns-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.ns-card-title {
+  font-family: var(--heading-font);
+  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: hsl(var(--black));
+}
+
+.ns-text {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: hsl(var(--body));
+  margin-bottom: 16px;
+}
+
+.ns-text--dark {
+  color: hsl(0 0% 100% / 0.85);
+}
+
+.ns-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ns-pills li {
+  padding: 6px 14px;
+  border: 1px solid hsl(var(--black) / 0.15);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--black));
+}
+
+.ns-checklist {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ns-checklist li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 1rem;
+  color: hsl(var(--black));
+}
+
+.ns-checklist i {
+  flex: none;
+  margin-top: 2px;
+  font-size: 1.25rem;
+  color: var(--accent-accessible);
+}
+
+.ns-checklist--compact li {
+  font-size: 0.9375rem;
+}
+
+.ns-actions {
+  margin-top: 28px;
+}
+
+.ns-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 10px 18px;
+  border: 1px solid hsl(var(--black));
+  border-radius: 8px;
+  font-weight: 600;
+  color: hsl(var(--black));
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.ns-link-btn:hover {
+  background: hsl(var(--black));
+  color: #fff;
+}
+
+/* ---------- Experience ---------- */
+.ns-exp-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.ns-exp-card .ns-actions {
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.ns-exp-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.ns-exp-logo {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: hsl(var(--black));
+  padding: 8px;
+}
+
+.ns-exp-logo--text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--heading-font);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ns-exp-role {
+  margin-top: 4px;
+  font-weight: 600;
+  color: var(--accent-accessible);
+}
+
+.ns-exp-shot {
+  display: block;
+  margin: calc(-1 * clamp(24px, 2vw + 12px, 40px));
+  margin-bottom: 24px;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+}
+
+.ns-exp-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Achievement ---------- */
+.ns-achievement {
+  overflow: hidden;
+}
+
+.ns-achievement::before {
+  content: "";
+  position: absolute;
+  inset: auto -10% -40% auto;
+  width: 60vw;
+  max-width: 820px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(var(--main-two) / 0.35), transparent 65%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ns-ranks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 32px 0 16px;
+}
+
+.ns-rank {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border: 1px solid hsl(0 0% 100% / 0.15);
+  border-radius: 16px;
+  background: hsl(0 0% 100% / 0.04);
+}
+
+.ns-rank--primary {
+  border-color: hsl(var(--main-two));
+  background: linear-gradient(140deg, hsl(var(--main-two) / 0.28), hsl(var(--main-two) / 0.06));
+}
+
+.ns-rank-value {
+  font-family: var(--heading-font);
+  font-size: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  color: #fff;
+}
+
+.ns-rank-label {
+  margin-top: 10px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ns-rank-detail {
+  font-size: 0.9375rem;
+  color: hsl(0 0% 100% / 0.75);
+}
+
+.ns-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 28px;
+}
+
+.ns-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  min-width: 150px;
+  padding: 16px 22px;
+  border-radius: 12px;
+  background: hsl(0 0% 100% / 0.08);
+}
+
+.ns-stat dt {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(0 0% 100% / 0.75);
+}
+
+.ns-stat dd {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 2rem;
+  font-weight: 700;
+  color: hsl(var(--main));
+}
+
+.ns-note {
+  margin-bottom: 28px;
+  font-size: 0.875rem;
+  font-style: italic;
+  color: hsl(0 0% 100% / 0.7);
+}
+
+.ns-poster {
+  margin: 0;
+}
+
+.ns-poster img {
+  display: block;
+  width: 100%;
+  height: auto; /* never distorted: intrinsic aspect ratio */
+  border-radius: 16px;
+  box-shadow: 0 30px 60px -30px hsl(var(--main-two) / 0.6);
+}
+
+/* ---------- Hackathon timeline ---------- */
+.ns-timeline {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ns-timeline::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 27px;
+  width: 2px;
+  background: linear-gradient(hsl(var(--main-two)), hsl(var(--black) / 0.1));
+}
+
+.ns-hack {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.ns-hack-index {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: hsl(var(--black));
+  font-family: var(--heading-font);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 0 0 6px #fff;
+}
+
+.ns-hack-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.ns-result {
+  flex: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: hsl(var(--black) / 0.06);
+  color: hsl(var(--black));
+}
+
+.ns-result--finalist {
+  background: hsl(var(--main) / 0.35);
+}
+
+.ns-result--winner {
+  background: var(--accent-accessible);
+  color: #fff;
+}
+
+.ns-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.ns-meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9375rem;
+  color: var(--ns-muted);
+}
+
+.ns-meta i {
+  font-size: 1.125rem;
+  color: hsl(var(--black));
+}
+
+.ns-hack-project {
+  margin-top: 8px;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: hsl(var(--black) / 0.03);
+  border: 1px solid var(--ns-border);
+}
+
+.ns-hack-project-title {
+  margin-bottom: 12px;
+  font-family: var(--heading-font);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: hsl(var(--black));
+}
+
+.ns-hack-project-title span {
+  font-weight: 500;
+  color: var(--ns-muted);
+}
+
+@media (min-width: 992px) {
+  .ns-timeline::before {
+    left: 35px;
+  }
+
+  .ns-hack {
+    grid-template-columns: 72px 1fr;
+    gap: 32px;
+  }
+
+  .ns-hack-index {
+    width: 72px;
+    height: 72px;
+    font-size: 1.5rem;
+  }
+}
+
+/* ---------- Certificates ---------- */
+.ns-cert-group + .ns-cert-group {
+  margin-top: 56px;
+}
+
+.ns-cert-group-title {
+  margin-bottom: 24px;
+  font-family: var(--heading-font);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: hsl(var(--black));
+}
+
+.ns-cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ns-cert-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.ns-cert-thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  background: hsl(var(--black) / 0.04);
+  overflow: hidden;
+}
+
+.ns-cert-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.4s ease;
+}
+
+.ns-cert-card:hover .ns-cert-thumb img {
+  transform: scale(1.03);
+}
+
+.ns-cert-placeholder {
+  font-size: 4rem;
+  color: var(--accent-accessible);
+}
+
+.ns-cert-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 24px;
+}
+
+.ns-cert-body .ns-link-btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.ns-cert-award {
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-accessible);
+}
+
+.ns-cert-title {
+  margin-bottom: 6px;
+  font-family: var(--heading-font);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: hsl(var(--black));
+}
+
+.ns-cert-issuer {
+  margin-bottom: 20px;
+  font-size: 0.9375rem;
+  color: var(--ns-muted);
+}
+
+/* ---------- Certificate viewer ---------- */
+html.ns-viewer-open {
+  overflow: hidden;
+}
+
+.ns-viewer {
+  /* The template resets margins on every element, which breaks the browser's
+     default centering of modal dialogs; restore it explicitly. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1200px, 100vw - 24px);
+  max-width: none;
+  height: min(92vh, 100dvh - 24px);
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: #0b0d10;
+  color: #fff;
+  overflow: hidden;
+}
+
+.ns-viewer::backdrop {
+  background: rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(4px);
+}
+
+.ns-viewer-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ns-viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.ns-viewer-heading {
+  min-width: 0;
+}
+
+.ns-viewer-title {
+  font-family: var(--heading-font);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ns-viewer-meta {
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.ns-viewer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ns-viewer-zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ns-viewer-zoom[hidden] {
+  display: none;
+}
+
+.ns-viewer-zoom-label {
+  min-width: 48px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ns-viewer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  font-size: 1.125rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+.ns-viewer-btn:hover {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+
+.ns-viewer-btn--text {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.ns-viewer-btn--accent {
+  border-color: var(--accent-accessible);
+  background: var(--accent-accessible);
+}
+
+.ns-viewer-btn--accent:hover {
+  background: hsl(19 100% 34%);
+}
+
+.ns-viewer-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none; /* gestures handled in certificates.js */
+  cursor: zoom-in;
+}
+
+.ns-viewer-stage.is-zoomed {
+  cursor: grab;
+}
+
+.ns-viewer[data-kind="pdf"] .ns-viewer-stage {
+  cursor: auto;
+  touch-action: auto;
+}
+
+.ns-viewer-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.ns-viewer-pdf {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.ns-viewer-img[hidden],
+.ns-viewer-pdf[hidden],
+.ns-viewer-pdf-fallback[hidden] {
+  display: none;
+}
+
+.ns-viewer-pdf-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.ns-viewer-hint {
+  padding: 8px 18px 12px;
+  font-size: 0.8125rem;
+  text-align: center;
+  color: rgb(255 255 255 / 0.7);
+}
+
+.ns-viewer[data-kind="pdf"] .ns-viewer-hint {
+  display: none;
+}
+
+@media (max-width: 575px) {
+  .ns-viewer {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+
+  .ns-viewer-btn--text span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+
+/* ---------- About: professional identity line ---------- */
+.ns-identity {
+  font-family: var(--heading-font);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: hsl(var(--black));
+}
+
+/* Comfortable line length on wide screens */
+.ns-hack-card .ns-text,
+.ns-achievement-body .ns-text {
+  max-width: 900px;
+}

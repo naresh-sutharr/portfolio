@@ -1,0 +1,104 @@
+{
+  "_comment": "Hackathon journey, rendered by `npm run build`. `result` must be one of: Participant, Finalist, Winner, and must match what the certificate or organizer says. Add `date` (YYYY-MM-DD) when known. `certificate` is the id of an entry in certificates.json.",
+  "items": [
+    {
+      "id": "adobe-university-hackathon",
+      "name": "Adobe University Hackathon",
+      "organizers": [
+        "Adobe",
+        "Unstop"
+      ],
+      "location": null,
+      "date": null,
+      "team": null,
+      "result": "Participant",
+      "description": "Participated in the Adobe University Hackathon, gaining practical experience in rapid prototyping, architecture decisions, problem-solving, clean coding and shipping functional solutions under strict deadlines.",
+      "certificate": "cert-adobe-university-hackathon"
+    },
+    {
+      "id": "odoo-parul-hackathon-2026",
+      "name": "Odoo × Parul University Hackathon 2026",
+      "organizers": [
+        "Odoo",
+        "Parul University"
+      ],
+      "location": "Odoo India HQ, Gandhinagar",
+      "date": null,
+      "team": [
+        "Ganpati Kumar",
+        "Parth Tuptewar"
+      ],
+      "result": "Participant",
+      "description": "A 24-hour build at Odoo India HQ: we took an ambitious concept from raw architecture to a working product, defended our data model in front of mentors and debugged edge cases through the night as a team.",
+      "project": {
+        "name": "PeoplePay360",
+        "tagline": "Enterprise HR & Payroll Ecosystem",
+        "tech": [
+          "React",
+          "TypeScript",
+          "Tailwind CSS"
+        ],
+        "features": [
+          "Connected employee lifecycle: profiles, attendance and leave balances linked to active contracts",
+          "Attendance and leave management",
+          "Two-step payroll wizard with batch payroll creation",
+          "Dynamic salary rules for Basic, HRA, PF and Loss of Pay (LOP)",
+          "Payroll anomaly alerts, such as missing bank or IFSC details",
+          "Executive payroll insights",
+          "Printable PDF payslips"
+        ]
+      },
+      "certificate": "cert-odoo-parul-hackathon-2026"
+    },
+    {
+      "id": "sih-2026-internal",
+      "name": "Smart India Hackathon 2026 — Internal Hackathon",
+      "organizers": [],
+      "location": "Parul University",
+      "date": null,
+      "team": null,
+      "result": "Participant",
+      "description": "Built, broke and fixed things on the fly with my team, collaborating on rapid prototyping and practical problem-solving to ship a working prototype under strict time limits.",
+      "certificate": "cert-sih-2026-internal"
+    },
+    {
+      "id": "hackindia-spark-12",
+      "name": "HackIndia Spark-12 — North India Region",
+      "organizers": [
+        "HackIndia"
+      ],
+      "location": "Poornima Institute of Engineering & Technology, Jaipur",
+      "date": null,
+      "team": "Team Google",
+      "result": "Participant",
+      "description": "From late-night brainstorming to fixing last-minute bugs right before the presentation: brainstorming, implementation, debugging and presenting a prototype under time pressure.",
+      "certificate": "cert-hackindia-spark-12"
+    },
+    {
+      "id": "hackindia-spark-6",
+      "name": "HackIndia Spark 6 — NCR Central Region",
+      "organizers": [
+        "HackIndia"
+      ],
+      "location": "NIT Delhi",
+      "date": null,
+      "team": "Team SIC",
+      "result": "Participant",
+      "description": "Hours of brainstorming, troubleshooting and building alongside other developers, with practical experience in teamwork, technical problem-solving, live debugging and rapid development.",
+      "certificate": "cert-hackindia-spark-6"
+    },
+    {
+      "id": "environment-hackathon-2026",
+      "name": "Environment Hackathon 2026",
+      "organizers": [
+        "Parul University"
+      ],
+      "location": "Parul University, Vadodara",
+      "date": "2026-06-05",
+      "team": null,
+      "result": "Participant",
+      "description": "Participated as a first-year B.Tech student, focusing on sustainability, innovation, problem-solving and technology-driven solutions.",
+      "certificate": "cert-environment-hackathon-2026"
+    }
+  ]
+}

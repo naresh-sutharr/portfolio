@@ -1,0 +1,21 @@
+{
+  "_comment": "Achievement highlight, rendered by `npm run build`. Set `poster` to the poster image path (e.g. assets/images/achievements/hackindia-poster.png) once it is added; the build makes an optimized copy and shows it.",
+  "hackindia": {
+    "title": "HackIndia Leaderboard",
+    "eyebrow": "Achievement",
+    "badges": [
+      { "value": "#3", "label": "Global Rank", "detail": "on HackIndia" },
+      { "value": "#1", "label": "Parul University", "detail": "on HackIndia" }
+    ],
+    "stats": [
+      { "value": "3,640", "label": "XP" },
+      { "value": "Level 7", "label": "Contributor" }
+    ],
+    "description": "Ranked #3 globally and #1 at Parul University on HackIndia. Every project and every challenge teaches me something new: the goal isn't just to rank higher, but to build things that actually matter.",
+    "note": "Rankings as shown on my HackIndia profile at the time of the achievement; leaderboard positions change over time.",
+    "profileUrl": "https://lnkd.in/dytWGwn6",
+    "profileLabel": "View HackIndia Profile",
+    "poster": null,
+    "posterAlt": "HackIndia achievement poster: #3 global rank and #1 at Parul University"
+  }
+}

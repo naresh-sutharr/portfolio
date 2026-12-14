@@ -3,13 +3,17 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co; form-action https://formsubmit.co; frame-src 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#000000" />
     <meta name="description"
         content="Official portfolio of Naresh Suthar, a Computer Science Engineering student at Parul University. Full Stack MERN Developer building scalable web applications." />
     <meta name="keywords"
         content="Naresh Suthar, Naresh Suthar Parul University, Naresh Suthar Odoo, Naresh Portfolio, Naresh Suthar Portfolio, Full Stack Developer, MERN Stack Developer, Software Engineer, Vadodara" />
-    <meta name="robots" content="INDEX,FOLLOW" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Naresh Suthar" />
     <link rel="canonical" href="https://nareshsuthar.me/" />
     
     <!-- Open Graph & Social Media -->
@@ -18,6 +22,15 @@
     <meta property="og:description" content="Computer Science Engineering student at Parul University specializing in MERN Stack and full-stack web development." />
     <meta property="og:url" content="https://nareshsuthar.me/" />
     <meta property="og:image" content="https://nareshsuthar.me/logo.png" />
+    <meta property="og:image:width" content="630" />
+    <meta property="og:image:height" content="667" />
+    <meta property="og:image:alt" content="Naresh Suthar logo" />
+    <meta property="og:site_name" content="Naresh Suthar" />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Naresh Suthar | Full Stack Developer Portfolio" />
+    <meta name="twitter:description" content="Full-stack developer, Co-Founder of Groww-It and Computer Science Engineering student at Parul University." />
+    <meta name="twitter:image" content="https://nareshsuthar.me/logo.png" />
 
     <!-- Schema Markup for Google SEO -->
     <script type="application/ld+json">
@@ -31,9 +44,16 @@
         "name": "Parul University"
       },
       "jobTitle": "Full Stack Developer",
+      "worksFor": {
+        "@type": "Organization",
+        "name": "Groww-It",
+        "url": "https://groww-it.com/"
+      },
+      "image": "https://nareshsuthar.me/logo.png",
       "sameAs": [
         "https://github.com/naresh-sutharr",
-        "https://linkedin.com/in/naresh-suthar-579b00365/"
+        "https://linkedin.com/in/naresh-suthar-579b00365/",
+        "https://www.instagram.com/also_naresh/"
       ]
     }
     </script>
@@ -41,44 +61,21 @@
     <!-- Title -->
     <title>Naresh Suthar | Full Stack Developer | Parul University</title>
     <!-- Favicon -->
-    <link rel="icon" href="logo.png" type="image/png" />
-    <!-- Bootstrap -->
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css" />
-    <!-- Swiper Bundle -->
-    <link rel="stylesheet" href="assets/css/swiper-bundle.css" />
-    <!-- Magnific Popup -->
-    <link rel="stylesheet" href="assets/css/magnific-popup.css" />
-    <!-- aos -->
-    <link rel="stylesheet" href="assets/css/aos.css" />
-    <!-- Main css -->
-    <link rel="stylesheet" href="assets/css/main.css" />
-
-    <style class="portfolio-three-item-fix">
-        @media (min-width: 992px) {
-            .portfolio-three-wrapper .portfolio-three-item {
-                width: 48% !important;
-                max-width: none !important;
-            }
-
-            .portfolio-three-item:nth-child(even) {
-                margin-top: 250px !important;
-                /* Reduced from 617px to decrease vertical gap between staggered items */
-            }
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        #projects {
-            scroll-margin-top: 120px;
-        }
-    </style>
+    <link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <!-- Fonts used above the fold -->
+    <link rel="preload" href="assets/fonts/phudu-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- LCP image -->
+    <link rel="preload" href="assets/images/shapes/banner-three-man.webp" as="image" type="image/webp" fetchpriority="high" />
+    <!-- Styles: built from assets/css/*.css by `npm run build` -->
+    <link rel="stylesheet" href="assets/css/styles.min.css" />
 </head>
 
 <body class="tw-magic-cursor">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <!--==================== Preloader Start ====================-->
-    <div class="preloader">
+    <div class="preloader" aria-hidden="true">
         <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
             <path id="preloaderSvg" d="M0,1005S175,995,500,995s500,5,500,5V0H0Z"></path>
         </svg>
@@ -97,15 +94,15 @@
     <!--==================== Preloader End ====================-->
 
     <!--==================== Overlay Start ====================-->
-    <div class="overlay"></div>
+    <div class="overlay" aria-hidden="true"></div>
     <!--==================== Overlay End ====================-->
 
     <!--==================== Sidebar Overlay End ====================-->
-    <div class="side-overlay"></div>
+    <div class="side-overlay" aria-hidden="true"></div>
     <!--==================== Sidebar Overlay End ====================-->
 
     <!--==================== Begin Magic Cursor Start ====================-->
-    <div id="magic-cursor">
+    <div id="magic-cursor" aria-hidden="true">
         <div id="ball"></div>
     </div>
     <!--==================== Begin Magic Cursor End ====================-->
@@ -116,8 +113,8 @@
 
     <!-- ==================== Scroll to Top End Here ==================== -->
     <div class="back-to-top-wrapper">
-        <button id="back_to_top" type="button" class="back-to-top-btn">
-            <svg width="12" height="7" viewBox="0 0 12 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <button id="back_to_top" type="button" class="back-to-top-btn" aria-label="Back to top">
+            <svg width="12" height="7" viewBox="0 0 12 7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M11 6L6 1L1 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
                     stroke-linejoin="round" />
             </svg>
@@ -126,18 +123,18 @@
     <!-- ==================== Scroll to Top End Here ==================== -->
 
     <!-- ==================== Offcanvus Mobile Menu Start Here ==================== -->
-    <div class="tw-offcanvas-2-area p-relative">
+    <div class="tw-offcanvas-2-area p-relative" id="site-menu" inert>
         <div class="tw-offcanvas-2-bg is-left left-box"></div>
         <div class="tw-offcanvas-2-bg is-right right-box d-none d-md-block"></div>
         <div class="tw-offcanvas-2-wrapper">
             <div class="tw-offcanvas-2-left left-box">
                 <div class="tw-offcanvas-2-left-wrap d-flex justify-content-between align-items-center">
                     <div class="twoffcanvas__logo">
-                        <a class="logo-1" href="index.html"><img src="assets/images/logo/logo.png"
-                                alt="Naresh Suthar Logo" /></a>
+                        <a class="logo-1" href="./"><img src="assets/images/logo/logo.png"
+                                alt="Naresh Suthar - Home" width="240" height="60" /></a>
                     </div>
                     <div class="tw-offcanvas-2-close d-md-none text-end">
-                        <button class="tw-offcanvas-2-close-btn tw-offcanvas-2-close-btn">
+                        <button type="button" class="tw-offcanvas-2-close-btn" aria-label="Close menu">
                             <span class="text">
                                 <span class="text-white">close</span>
                             </span>
@@ -163,7 +160,7 @@
             </div>
             <div class="tw-offcanvas-2-right right-box d-none d-md-block p-relative">
                 <div class="tw-offcanvas-2-close text-end">
-                    <button class="tw-offcanvas-2-close-btn">
+                    <button type="button" class="tw-offcanvas-2-close-btn" aria-label="Close menu">
                         <span class="text">
                             <span>close</span>
                         </span>
@@ -183,21 +180,20 @@
                 <div class="tw-offcanvas-2-right-inner d-flex flex-column justify-content-between h-100">
                     <div class="twoffcanvas__contact-info">
                         <div class="twoffcanvas__contact-title">
-                            <h5 class="text-white">Contact us</h5>
+                            <p class="h5 text-white">Contact me</p>
                         </div>
                         <ul>
                             <li>
-                                <span class="text-main-two-600 tw-text-xl"><i class="ph ph-map-pin-line"></i></span>
-                                <a class="text-white" href="https://www.google.com/maps/@23.8223586,90.3661283,15z"
-                                    target="_blank">Rajasthan, India</a>
+                                <span class="text-main-two-600 tw-text-xl" aria-hidden="true"><i class="ph ph-map-pin-line"></i></span>
+                                <a class="text-white" href="https://www.google.com/maps/search/?api=1&amp;query=Rajasthan%2C%20India"
+                                    target="_blank" rel="noopener noreferrer">Rajasthan, India</a>
                             </li>
                             <li>
-                                <span class="text-main-two-600 tw-text-xl"><i class="ph ph-envelope"></i></span>
-                                <a class="text-white" href="mailto:ns680578@gmail.com"><span
-                                        class="__cf_email__">ns680578@gmail.com</span></a>
+                                <span class="text-main-two-600 tw-text-xl" aria-hidden="true"><i class="ph ph-envelope"></i></span>
+                                <a class="text-white" href="mailto:ns680578@gmail.com">ns680578@gmail.com</a>
                             </li>
                             <li>
-                                <span class="text-main-two-600 tw-text-xl"><i class="ph ph-phone-call"></i></span>
+                                <span class="text-main-two-600 tw-text-xl" aria-hidden="true"><i class="ph ph-phone-call"></i></span>
                                 <a class="text-white" href="tel:+918764361145">+91 87643 61145</a>
                             </li>
                         </ul>
@@ -205,24 +201,24 @@
                     <div class="footer-social" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
                         <ul class="tw-gap-2">
                             <li>
-                                <a href="https://github.com/naresh-sutharr" target="_blank">
-                                    <span class="active-media d-flex align-items-center tw-gap-1">GITHUB <i
+                                <a href="https://github.com/naresh-sutharr" target="_blank" rel="noopener noreferrer">
+                                    <span class="active-media d-flex align-items-center tw-gap-1">GITHUB <i aria-hidden="true"
                                             class="ph ph-arrow-bend-up-right"></i></span>
-                                    <span class="hover-media"><i class="ph ph-github-logo"></i></span>
+                                    <span class="hover-media" aria-hidden="true"><i class="ph ph-github-logo"></i></span>
                                 </a>
                             </li>
                             <li>
-                                <a href="https://www.linkedin.com/in/naresh-suthar-579b00365/" target="_blank">
-                                    <span class="active-media d-flex align-items-center tw-gap-1">LINKEDIN <i
+                                <a href="https://www.linkedin.com/in/naresh-suthar-579b00365/" target="_blank" rel="noopener noreferrer">
+                                    <span class="active-media d-flex align-items-center tw-gap-1">LINKEDIN <i aria-hidden="true"
                                             class="ph ph-arrow-bend-up-right"></i></span>
-                                    <span class="hover-media"><i class="ph ph-linkedin-logo"></i></span>
+                                    <span class="hover-media" aria-hidden="true"><i class="ph ph-linkedin-logo"></i></span>
                                 </a>
                             </li>
                             <li>
-                                <a href="https://www.instagram.com/also_naresh/" target="_blank">
-                                    <span class="active-media d-flex align-items-center tw-gap-1">INSTAGRAM <i
+                                <a href="https://www.instagram.com/also_naresh/" target="_blank" rel="noopener noreferrer">
+                                    <span class="active-media d-flex align-items-center tw-gap-1">INSTAGRAM <i aria-hidden="true"
                                             class="ph ph-arrow-bend-up-right"></i></span>
-                                    <span class="hover-media"><i class="ph ph-instagram-logo"></i></span>
+                                    <span class="hover-media" aria-hidden="true"><i class="ph ph-instagram-logo"></i></span>
                                 </a>
                             </li>
                         </ul>
@@ -236,12 +232,12 @@
     <!-- ==================== Header Start Here ==================== -->
     <header class="header header-two header-three tw-transition-all tw-z-99 position-relative">
         <div class="container tw-container-1800-px">
-            <nav class="d-flex align-items-center justify-content-between position-relative">
+            <nav class="d-flex align-items-center justify-content-between position-relative" aria-label="Main">
                 <!-- Logo Start -->
                 <div class="header-three-logo tw-rounded-md">
-                    <a href="index.html" class="link">
-                        <img src="assets/images/logo/logo-secendary.png" alt="Naresh Suthar Logo"
-                            class="max-w-200-px" />
+                    <a href="./" class="link">
+                        <img src="assets/images/logo/logo-secendary.png" alt="Naresh Suthar - Home"
+                            class="max-w-200-px" width="240" height="60" />
                     </a>
                 </div>
                 <!-- Logo End  -->
@@ -251,18 +247,18 @@
                     <ul class="d-flex tw-gap-205">
                         <li>
                             <a class="tw-w-13 tw-h-13 lh-1 d-inline-flex justify-content-center align-items-center text-heading tw-text-xl tw-rounded-md"
-                                href="https://github.com/naresh-sutharr" target="_blank"><i
-                                    class="ph-bold ph-github-logo"></i></a>
+                                href="https://github.com/naresh-sutharr" target="_blank" rel="noopener noreferrer"
+                                aria-label="Naresh Suthar on GitHub"><i class="ph-bold ph-github-logo" aria-hidden="true"></i></a>
                         </li>
                         <li>
                             <a class="tw-w-13 tw-h-13 lh-1 d-inline-flex justify-content-center align-items-center text-heading tw-text-xl tw-rounded-md"
-                                href="https://www.instagram.com/also_naresh/" target="_blank"><i
-                                    class="ph-bold ph-instagram-logo"></i></a>
+                                href="https://www.instagram.com/also_naresh/" target="_blank" rel="noopener noreferrer"
+                                aria-label="Naresh Suthar on Instagram"><i class="ph-bold ph-instagram-logo" aria-hidden="true"></i></a>
                         </li>
                         <li>
                             <a class="tw-w-13 tw-h-13 lh-1 d-inline-flex justify-content-center align-items-center text-heading tw-text-xl tw-rounded-md"
-                                href="https://www.linkedin.com/in/naresh-suthar-579b00365/" target="_blank"><i
-                                    class="ph-bold ph-linkedin-logo"></i></a>
+                                href="https://www.linkedin.com/in/naresh-suthar-579b00365/" target="_blank" rel="noopener noreferrer"
+                                aria-label="Naresh Suthar on LinkedIn"><i class="ph-bold ph-linkedin-logo" aria-hidden="true"></i></a>
                         </li>
                     </ul>
                 </div>
@@ -272,12 +268,15 @@
                 <div class="header-menu d-none">
                     <!-- Nav menu Start -->
                     <div class="main-menu">
-                        <nav class="tw-main-menu-content">
+                        <nav class="tw-main-menu-content" aria-label="Site menu">
                             <ul>
-                                <li><a href="index.html">Home</a></li>
-                                <li><a href="#about">About Us</a></li>
+                                <li><a href="./">Home</a></li>
+                                <li><a href="#about">About Me</a></li>
                                 <li><a href="#services">Services</a></li>
+                                <li><a href="#experience">Experience</a></li>
                                 <li><a href="#projects">Portfolio</a></li>
+                                <li><a href="#achievements">Achievements</a></li>
+                                <li><a href="#hackathons">Hackathons</a></li>
                                 <li><a href="#contact">Contact</a></li>
                             </ul>
                         </nav>
@@ -293,10 +292,10 @@
 
                     <!-- Menu Button Start  -->
                     <div class="header-three-menu">
-                        <button
+                        <button type="button" aria-label="Open menu" aria-controls="site-menu" aria-expanded="false"
                             class="tw-offcanvas-open-btn tw-w-13 tw-h-13 lh-1 d-inline-flex justify-content-center align-items-center tw-transition-3 tw-rounded-md">
                             <span><img class="tw-transition-3" src="assets/images/icons/header-three-toggle.svg"
-                                    alt="toggle" /></span>
+                                    alt="" width="18" height="18" /></span>
                         </button>
                     </div>
                     <!-- Menu Button End  -->
@@ -319,55 +318,57 @@
     <!-- ==================== Header End Here ==================== -->
     <div id="smooth-wrapper">
         <div id="smooth-content">
+            <main id="main-content" tabindex="-1">
             <section class="banner-three-area">
                 <div class="container tw-container-1800-px">
                     <div class="row">
                         <div class="col-xl-12">
                             <div class="banner-three-wrapper position-relative z-1">
                                 <div class="banner-three-man position-absolute start-50 translate-middle-x">
-                                    <img src="assets/images/shapes/banner-three-man.png" alt="man"
+                                    <img src="assets/images/shapes/banner-three-man.webp" alt="Naresh Suthar"
+                                        width="469" height="532" fetchpriority="high"
                                         style="transform: scale(1.15); transform-origin: bottom center;" />
                                 </div>
                                 <h1 class="banner-three-title text-black tw-mb-30"
-                                    style="white-space: nowrap; font-size: clamp(3rem, 13vw, 220px);">Naresh Suthar</h1>
+                                    style="white-space: nowrap; font-size: clamp(2.5rem, 13vw, 220px);">Naresh Suthar</h1>
                                 <div
                                     class="banner-three-wrap d-flex justify-content-between align-items-end position-relative z-1">
                                     <div class="banner-three-left tw-rounded-lg" data-aos="fade-up"
                                         data-aos-duration="1000" data-aos-delay="200">
                                         <h2 class="banner-three-left-title tw-text-3xl tw-mb-6">
                                             Hello! I'm Naresh <br />
-                                            a full stack developer and software engineer.
+                                            a full-stack developer and Co-Founder of Groww-It.
                                         </h2>
                                         <div class="banner-three-list">
                                             <ul>
                                                 <li
                                                     class="tw-text-lg fw-medium d-inline-flex align-items-center tw-gap-2 tw-mb-4">
-                                                    <span><img src="assets/images/icons/banner-three-pluse.svg"
-                                                            alt="pluse" /></span>
+                                                    <span aria-hidden="true"><img src="assets/images/icons/banner-three-pluse.svg"
+                                                            alt="" width="18" height="18" /></span>
                                                     Web Development
                                                 </li>
                                                 <li
                                                     class="tw-text-lg fw-medium d-inline-flex align-items-center tw-gap-2 tw-mb-4">
-                                                    <span><img src="assets/images/icons/banner-three-pluse.svg"
-                                                            alt="pluse" /></span>
+                                                    <span aria-hidden="true"><img src="assets/images/icons/banner-three-pluse.svg"
+                                                            alt="" width="18" height="18" /></span>
                                                     Backend Development
                                                 </li>
                                                 <li
                                                     class="tw-text-lg fw-medium d-inline-flex align-items-center tw-gap-2 tw-mb-4">
-                                                    <span><img src="assets/images/icons/banner-three-pluse.svg"
-                                                            alt="pluse" /></span>
+                                                    <span aria-hidden="true"><img src="assets/images/icons/banner-three-pluse.svg"
+                                                            alt="" width="18" height="18" /></span>
                                                     API Integration
                                                 </li>
                                                 <li
                                                     class="tw-text-lg fw-medium d-inline-flex align-items-center tw-gap-2 tw-mb-4">
-                                                    <span><img src="assets/images/icons/banner-three-pluse.svg"
-                                                            alt="pluse" /></span>
+                                                    <span aria-hidden="true"><img src="assets/images/icons/banner-three-pluse.svg"
+                                                            alt="" width="18" height="18" /></span>
                                                     Database Architecture
                                                 </li>
                                                 <li
                                                     class="tw-text-lg fw-medium d-inline-flex align-items-center tw-gap-2 tw-mb-4">
-                                                    <span><img src="assets/images/icons/banner-three-pluse.svg"
-                                                            alt="pluse" /></span>
+                                                    <span aria-hidden="true"><img src="assets/images/icons/banner-three-pluse.svg"
+                                                            alt="" width="18" height="18" /></span>
                                                     DevOps & Deployment
                                                 </li>
                                             </ul>
@@ -375,9 +376,9 @@
                                     </div>
                                     <div class="banner-three-center text-center" data-aos="fade-up"
                                         data-aos-duration="1000" data-aos-delay="200">
-                                        <h3 class="banner-three-center-title tw-text-120">
+                                        <p class="h3 banner-three-center-title tw-text-120">
                                             Robust, scalable, and secure web applications.
-                                        </h3>
+                                        </p>
                                         <div class="banner-three-button">
                                             <a class="tw-hover-btn bg-black text-white fw-bold tw-py-4 tw-px-10 d-inline-block hover-text-white text-uppercase tw-rounded-lg"
                                                 href="#projects">
@@ -389,21 +390,19 @@
                                     <div class="banner-three-right tw-rounded-lg" data-aos="fade-up"
                                         data-aos-duration="1000" data-aos-delay="300">
                                         <div class="banner-three-counter-item tw-rounded-md tw-mb-4 position-relative">
-                                            <h4
-                                                class="banner-three-counter-title tw-text-101 fw-semibold font-heading text-heading tw-mb-2 lh-1">
+                                            <p class="h4 banner-three-counter-title tw-text-101 fw-semibold font-heading text-heading tw-mb-2 lh-1">
                                                 <span class="purecounter font-heading" data-purecounter-duration="2"
                                                     data-purecounter-end="100"></span>%
-                                            </h4>
+                                            </p>
                                             <p class="banner-three-counter-paragraph tw-text-lg fw-medium text-heading">
                                                 On-Time Completion
                                             </p>
                                         </div>
                                         <div class="banner-three-counter-item tw-rounded-md tw-mb-4 ms-auto bg-black">
-                                            <h4
-                                                class="banner-three-counter-title tw-text-101 fw-semibold font-heading text-white tw-mb-2 lh-1">
+                                            <p class="h4 banner-three-counter-title tw-text-101 fw-semibold font-heading text-white tw-mb-2 lh-1">
                                                 <span class="purecounter font-heading" data-purecounter-duration="4"
                                                     data-purecounter-end="15"></span>+
-                                            </h4>
+                                            </p>
                                             <p class="banner-three-counter-paragraph tw-text-lg fw-medium text-white">
                                                 Production Projects
                                             </p>
@@ -412,30 +411,29 @@
                                             <div class="d-flex align-items-center tw-mb-2">
                                                 <div
                                                     class="tw-w-9 tw-h-9 rounded-circle overflow-hidden tw-duration-300 hover-scale-2 tw-hover-z-9 position-relative z-1 border border-2 border-white">
-                                                    <img src="assets/images/thumbs/team-img1.png" alt="Client Image"
+                                                    <img src="assets/images/thumbs/team-img1.webp" alt="" width="52" height="52"
                                                         class="w-100 h-100 object-fit-cover" />
                                                 </div>
                                                 <div
                                                     class="tw-w-9 tw-h-9 rounded-circle overflow-hidden tw-duration-300 hover-scale-2 tw-hover-z-9 position-relative z-2 tw--ms-16-px z-1 border border-2 border-white">
-                                                    <img src="assets/images/thumbs/team-img2.png" alt="Client Image"
+                                                    <img src="assets/images/thumbs/team-img2.webp" alt="" width="52" height="52"
                                                         class="w-100 h-100 object-fit-cover" />
                                                 </div>
                                                 <div
                                                     class="tw-w-9 tw-h-9 rounded-circle overflow-hidden tw-duration-300 hover-scale-2 tw-hover-z-9 position-relative z-3 tw--ms-16-px z-1 border border-2 border-white">
-                                                    <img src="assets/images/thumbs/team-img3.png" alt="Client Image"
+                                                    <img src="assets/images/thumbs/team-img3.webp" alt="" width="52" height="52"
                                                         class="w-100 h-100 object-fit-cover" />
                                                 </div>
                                                 <div
                                                     class="tw-w-9 tw-h-9 rounded-circle overflow-hidden tw-duration-300 hover-scale-2 tw-hover-z-9 position-relative z-3 tw--ms-16-px z-1 border border-2 border-white">
-                                                    <img src="assets/images/thumbs/team-img4.png" alt="Client Image"
+                                                    <img src="assets/images/thumbs/team-img4.webp" alt="" width="52" height="52"
                                                         class="w-100 h-100 object-fit-cover" />
                                                 </div>
                                             </div>
-                                            <h4
-                                                class="banner-three-counter-title tw-text-101 fw-semibold font-heading text-heading tw-mb-2 lh-1">
+                                            <p class="h4 banner-three-counter-title tw-text-101 fw-semibold font-heading text-heading tw-mb-2 lh-1">
                                                 <span class="purecounter font-heading" data-purecounter-duration="3"
                                                     data-purecounter-end="5"></span>+
-                                            </h4>
+                                            </p>
                                             <p class="banner-three-counter-paragraph tw-text-lg fw-medium text-heading">
                                                 Freelance Deliveries
                                             </p>
@@ -443,8 +441,8 @@
                                     </div>
                                     <div
                                         class="banner-three-line-shape position-absolute start-50 translate-middle-x z-n1">
-                                        <img src="assets/images/shapes/banner-three-shape.png" alt="shape" />
-                                        <div class="banner-three-carcel-shape">
+                                        <img src="assets/images/shapes/banner-three-shape.png" alt="" width="1770" height="180" />
+                                        <div class="banner-three-carcel-shape" aria-hidden="true">
                                             <div><span></span></div>
                                         </div>
                                     </div>
@@ -474,13 +472,18 @@
                                 <div class="about-three-thumb w-100 tw-clip-anim tw-rounded-lg" data-aos="fade-up"
                                     data-aos-duration="1000" data-aos-delay="200">
                                     <img class="tw-anim-img w-100 tw-rounded-lg" data-animate="true"
-                                        src="assets/images/thumbs/about-three-thumb.jpg" alt="thumb" />
+                                        src="assets/images/thumbs/about-three-thumb.webp" alt="Naresh Suthar"
+                                        width="970" height="1280" loading="lazy" decoding="async" />
                                 </div>
                             </div>
                             <div class="col-xl-6">
                                 <div class="about-three-right" data-aos="fade-up" data-aos-duration="1000"
                                     data-aos-delay="300">
                                     <div>
+                                        <p class="ns-identity tw-mb-8">
+                                            Full-Stack Developer <span aria-hidden="true">·</span> Co-Founder at Groww-It
+                                            <span aria-hidden="true">·</span> Student Developer <span aria-hidden="true">·</span> Hackathon Participant
+                                        </p>
                                         <p class="tw-text-xl tw-mb-10">
                                             I’m a passionate full-stack developer focused on building
                                             modern, robust web applications. I blend architectural design
@@ -500,11 +503,19 @@
                                             collaborative approach ensures each project is built on solid
                                             foundations, meeting all business objectives and performance standards.
                                         </p>
+                                        <p class="tw-text-xl tw-mb-10">
+                                            Alongside my B.Tech in Computer Science at Parul University, I co-founded
+                                            <a class="text-accent-accessible fw-semibold" href="#experience">Groww-It</a>, a web studio
+                                            that builds websites, web apps and local search presence for growing businesses. I
+                                            compete in <a class="text-accent-accessible fw-semibold" href="#hackathons">hackathons</a>,
+                                            shipping working prototypes with my teams under tight deadlines, and I keep learning by
+                                            building real products and collaborating with other developers.
+                                        </p>
                                     </div>
                                     <div class="about-three-counter d-inline-block">
                                         <div class="tw-hover-btn-wrapper d-inline-block">
                                             <a class="tw-btn-circle tw-hover-btn-item tw-hover-btn tw-w-160-px tw-h-160-px lh-1 d-inline-flex justify-content-center align-items-center rounded-circle position-relative overflow-hidden border border-1 border-neutral-200"
-                                                href="about.html">
+                                                href="#projects">
                                                 <span class="d-flex flex-column justify-content-center">
                                                     <span
                                                         class="tw-btn-circle-icon text-heading tw-text-8 tw-transition-3 font-heading fw-medium">2+</span>
@@ -547,41 +558,43 @@
                 </div>
                 <div>
                     <img class="about-three-shape position-absolute start-0 w-100"
-                        src="assets/images/shapes/about-three-shape.png" alt="shape" />
+                        src="assets/images/shapes/about-three-shape.png" alt="" width="1920" height="183"
+                        loading="lazy" decoding="async" />
                 </div>
             </section>
             <!-- ======================== Marquee section start =========================== -->
-            <div class="marquee tw-pt-17 bg-black">
+            <div class="marquee tw-pt-17 bg-black" aria-hidden="true">
                 <div class="marquee_left d-flex align-items-center justify-content-between tw-gap-16 overflow-hidden">
                     <div>
-                        <h2 class="marquee-two-title marquee-three-title text-uppercase text-white">
+                        <p class="h2 marquee-two-title marquee-three-title text-uppercase text-white">
                             Services <span class="text-white">-</span>
-                        </h2>
+                        </p>
                     </div>
                     <div>
-                        <h2 class="marquee-two-title marquee-three-title text-uppercase text-stroke">
+                        <p class="h2 marquee-two-title marquee-three-title text-uppercase text-stroke">
                             Services <span class="text-white">-</span>
-                        </h2>
+                        </p>
                     </div>
                     <div>
-                        <h2 class="marquee-two-title marquee-three-title text-uppercase text-white">
+                        <p class="h2 marquee-two-title marquee-three-title text-uppercase text-white">
                             Services <span class="text-white">-</span>
-                        </h2>
+                        </p>
                     </div>
                     <div>
-                        <h2 class="marquee-two-title marquee-three-title text-uppercase text-stroke">
+                        <p class="h2 marquee-two-title marquee-three-title text-uppercase text-stroke">
                             Services <span class="text-white">-</span>
-                        </h2>
+                        </p>
                     </div>
                     <div>
-                        <h2 class="marquee-two-title marquee-three-title text-uppercase text-white">
+                        <p class="h2 marquee-two-title marquee-three-title text-uppercase text-white">
                             Services <span class="text-white">-</span>
-                        </h2>
+                        </p>
                     </div>
                 </div>
             </div>
             <!-- ======================== Marquee section end =========================== -->
-            <section class="service-three-area bg-black pt-120 tw-pb-15" id="services">
+            <section class="service-three-area bg-black pt-120 tw-pb-15" id="services" aria-labelledby="services-heading">
+                <h2 class="visually-hidden" id="services-heading">Services</h2>
                 <div class="container tw-container-1800-px">
                     <div class="row">
                         <div class="col-12">
@@ -593,42 +606,36 @@
                                             <div>
                                                 <span
                                                     class="service-three-number text-white tw-text-xl d-inline-flex align-items-center tw-gap-3 lh-1 tw-mt-5 tw-transition-3">01
-                                                    <img class="tw-transition-3"
-                                                        src="assets/images/icons/service-three-arrow.svg"
-                                                        alt="arrow" /></span>
+                                                    <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg"
+                                                        alt="" width="45" height="9" /></span>
                                             </div>
                                             <div>
                                                 <div>
                                                     <h2 class="service-three-title tw-text-15 text-white tw-mb-4">
-                                                        <a href="service-details.html">Full-Stack Web Applications</a>
+                                                        Full-Stack Web Applications
                                                     </h2>
                                                 </div>
                                                 <div class="portfolio-list portfolio-two-list">
                                                     <ul class="d-flex tw-gap-205 flex-wrap">
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">React.js</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">React.js</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Node.js</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Node.js</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">MongoDB</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">MongoDB</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Express.js</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Express.js</span>
                                                         </li>
                                                     </ul>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="service-three-thumb">
-                                            <a href="service-details.html"><img
-                                                    src="assets/images/thumbs/service-three-thumb1.png"
-                                                    alt="thumb1" /></a>
+                                            <img src="assets/images/thumbs/service-three-thumb1.webp"
+                                                    alt="" width="552" height="257" loading="lazy" decoding="async" />
                                         </div>
                                     </div>
                                 </div>
@@ -639,43 +646,37 @@
                                             <div>
                                                 <span
                                                     class="service-three-number text-white tw-text-xl d-inline-flex align-items-center tw-gap-3 lh-1 tw-mt-5 tw-transition-3">02
-                                                    <img class="tw-transition-3"
-                                                        src="assets/images/icons/service-three-arrow.svg"
-                                                        alt="arrow" /></span>
+                                                    <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg"
+                                                        alt="" width="45" height="9" /></span>
                                             </div>
                                             <div>
                                                 <div>
                                                     <h2 class="service-three-title tw-text-15 text-white tw-mb-4">
-                                                        <a href="service-details.html">Backend & REST API
-                                                            Architecture</a>
+                                                        Backend &amp; REST API
+                                                            Architecture
                                                     </h2>
                                                 </div>
                                                 <div class="portfolio-list portfolio-two-list">
                                                     <ul class="d-flex tw-gap-205 flex-wrap">
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Node.js</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Node.js</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Express</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Express</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">JWT Authentication</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">JWT Authentication</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Database Design</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Database Design</span>
                                                         </li>
                                                     </ul>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="service-three-thumb">
-                                            <a href="service-details.html"><img
-                                                    src="assets/images/thumbs/service-three-thumb2.png"
-                                                    alt="thumb1" /></a>
+                                            <img src="assets/images/thumbs/service-three-thumb2.webp"
+                                                    alt="" width="552" height="257" loading="lazy" decoding="async" />
                                         </div>
                                     </div>
                                 </div>
@@ -686,42 +687,36 @@
                                             <div>
                                                 <span
                                                     class="service-three-number text-white tw-text-xl d-inline-flex align-items-center tw-gap-3 lh-1 tw-mt-5 tw-transition-3">03
-                                                    <img class="tw-transition-3"
-                                                        src="assets/images/icons/service-three-arrow.svg"
-                                                        alt="arrow" /></span>
+                                                    <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg"
+                                                        alt="" width="45" height="9" /></span>
                                             </div>
                                             <div>
                                                 <div>
                                                     <h2 class="service-three-title tw-text-15 text-white tw-mb-4">
-                                                        <a href="service-details.html">Database & Cloud Management</a>
+                                                        Database & Cloud Management
                                                     </h2>
                                                 </div>
                                                 <div class="portfolio-list portfolio-two-list">
                                                     <ul class="d-flex tw-gap-205 flex-wrap">
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">MongoDB</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">MongoDB</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Mongoose</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Mongoose</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Firebase</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Firebase</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Deployment (Vercel/Netlify)</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Deployment (Vercel/Netlify)</span>
                                                         </li>
                                                     </ul>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="service-three-thumb">
-                                            <a href="service-details.html"><img
-                                                    src="assets/images/thumbs/service-three-thumb3.png"
-                                                    alt="thumb1" /></a>
+                                            <img src="assets/images/thumbs/service-three-thumb3.webp"
+                                                    alt="" width="552" height="257" loading="lazy" decoding="async" />
                                         </div>
                                     </div>
                                 </div>
@@ -732,42 +727,36 @@
                                             <div>
                                                 <span
                                                     class="service-three-number text-white tw-text-xl d-inline-flex align-items-center tw-gap-3 lh-1 tw-mt-5 tw-transition-3">04
-                                                    <img class="tw-transition-3"
-                                                        src="assets/images/icons/service-three-arrow.svg"
-                                                        alt="arrow" /></span>
+                                                    <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg"
+                                                        alt="" width="45" height="9" /></span>
                                             </div>
                                             <div>
                                                 <div>
                                                     <h2 class="service-three-title tw-text-15 text-white tw-mb-4">
-                                                        <a href="service-details.html">Modern Frontend Engineering</a>
+                                                        Modern Frontend Engineering
                                                     </h2>
                                                 </div>
                                                 <div class="portfolio-list portfolio-two-list">
                                                     <ul class="d-flex tw-gap-205 flex-wrap">
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">React.js</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">React.js</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Tailwind CSS</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Tailwind CSS</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">Responsive UI/UX</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">Responsive UI/UX</span>
                                                         </li>
                                                         <li>
-                                                            <a class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3"
-                                                                href="#">State Management</a>
+                                                            <span class="text-uppercase text-white tw-text-sm fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-heading tw-transition-3">State Management</span>
                                                         </li>
                                                     </ul>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="service-three-thumb">
-                                            <a href="service-details.html"><img
-                                                    src="assets/images/thumbs/service-three-thumb4.png"
-                                                    alt="thumb1" /></a>
+                                            <img src="assets/images/thumbs/service-three-thumb4.webp"
+                                                    alt="" width="552" height="257" loading="lazy" decoding="async" />
                                         </div>
                                     </div>
                                 </div>
@@ -785,7 +774,7 @@
                             <div class="bg-white tw-rounded-xl tw-p-8 border border-neutral-200">
                                 <div class="row gy-4">
                                     <div class="col-md-3">
-                                        <h5 class="text-heading">Backend</h5>
+                                        <h4 class="h5 text-heading">Backend</h4>
                                     </div>
                                     <div class="col-md-9 d-flex flex-wrap tw-gap-3">
                                         <span
@@ -802,7 +791,7 @@
                                 <hr class="border-neutral-200 my-4" />
                                 <div class="row gy-4">
                                     <div class="col-md-3">
-                                        <h5 class="text-heading">Database</h5>
+                                        <h4 class="h5 text-heading">Database</h4>
                                     </div>
                                     <div class="col-md-9 d-flex flex-wrap tw-gap-3">
                                         <span
@@ -816,7 +805,7 @@
                                 <hr class="border-neutral-200 my-4" />
                                 <div class="row gy-4">
                                     <div class="col-md-3">
-                                        <h5 class="text-heading">Frontend</h5>
+                                        <h4 class="h5 text-heading">Frontend</h4>
                                     </div>
                                     <div class="col-md-9 d-flex flex-wrap tw-gap-3">
                                         <span
@@ -835,7 +824,7 @@
                                 <hr class="border-neutral-200 my-4" />
                                 <div class="row gy-4">
                                     <div class="col-md-3">
-                                        <h5 class="text-heading">Icons/Utilities</h5>
+                                        <h4 class="h5 text-heading">Icons/Utilities</h4>
                                     </div>
                                     <div class="col-md-9 d-flex flex-wrap tw-gap-3">
                                         <span
@@ -846,7 +835,7 @@
                                 <hr class="border-neutral-200 my-4" />
                                 <div class="row gy-4">
                                     <div class="col-md-3">
-                                        <h5 class="text-heading">Languages</h5>
+                                        <h4 class="h5 text-heading">Languages</h4>
                                     </div>
                                     <div class="col-md-9 d-flex flex-wrap tw-gap-3">
                                         <span
@@ -866,11 +855,11 @@
                             <h3 class="text-heading tw-text-4xl fw-medium tw-mb-8">Education</h3>
                             <div class="bg-white tw-rounded-xl tw-p-8 border border-neutral-200 h-100">
                                 <h4 class="text-heading tw-text-2xl tw-mb-2">B.Tech Computer Science</h4>
-                                <p class="text-main-two-600 tw-text-lg tw-mb-4">Parul University, Gujarat</p>
+                                <p class="text-accent-accessible tw-text-lg tw-mb-4">Parul University, Gujarat</p>
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <span class="text-neutral-600 tw-text-base"><i class="ph ph-calendar"></i> Batch
+                                    <span class="text-neutral-600 tw-text-base"><i class="ph ph-calendar" aria-hidden="true"></i> Batch
                                         2025 – 2029</span>
-                                    <span class="badge bg-main-two-600 tw-text-base tw-px-3 tw-py-2">CGPA: 8.49</span>
+                                    <span class="badge bg-accent-accessible tw-text-base tw-px-3 tw-py-2">CGPA: 8.49</span>
                                 </div>
                             </div>
                         </div>
@@ -882,37 +871,37 @@
                                 <div class="d-flex align-items-center tw-gap-4 tw-mb-4">
                                     <div
                                         class="tw-w-12 tw-h-12 bg-main-two-600 rounded-circle d-flex justify-content-center align-items-center text-white tw-text-2xl">
-                                        <i class="ph ph-trophy"></i>
+                                        <i class="ph ph-trophy" aria-hidden="true"></i>
                                     </div>
                                     <div>
-                                        <h5 class="text-heading tw-text-xl tw-mb-1">Hackathon Finalist</h5>
+                                        <h4 class="h5 text-heading tw-text-xl tw-mb-1">Hackathon Finalist</h4>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center tw-gap-4 tw-mb-4">
                                     <div
                                         class="tw-w-12 tw-h-12 bg-main-two-600 rounded-circle d-flex justify-content-center align-items-center text-white tw-text-2xl">
-                                        <i class="ph ph-code"></i>
+                                        <i class="ph ph-code" aria-hidden="true"></i>
                                     </div>
                                     <div>
-                                        <h5 class="text-heading tw-text-xl tw-mb-1">Full-Stack MERN Projects</h5>
+                                        <h4 class="h5 text-heading tw-text-xl tw-mb-1">Full-Stack MERN Projects</h4>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center tw-gap-4">
                                     <div
                                         class="tw-w-12 tw-h-12 bg-main-two-600 rounded-circle d-flex justify-content-center align-items-center text-white tw-text-2xl">
-                                        <i class="ph ph-certificate"></i>
+                                        <i class="ph ph-certificate" aria-hidden="true"></i>
                                     </div>
                                     <div>
-                                        <h5 class="text-heading tw-text-xl tw-mb-1">Freelance Web Developer</h5>
+                                        <h4 class="h5 text-heading tw-text-xl tw-mb-1">Freelance Web Developer</h4>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center tw-gap-4 tw-mt-4">
                                     <div
                                         class="tw-w-12 tw-h-12 bg-main-two-600 rounded-circle d-flex justify-content-center align-items-center text-white tw-text-2xl">
-                                        <i class="ph ph-users"></i>
+                                        <i class="ph ph-users" aria-hidden="true"></i>
                                     </div>
                                     <div>
-                                        <h5 class="text-heading tw-text-xl tw-mb-1">Technical Team Member (SIC)</h5>
+                                        <h4 class="h5 text-heading tw-text-xl tw-mb-1">Technical Team Member (SIC)</h4>
                                     </div>
                                 </div>
                             </div>
@@ -921,8 +910,9 @@
                 </div>
             </section>
 
-            <section class="portfolio-three-area py-120 position-relative z-1" id="projects">
-                <div class="portfolio-three-shape position-absolute top-0 z-n1">
+            <section class="portfolio-three-area py-120 position-relative z-1" id="projects" aria-labelledby="projects-heading">
+                <h2 class="visually-hidden" id="projects-heading">Projects</h2>
+                <div class="portfolio-three-shape position-absolute top-0 z-n1" aria-hidden="true">
                     <h3 class="portfolio-three-shape-title">works</h3>
                 </div>
                 <div class="container tw-container-1800-px">
@@ -934,17 +924,19 @@
                                     <div class="portfolio-thumb not-hide-cursor fw-bold tw-mb-10 tw-rounded-lg"
                                         data-cursor="View">
                                         <a class="d-block cursor-hide tw-rounded-lg"
-                                            href="https://shreetulsi.netlify.app/" target="_blank">
+                                            href="https://shreetulsi.netlify.app/" target="_blank" rel="noopener noreferrer">
                                             <img class="w-100 tw-rounded-lg"
-                                                src="assets/images/thumbs/portfolio-three-thumb1.jpg"
-                                                alt="Tulsi Interior">
+                                                src="assets/images/thumbs/portfolio-three-thumb1.webp"
+                                                srcset="assets/images/thumbs/portfolio-three-thumb1-480.webp 480w, assets/images/thumbs/portfolio-three-thumb1.webp 765w"
+                                                sizes="(min-width: 992px) 48vw, 100vw" width="765" height="440"
+                                                loading="lazy" decoding="async" alt="Tulsi Interior project preview">
                                         </a>
                                     </div>
                                     <div class="portfolio-three-wrap">
                                         <div class="tw-mb-6">
                                             <h2 class="tw-text-605 fw-medium tw-mb-4">
                                                 <a class="hover-text-main-two-600"
-                                                    href="https://shreetulsi.netlify.app/" target="_blank">Tulsi
+                                                    href="https://shreetulsi.netlify.app/" target="_blank" rel="noopener noreferrer">Tulsi
                                                     Interior — Web Application</a>
                                             </h2>
                                             <p class="text-heading tw-text-lg tw-mb-4">
@@ -960,21 +952,18 @@
                                         </div>
                                         <div class="portfolio-three-list portfolio-list tw-mb-6">
                                             <ul class="d-flex tw-gap-205 flex-wrap">
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">React.js</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Vite</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">PDF Export</a></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">React.js</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Vite</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">PDF Export</span></li>
                                             </ul>
                                         </div>
                                         <div class="d-flex tw-gap-4">
                                             <a class="tw-hover-btn bg-black text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
-                                                href="https://github.com/naresh-sutharr/ShreeTulsi" target="_blank"><i
-                                                    class="ph ph-github-logo"></i> GitHub</a> <a
-                                                class="tw-hover-btn bg-main-two-600 text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
-                                                href="https://shreetulsi.netlify.app/" target="_blank"><i
-                                                    class="ph ph-globe"></i> Live Deploy</a>
+                                                href="https://github.com/naresh-sutharr/ShreeTulsi" target="_blank" rel="noopener noreferrer"
+                                                aria-label="Tulsi Interior - GitHub"><i class="ph ph-github-logo" aria-hidden="true"></i> GitHub</a> <a
+                                                class="tw-hover-btn bg-accent-accessible text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
+                                                href="https://shreetulsi.netlify.app/" target="_blank" rel="noopener noreferrer"
+                                                aria-label="Tulsi Interior - Live Deploy"><i class="ph ph-globe" aria-hidden="true"></i> Live Deploy</a>
                                         </div>
                                     </div>
                                 </div>
@@ -983,16 +972,19 @@
                                     <div class="portfolio-thumb not-hide-cursor fw-bold tw-mb-10 tw-rounded-lg"
                                         data-cursor="View">
                                         <a class="d-block cursor-hide tw-rounded-lg"
-                                            href="https://job-golddd.vercel.app/" target="_blank">
+                                            href="https://job-golddd.vercel.app/" target="_blank" rel="noopener noreferrer">
                                             <img class="w-100 tw-rounded-lg"
-                                                src="assets/images/thumbs/portfolio-three-thumb2.jpg" alt="JobGold">
+                                                src="assets/images/thumbs/portfolio-three-thumb2.webp"
+                                                srcset="assets/images/thumbs/portfolio-three-thumb2-480.webp 480w, assets/images/thumbs/portfolio-three-thumb2.webp 765w"
+                                                sizes="(min-width: 992px) 48vw, 100vw" width="765" height="440"
+                                                loading="lazy" decoding="async" alt="JobGold project preview">
                                         </a>
                                     </div>
                                     <div class="portfolio-three-wrap">
                                         <div class="tw-mb-6">
                                             <h2 class="tw-text-605 fw-medium tw-mb-4">
                                                 <a class="hover-text-main-two-600" href="https://job-golddd.vercel.app/"
-                                                    target="_blank">JobGold — Full-Stack Job Portal</a>
+                                                    target="_blank" rel="noopener noreferrer">JobGold — Full-Stack Job Portal</a>
                                             </h2>
                                             <p class="text-heading tw-text-lg tw-mb-4">
                                                 JobGold is a full-stack job portal web application that streamlines the
@@ -1007,23 +999,19 @@
                                         </div>
                                         <div class="portfolio-three-list portfolio-list tw-mb-6">
                                             <ul class="d-flex tw-gap-205 flex-wrap">
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Node.js</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Express.js</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">MongoDB</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">React.js</a></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Node.js</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Express.js</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">MongoDB</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">React.js</span></li>
                                             </ul>
                                         </div>
                                         <div class="d-flex tw-gap-4">
                                             <a class="tw-hover-btn bg-black text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
-                                                href="https://github.com/naresh-sutharr/JobGolddd" target="_blank"><i
-                                                    class="ph ph-github-logo"></i> GitHub</a> <a
-                                                class="tw-hover-btn bg-main-two-600 text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
-                                                href="https://job-golddd.vercel.app/" target="_blank"><i
-                                                    class="ph ph-globe"></i> Live Deploy</a>
+                                                href="https://github.com/naresh-sutharr/JobGolddd" target="_blank" rel="noopener noreferrer"
+                                                aria-label="JobGold - GitHub"><i class="ph ph-github-logo" aria-hidden="true"></i> GitHub</a> <a
+                                                class="tw-hover-btn bg-accent-accessible text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
+                                                href="https://job-golddd.vercel.app/" target="_blank" rel="noopener noreferrer"
+                                                aria-label="JobGold - Live Deploy"><i class="ph ph-globe" aria-hidden="true"></i> Live Deploy</a>
                                         </div>
                                     </div>
                                 </div>
@@ -1031,15 +1019,20 @@
                                 <div class="portfolio-three-item tw-rounded-lg">
                                     <div class="portfolio-thumb not-hide-cursor fw-bold tw-mb-10 tw-rounded-lg"
                                         data-cursor="View">
-                                        <a class="d-block cursor-hide tw-rounded-lg" href="#" target="_blank">
+                                        <a class="d-block cursor-hide tw-rounded-lg"
+                                            href="https://naresh-wedding-web-studio.vercel.app/" target="_blank" rel="noopener noreferrer">
                                             <img class="w-100 tw-rounded-lg"
-                                                src="assets/images/thumbs/portfolio-three-thumb3.jpg" alt="Wedding">
+                                                src="assets/images/thumbs/portfolio-three-thumb3.webp"
+                                                srcset="assets/images/thumbs/portfolio-three-thumb3-480.webp 480w, assets/images/thumbs/portfolio-three-thumb3.webp 765w"
+                                                sizes="(min-width: 992px) 48vw, 100vw" width="765" height="440"
+                                                loading="lazy" decoding="async" alt="Wedding project preview">
                                         </a>
                                     </div>
                                     <div class="portfolio-three-wrap">
                                         <div class="tw-mb-6">
                                             <h2 class="tw-text-605 fw-medium tw-mb-4">
-                                                <a class="hover-text-main-two-600" href="#" target="_blank">Wedding</a>
+                                                <a class="hover-text-main-two-600" href="https://naresh-wedding-web-studio.vercel.app/"
+                                                    target="_blank" rel="noopener noreferrer">Wedding</a>
                                             </h2>
                                             <p class="text-heading tw-text-lg tw-mb-4">
                                                 Wedding is an elegant, interactive wedding invitation and event
@@ -1053,21 +1046,19 @@
                                         </div>
                                         <div class="portfolio-three-list portfolio-list tw-mb-6">
                                             <ul class="d-flex tw-gap-205 flex-wrap">
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">JavaScript Audio</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Responsive UI</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">RSVP</a></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">JavaScript Audio</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Responsive UI</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">RSVP</span></li>
                                             </ul>
                                         </div>
                                         <div class="d-flex tw-gap-4">
                                             <a class="tw-hover-btn bg-black text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
                                                 href="https://github.com/naresh-sutharr/NareshWeddingWebStudio"
-                                                target="_blank"><i class="ph ph-github-logo"></i> GitHub</a>
-                                            <a class="tw-hover-btn bg-main-two-600 text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
-                                                href="https://naresh-wedding-web-studio.vercel.app/" target="_blank"><i
-                                                    class="ph ph-globe"></i> Live Deploy</a>
+                                                target="_blank" rel="noopener noreferrer"
+                                                aria-label="Wedding - GitHub"><i class="ph ph-github-logo" aria-hidden="true"></i> GitHub</a>
+                                            <a class="tw-hover-btn bg-accent-accessible text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
+                                                href="https://naresh-wedding-web-studio.vercel.app/" target="_blank" rel="noopener noreferrer"
+                                                aria-label="Wedding - Live Deploy"><i class="ph ph-globe" aria-hidden="true"></i> Live Deploy</a>
                                         </div>
                                     </div>
                                 </div>
@@ -1075,16 +1066,20 @@
                                 <div class="portfolio-three-item tw-rounded-lg">
                                     <div class="portfolio-thumb not-hide-cursor fw-bold tw-mb-10 tw-rounded-lg"
                                         data-cursor="View">
-                                        <a class="d-block cursor-hide tw-rounded-lg" href="#" target="_blank">
+                                        <a class="d-block cursor-hide tw-rounded-lg"
+                                            href="https://github.com/aryanf192811-eng/LEVO" target="_blank" rel="noopener noreferrer">
                                             <img class="w-100 tw-rounded-lg"
-                                                src="assets/images/thumbs/portfolio-three-thumb1.jpg"
-                                                alt="Smart Transport Operations Platform">
+                                                src="assets/images/thumbs/portfolio-three-thumb1.webp"
+                                                srcset="assets/images/thumbs/portfolio-three-thumb1-480.webp 480w, assets/images/thumbs/portfolio-three-thumb1.webp 765w"
+                                                sizes="(min-width: 992px) 48vw, 100vw" width="765" height="440"
+                                                loading="lazy" decoding="async" alt="Smart Transport Operations Platform project preview">
                                         </a>
                                     </div>
                                     <div class="portfolio-three-wrap">
                                         <div class="tw-mb-6">
                                             <h2 class="tw-text-605 fw-medium tw-mb-4">
-                                                <a class="hover-text-main-two-600" href="#" target="_blank">Smart
+                                                <a class="hover-text-main-two-600" href="https://github.com/aryanf192811-eng/LEVO"
+                                                    target="_blank" rel="noopener noreferrer">Smart
                                                     Transport Operations Platform — LEVO</a>
                                             </h2>
                                             <p class="text-heading tw-text-lg tw-mb-4">
@@ -1101,22 +1096,17 @@
                                         </div>
                                         <div class="portfolio-three-list portfolio-list tw-mb-6">
                                             <ul class="d-flex tw-gap-205 flex-wrap">
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Node.js</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Express</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Prisma</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">React 18</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Tailwind CSS</a></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Node.js</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Express</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Prisma</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">React 18</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Tailwind CSS</span></li>
                                             </ul>
                                         </div>
                                         <div class="d-flex tw-gap-4">
                                             <a class="tw-hover-btn bg-black text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
-                                                href="https://github.com/aryanf192811-eng/LEVO" target="_blank"><i
-                                                    class="ph ph-github-logo"></i> GitHub</a>
+                                                href="https://github.com/aryanf192811-eng/LEVO" target="_blank" rel="noopener noreferrer"
+                                                aria-label="LEVO - GitHub"><i class="ph ph-github-logo" aria-hidden="true"></i> GitHub</a>
                                         </div>
                                     </div>
                                 </div>
@@ -1124,17 +1114,20 @@
                                 <div class="portfolio-three-item tw-rounded-lg">
                                     <div class="portfolio-thumb not-hide-cursor fw-bold tw-mb-10 tw-rounded-lg"
                                         data-cursor="View">
-                                        <a class="d-block cursor-hide tw-rounded-lg" href="#" target="_blank">
+                                        <a class="d-block cursor-hide tw-rounded-lg"
+                                            href="https://github.com/aryanf192811-eng/B-cart" target="_blank" rel="noopener noreferrer">
                                             <img class="w-100 tw-rounded-lg"
-                                                src="assets/images/thumbs/portfolio-three-thumb2.jpg"
-                                                alt="Manufacturing ERP">
+                                                src="assets/images/thumbs/portfolio-three-thumb2.webp"
+                                                srcset="assets/images/thumbs/portfolio-three-thumb2-480.webp 480w, assets/images/thumbs/portfolio-three-thumb2.webp 765w"
+                                                sizes="(min-width: 992px) 48vw, 100vw" width="765" height="440"
+                                                loading="lazy" decoding="async" alt="Manufacturing ERP project preview">
                                         </a>
                                     </div>
                                     <div class="portfolio-three-wrap">
                                         <div class="tw-mb-6">
                                             <h2 class="tw-text-605 fw-medium tw-mb-4">
-                                                <a class="hover-text-main-two-600" href="#"
-                                                    target="_blank">Manufacturing ERP — B-Cart</a>
+                                                <a class="hover-text-main-two-600" href="https://github.com/aryanf192811-eng/B-cart"
+                                                    target="_blank" rel="noopener noreferrer">Manufacturing ERP — B-Cart</a>
                                             </h2>
                                             <p class="text-heading tw-text-lg tw-mb-4">
                                                 ERP-style business workflow system that tracks the complete order
@@ -1149,22 +1142,17 @@
                                         </div>
                                         <div class="portfolio-three-list portfolio-list tw-mb-6">
                                             <ul class="d-flex tw-gap-205 flex-wrap">
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Node.js</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Express</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">PostgreSQL</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">React 19</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">JWT</a></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Node.js</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Express</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">PostgreSQL</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">React 19</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">JWT</span></li>
                                             </ul>
                                         </div>
                                         <div class="d-flex tw-gap-4">
                                             <a class="tw-hover-btn bg-black text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
-                                                href="https://github.com/aryanf192811-eng/B-cart" target="_blank"><i
-                                                    class="ph ph-github-logo"></i> GitHub</a>
+                                                href="https://github.com/aryanf192811-eng/B-cart" target="_blank" rel="noopener noreferrer"
+                                                aria-label="B-Cart - GitHub"><i class="ph ph-github-logo" aria-hidden="true"></i> GitHub</a>
                                         </div>
                                     </div>
                                 </div>
@@ -1172,16 +1160,20 @@
                                 <div class="portfolio-three-item tw-rounded-lg">
                                     <div class="portfolio-thumb not-hide-cursor fw-bold tw-mb-10 tw-rounded-lg"
                                         data-cursor="View">
-                                        <a class="d-block cursor-hide tw-rounded-lg" href="#" target="_blank">
+                                        <a class="d-block cursor-hide tw-rounded-lg"
+                                            href="https://github.com/aryanf192811-eng/Pizza-Traveloop" target="_blank" rel="noopener noreferrer">
                                             <img class="w-100 tw-rounded-lg"
-                                                src="assets/images/thumbs/portfolio-three-thumb3.jpg"
-                                                alt="Trip Lifecycle Management">
+                                                src="assets/images/thumbs/portfolio-three-thumb3.webp"
+                                                srcset="assets/images/thumbs/portfolio-three-thumb3-480.webp 480w, assets/images/thumbs/portfolio-three-thumb3.webp 765w"
+                                                sizes="(min-width: 992px) 48vw, 100vw" width="765" height="440"
+                                                loading="lazy" decoding="async" alt="Trip Lifecycle Management project preview">
                                         </a>
                                     </div>
                                     <div class="portfolio-three-wrap">
                                         <div class="tw-mb-6">
                                             <h2 class="tw-text-605 fw-medium tw-mb-4">
-                                                <a class="hover-text-main-two-600" href="#" target="_blank">Trip
+                                                <a class="hover-text-main-two-600" href="https://github.com/aryanf192811-eng/Pizza-Traveloop"
+                                                    target="_blank" rel="noopener noreferrer">Trip
                                                     Lifecycle Management — Traveloop</a>
                                             </h2>
                                             <p class="text-heading tw-text-lg tw-mb-4">
@@ -1198,22 +1190,18 @@
                                         </div>
                                         <div class="portfolio-three-list portfolio-list tw-mb-6">
                                             <ul class="d-flex tw-gap-205 flex-wrap">
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">React 19</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Node.js</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">PostgreSQL</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">Gemini AI</a></li>
-                                                <li><a class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3"
-                                                        href="#">PDFKit</a></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">React 19</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Node.js</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">PostgreSQL</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">Gemini AI</span></li>
+                                                <li><span class="text-uppercase text-heading fw-medium position-relative z-1 hover-bg-main-two-600 hover-border-main-two-600 hover-text-white tw-transition-3">PDFKit</span></li>
                                             </ul>
                                         </div>
                                         <div class="d-flex tw-gap-4">
                                             <a class="tw-hover-btn bg-black text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
                                                 href="https://github.com/aryanf192811-eng/Pizza-Traveloop"
-                                                target="_blank"><i class="ph ph-github-logo"></i> GitHub</a>
+                                                target="_blank" rel="noopener noreferrer"
+                                                aria-label="Traveloop - GitHub"><i class="ph ph-github-logo" aria-hidden="true"></i> GitHub</a>
                                         </div>
                                     </div>
                                 </div>
@@ -1221,12 +1209,12 @@
                                     class="about-three-counter portfolio-three-counter d-inline-block position-absolute bottom-0 start-0">
                                     <div class="tw-hover-btn-wrapper d-inline-block">
                                         <a class="tw-btn-circle tw-hover-btn-item tw-hover-btn tw-w-160-px tw-h-160-px lh-1 d-inline-flex justify-content-center align-items-center rounded-circle position-relative overflow-hidden"
-                                            href="about.html">
+                                            href="https://github.com/naresh-sutharr" target="_blank" rel="noopener noreferrer">
                                             <span class="d-flex flex-column justify-content-center">
                                                 <span
                                                     class="text-heading fw-bold tw-transition-3 tw-text-2xl fw-semibold">Discover
                                                     <br />
-                                                    Our Projects <i class="ph ph-arrow-up-right"></i></span>
+                                                    Our Projects <i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
                                             </span>
                                             <i class="tw-btn-circle-dot bg-main-two-600"></i>
                                         </a>
@@ -1247,67 +1235,241 @@
                         <!-- Item 1: Node.js -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-hexagon tw-mb-3" style="color: #4CAF50; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">Node.js</h4>
+                            <i class="ph ph-hexagon tw-mb-3" style="color: #4CAF50; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">Node.js</h3>
                         </div>
                         <!-- Item 2: FastAPI -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-lightning tw-mb-3" style="color: #009688; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">FastAPI</h4>
+                            <i class="ph ph-lightning tw-mb-3" style="color: #009688; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">FastAPI</h3>
                         </div>
                         <!-- Item 3: PostgreSQL -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-database tw-mb-3" style="color: #0288D1; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">PostgreSQL</h4>
+                            <i class="ph ph-database tw-mb-3" style="color: #0288D1; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">PostgreSQL</h3>
                         </div>
                         <!-- Item 4: React 19 -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-stack tw-mb-3" style="color: #03A9F4; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">React 19</h4>
+                            <i class="ph ph-stack tw-mb-3" style="color: #03A9F4; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">React 19</h3>
                         </div>
                         <!-- Item 5: TypeScript -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-file-code tw-mb-3" style="color: #1976D2; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">TypeScript</h4>
+                            <i class="ph ph-file-code tw-mb-3" style="color: #1976D2; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">TypeScript</h3>
                         </div>
                         <!-- Item 6: Python -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-terminal-window tw-mb-3" style="color: #1976D2; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">Python</h4>
+                            <i class="ph ph-terminal-window tw-mb-3" style="color: #1976D2; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">Python</h3>
                         </div>
                         <!-- Item 7: REST APIs -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-globe tw-mb-3" style="color: #2196F3; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">REST APIs</h4>
+                            <i class="ph ph-globe tw-mb-3" style="color: #2196F3; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">REST APIs</h3>
                         </div>
                         <!-- Item 8: Git -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-git-branch tw-mb-3" style="color: #F44336; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">Git</h4>
+                            <i class="ph ph-git-branch tw-mb-3" style="color: #F44336; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">Git</h3>
                         </div>
                         <!-- Item 9: Supabase -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-cloud tw-mb-3" style="color: #4CAF50; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">Supabase</h4>
+                            <i class="ph ph-cloud tw-mb-3" style="color: #4CAF50; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">Supabase</h3>
                         </div>
                         <!-- Item 10: Express -->
                         <div class="bg-white border border-black border-opacity-10 tw-rounded-lg text-center tw-transition-3 hover-scale-1"
                             style="flex: 1 1 18%; min-width: 180px; padding: 30px;">
-                            <i class="ph ph-code tw-mb-3" style="color: #424242; font-size: 32px;"></i>
-                            <h4 class="tw-text-base fw-medium text-black">Express</h4>
+                            <i class="ph ph-code tw-mb-3" style="color: #424242; font-size: 32px;" aria-hidden="true"></i>
+                            <h3 class="h4 tw-text-base fw-medium text-black">Express</h3>
                         </div>
                     </div>
                 </div>
             </section>
-            <section class="footer-three-area pt-120 tw-pb-10 position-relative z-1" id="contact">
+            <!-- BEGIN generated:sections (edit data/*.json, then run: npm run build) -->
+            <section class="ns-section py-120 position-relative z-1" id="experience" aria-labelledby="experience-heading">
+                <div class="container tw-container-1800-px">
+                <div class="ns-section-head" data-aos="fade-up" data-aos-duration="1000">
+                    <p class="ns-eyebrow">Experience</p>
+                    <h2 class="ns-section-title" id="experience-heading">Founder &amp; Website Work</h2>
+                    <p class="ns-section-intro">Building real products for real businesses: from co-founding a web studio to client website work.</p>
+                </div>
+                    <div class="row gy-4">
+                    <div class="col-lg-6">
+                        <article class="ns-card ns-exp-card h-100" data-aos="fade-up" data-aos-duration="1000" aria-labelledby="exp-groww-it">
+                            
+                            <div class="ns-exp-top">
+                                <img class="ns-exp-logo" src="assets/images/logo/groww-it.svg" alt="Groww-It logo" width="56" height="56" loading="lazy" decoding="async" />
+                                <div>
+                                    <h3 class="ns-card-title" id="exp-groww-it">Groww-It</h3>
+                                    <p class="ns-exp-role">Co-Founder · Full-Stack Developer</p>
+                                </div>
+                            </div>
+                            <p class="ns-text">Groww-It is a web engineering studio for growing businesses in India and abroad. It designs and builds websites and web apps, sets up local search and Google Business Profiles, and runs Google Ads campaigns.</p>
+                            <p class="ns-text">I co-founded Groww-It with Ganpati Kumar and Sudhanshu Ranjan. As one of the studio's three developers, I work on full-stack development for client websites and web applications.</p>
+                            <ul class="ns-checklist"><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Business websites and online stores</span></li><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Web applications and dashboards</span></li><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Local SEO and Google Business Profiles</span></li><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Google Ads campaigns</span></li></ul>
+                            <ul class="ns-pills" aria-label="Technologies"><li>Node.js</li><li>React</li><li>MongoDB</li></ul>
+                            <div class="ns-actions">
+                                <a class="tw-hover-btn bg-black text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
+                                    href="https://groww-it.com/" target="_blank" rel="noopener noreferrer" aria-label="Groww-It - Visit Website"><i class="ph ph-globe" aria-hidden="true"></i> Visit Website</a>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="col-lg-6">
+                        <article class="ns-card ns-exp-card h-100" data-aos="fade-up" data-aos-duration="1000" aria-labelledby="exp-nscoderx">
+                            
+                            <div class="ns-exp-top">
+                                <span class="ns-exp-logo ns-exp-logo--text" aria-hidden="true">NS</span>
+                                <div>
+                                    <h3 class="ns-card-title" id="exp-nscoderx">NSCoderX</h3>
+                                    <p class="ns-exp-role">Template-based website work</p>
+                                </div>
+                            </div>
+                            <p class="ns-text">Website work for NSCoderX, built on a website template.</p>
+                            <p class="ns-text">My contribution was the template-based website work. NSCoderX itself is not my platform.</p>
+                            
+                            
+                            <div class="ns-actions">
+                                <a class="tw-hover-btn bg-black text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
+                                    href="https://nscoder.site/" target="_blank" rel="noopener noreferrer" aria-label="NSCoderX - View Live Site"><i class="ph ph-globe" aria-hidden="true"></i> View Live Site</a>
+                            </div>
+                        </article>
+                    </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ns-section ns-achievement bg-black py-120 position-relative z-1" id="achievements" aria-labelledby="achievements-heading">
+                <div class="container tw-container-1800-px">
+                    <div class="row gy-5 align-items-center">
+                        <div class="col-12">
+                            <div class="ns-achievement-body" data-aos="fade-up" data-aos-duration="1000">
+                                <p class="ns-eyebrow ns-eyebrow--dark"><i class="ph ph-trophy" aria-hidden="true"></i> Achievement</p>
+                                <h2 class="ns-section-title text-white" id="achievements-heading">HackIndia Leaderboard</h2>
+                                <div class="ns-ranks">
+                                <div class="ns-rank ns-rank--primary">
+                                    <span class="ns-rank-value">#3</span>
+                                    <span class="ns-rank-label">Global Rank</span>
+                                    <span class="ns-rank-detail">on HackIndia</span>
+                                </div>
+                                <div class="ns-rank">
+                                    <span class="ns-rank-value">#1</span>
+                                    <span class="ns-rank-label">Parul University</span>
+                                    <span class="ns-rank-detail">on HackIndia</span>
+                                </div>
+                                </div>
+                                <dl class="ns-stats"><div class="ns-stat"><dt>XP</dt><dd>3,640</dd></div><div class="ns-stat"><dt>Contributor</dt><dd>Level 7</dd></div></dl>
+                                <p class="ns-text ns-text--dark">Ranked #3 globally and #1 at Parul University on HackIndia. Every project and every challenge teaches me something new: the goal isn't just to rank higher, but to build things that actually matter.</p>
+                                <p class="ns-note">Rankings as shown on my HackIndia profile at the time of the achievement; leaderboard positions change over time.</p>
+                                <a class="tw-hover-btn bg-white text-black fw-bold tw-py-3 tw-px-8 tw-rounded-md d-inline-block hover-text-black"
+                                    href="https://lnkd.in/dytWGwn6" target="_blank" rel="noopener noreferrer">View HackIndia Profile <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ns-section py-120 position-relative z-1" id="hackathons" aria-labelledby="hackathons-heading">
+                <div class="container tw-container-1800-px">
+                <div class="ns-section-head" data-aos="fade-up" data-aos-duration="1000">
+                    <p class="ns-eyebrow">Hackathon Journey</p>
+                    <h2 class="ns-section-title" id="hackathons-heading">Hackathons</h2>
+                    <p class="ns-section-intro">Theory teaches you syntax, but hackathons teach you real software engineering: fast decisions, teamwork and shipping under strict deadlines.</p>
+                </div>
+                    <ol class="ns-timeline">
+                        <li class="ns-hack" data-aos="fade-up" data-aos-duration="1000">
+                            <span class="ns-hack-index" aria-hidden="true">01</span>
+                            <article class="ns-card ns-hack-card" aria-labelledby="hack-adobe-university-hackathon">
+                                <div class="ns-hack-head">
+                                    <h3 class="ns-card-title" id="hack-adobe-university-hackathon">Adobe University Hackathon</h3>
+                                    <span class="ns-result ns-result--participant">Participant</span>
+                                </div>
+                                <ul class="ns-meta"><li><i class="ph ph-globe" aria-hidden="true"></i><span><span class="visually-hidden">Organized by </span>Adobe × Unstop</span></li></ul>
+                                <p class="ns-text">Participated in the Adobe University Hackathon, gaining practical experience in rapid prototyping, architecture decisions, problem-solving, clean coding and shipping functional solutions under strict deadlines.</p>
+                                
+                            </article>
+                        </li>
+                        <li class="ns-hack" data-aos="fade-up" data-aos-duration="1000">
+                            <span class="ns-hack-index" aria-hidden="true">02</span>
+                            <article class="ns-card ns-hack-card" aria-labelledby="hack-odoo-parul-hackathon-2026">
+                                <div class="ns-hack-head">
+                                    <h3 class="ns-card-title" id="hack-odoo-parul-hackathon-2026">Odoo × Parul University Hackathon 2026</h3>
+                                    <span class="ns-result ns-result--participant">Participant</span>
+                                </div>
+                                <ul class="ns-meta"><li><i class="ph ph-globe" aria-hidden="true"></i><span><span class="visually-hidden">Organized by </span>Odoo × Parul University</span></li><li><i class="ph ph-map-pin-line" aria-hidden="true"></i><span><span class="visually-hidden">Location: </span>Odoo India HQ, Gandhinagar</span></li><li><i class="ph ph-users" aria-hidden="true"></i><span>Team: Naresh Suthar, Ganpati Kumar, Parth Tuptewar</span></li></ul>
+                                <p class="ns-text">A 24-hour build at Odoo India HQ: we took an ambitious concept from raw architecture to a working product, defended our data model in front of mentors and debugged edge cases through the night as a team.</p>
+                                <div class="ns-hack-project">
+                                    <h4 class="ns-hack-project-title">Project: PeoplePay360 <span>— Enterprise HR &amp; Payroll Ecosystem</span></h4>
+                                    <ul class="ns-checklist ns-checklist--compact"><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Connected employee lifecycle: profiles, attendance and leave balances linked to active contracts</span></li><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Attendance and leave management</span></li><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Two-step payroll wizard with batch payroll creation</span></li><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Dynamic salary rules for Basic, HRA, PF and Loss of Pay (LOP)</span></li><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Payroll anomaly alerts, such as missing bank or IFSC details</span></li><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Executive payroll insights</span></li><li><i class="ph ph-check-circle" aria-hidden="true"></i><span>Printable PDF payslips</span></li></ul>
+                                    <ul class="ns-pills" aria-label="Technologies"><li>React</li><li>TypeScript</li><li>Tailwind CSS</li></ul>
+                                </div>
+                                
+                            </article>
+                        </li>
+                        <li class="ns-hack" data-aos="fade-up" data-aos-duration="1000">
+                            <span class="ns-hack-index" aria-hidden="true">03</span>
+                            <article class="ns-card ns-hack-card" aria-labelledby="hack-sih-2026-internal">
+                                <div class="ns-hack-head">
+                                    <h3 class="ns-card-title" id="hack-sih-2026-internal">Smart India Hackathon 2026 — Internal Hackathon</h3>
+                                    <span class="ns-result ns-result--participant">Participant</span>
+                                </div>
+                                <ul class="ns-meta"><li><i class="ph ph-map-pin-line" aria-hidden="true"></i><span><span class="visually-hidden">Location: </span>Parul University</span></li></ul>
+                                <p class="ns-text">Built, broke and fixed things on the fly with my team, collaborating on rapid prototyping and practical problem-solving to ship a working prototype under strict time limits.</p>
+                                
+                            </article>
+                        </li>
+                        <li class="ns-hack" data-aos="fade-up" data-aos-duration="1000">
+                            <span class="ns-hack-index" aria-hidden="true">04</span>
+                            <article class="ns-card ns-hack-card" aria-labelledby="hack-hackindia-spark-12">
+                                <div class="ns-hack-head">
+                                    <h3 class="ns-card-title" id="hack-hackindia-spark-12">HackIndia Spark-12 — North India Region</h3>
+                                    <span class="ns-result ns-result--participant">Participant</span>
+                                </div>
+                                <ul class="ns-meta"><li><i class="ph ph-globe" aria-hidden="true"></i><span><span class="visually-hidden">Organized by </span>HackIndia</span></li><li><i class="ph ph-map-pin-line" aria-hidden="true"></i><span><span class="visually-hidden">Location: </span>Poornima Institute of Engineering &amp; Technology, Jaipur</span></li><li><i class="ph ph-users" aria-hidden="true"></i><span>Team Google</span></li></ul>
+                                <p class="ns-text">From late-night brainstorming to fixing last-minute bugs right before the presentation: brainstorming, implementation, debugging and presenting a prototype under time pressure.</p>
+                                
+                            </article>
+                        </li>
+                        <li class="ns-hack" data-aos="fade-up" data-aos-duration="1000">
+                            <span class="ns-hack-index" aria-hidden="true">05</span>
+                            <article class="ns-card ns-hack-card" aria-labelledby="hack-hackindia-spark-6">
+                                <div class="ns-hack-head">
+                                    <h3 class="ns-card-title" id="hack-hackindia-spark-6">HackIndia Spark 6 — NCR Central Region</h3>
+                                    <span class="ns-result ns-result--participant">Participant</span>
+                                </div>
+                                <ul class="ns-meta"><li><i class="ph ph-globe" aria-hidden="true"></i><span><span class="visually-hidden">Organized by </span>HackIndia</span></li><li><i class="ph ph-map-pin-line" aria-hidden="true"></i><span><span class="visually-hidden">Location: </span>NIT Delhi</span></li><li><i class="ph ph-users" aria-hidden="true"></i><span>Team SIC</span></li></ul>
+                                <p class="ns-text">Hours of brainstorming, troubleshooting and building alongside other developers, with practical experience in teamwork, technical problem-solving, live debugging and rapid development.</p>
+                                
+                            </article>
+                        </li>
+                        <li class="ns-hack" data-aos="fade-up" data-aos-duration="1000">
+                            <span class="ns-hack-index" aria-hidden="true">06</span>
+                            <article class="ns-card ns-hack-card" aria-labelledby="hack-environment-hackathon-2026">
+                                <div class="ns-hack-head">
+                                    <h3 class="ns-card-title" id="hack-environment-hackathon-2026">Environment Hackathon 2026</h3>
+                                    <span class="ns-result ns-result--participant">Participant</span>
+                                </div>
+                                <ul class="ns-meta"><li><i class="ph ph-globe" aria-hidden="true"></i><span><span class="visually-hidden">Organized by </span>Parul University</span></li><li><i class="ph ph-map-pin-line" aria-hidden="true"></i><span><span class="visually-hidden">Location: </span>Parul University, Vadodara</span></li><li><i class="ph ph-calendar" aria-hidden="true"></i><time datetime="2026-06-05">5 June 2026</time></li></ul>
+                                <p class="ns-text">Participated as a first-year B.Tech student, focusing on sustainability, innovation, problem-solving and technology-driven solutions.</p>
+                                
+                            </article>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- END generated:sections -->
+            </main>
+            <footer class="footer-three-area pt-120 tw-pb-10 position-relative z-1" id="contact">
                 <div class="container tw-container-1800-px">
                     <div class="row justify-content-between pb-120">
                         <div class="col-xl-5 col-lg-6">
@@ -1316,50 +1478,52 @@
 
                                 <div class="tw-mb-10 d-flex flex-wrap tw-gap-4">
                                     <a class="tw-hover-btn bg-white text-black fw-bold tw-py-3 tw-px-8 tw-rounded-md d-inline-block hover-bg-main-600 hover-text-white"
-                                        href="Nareshresume.pdf" download><i class="ph ph-download-simple"></i> Download
+                                        href="Nareshresume.pdf" download><i class="ph ph-download-simple" aria-hidden="true"></i> Download
                                         CV</a>
                                     <a class="tw-hover-btn bg-transparent border border-white text-white fw-bold tw-py-3 tw-px-8 tw-rounded-md d-inline-block hover-bg-white hover-text-black"
-                                        href="https://github.com/naresh-sutharr" target="_blank"><i
-                                            class="ph ph-github-logo"></i> View GitHub</a>
+                                        href="https://github.com/naresh-sutharr" target="_blank" rel="noopener noreferrer"><i class="ph ph-github-logo" aria-hidden="true"></i> View GitHub</a>
                                     <a class="tw-hover-btn bg-transparent border border-white text-white fw-bold tw-py-3 tw-px-8 tw-rounded-md d-inline-block hover-bg-white hover-text-black"
                                         href="https://www.linkedin.com/in/naresh-suthar-579b00365/" target="_blank"
-                                        target="_blank"><i class="ph ph-linkedin-logo"></i> Connect on LinkedIn</a>
+                                        rel="noopener noreferrer"><i class="ph ph-linkedin-logo" aria-hidden="true"></i> Connect on LinkedIn</a>
                                     <a class="tw-hover-btn bg-transparent border border-white text-white fw-bold tw-py-3 tw-px-8 tw-rounded-md d-inline-block hover-bg-white hover-text-black"
-                                        href="https://wa.me/918764361145" target="_blank"><i
-                                            class="ph ph-whatsapp-logo"></i> Chat on WhatsApp</a>
+                                        href="https://wa.me/918764361145" target="_blank" rel="noopener noreferrer"><i class="ph ph-whatsapp-logo" aria-hidden="true"></i> Chat on WhatsApp</a>
                                 </div>
                                 <div class="d-inline-flex align-items-center tw-gap-6 tw-mb-10 flex-wrap">
                                     <a class="tw-text-2xl fw-medium text-main-600 hover-underline hover-text-white"
                                         href="mailto:ns680578@gmail.com">ns680578@gmail.com</a>
-                                    <span class="tw-text-2xl fw-medium text-main-600">//</span>
+                                    <span class="tw-text-2xl fw-medium text-main-600" aria-hidden="true">//</span>
                                     <a class="tw-text-2xl fw-medium text-main-600 hover-underline hover-text-white"
                                         href="tel:+918764361145">+91 87643 61145</a>
                                 </div>
                                 <div class="footer-three-top-info tw-p-705 tw-rounded-lg d-flex tw-gap-6">
                                     <div class="footer-three-top-thumb tw-w-160-px">
                                         <img class="tw-rounded-lg w-100"
-                                            src="assets/images/thumbs/footer-three-thumb.jpg" alt="thumb" />
+                                            src="assets/images/thumbs/footer-three-thumb.webp" alt="Naresh Suthar"
+                                            width="320" height="337" loading="lazy" decoding="async" />
                                     </div>
                                     <div class="footer-three-top-content d-flex justify-content-between flex-column">
                                         <div>
                                             <h3 class="tw-text-xl text-white tw-mb-2">
                                                 Naresh Suthar
                                             </h3>
-                                            <p class="text-white">Full-Stack Developer</p>
+                                            <p class="text-white">Full-Stack Developer · Co-Founder, Groww-It</p>
                                         </div>
                                         <div class="footer-three-social">
                                             <ul class="d-flex align-items-center tw-gap-1">
                                                 <li>
                                                     <a class="tw-w-11 tw-h-101 lh-1 d-inline-flex align-items-center justify-content-center tw-rounded-lg tw-text-xl text-heading hover-bg-main-600 hover-text-heading"
-                                                        href="#"><i class="ph ph-github-logo"></i></a>
+                                                        href="https://github.com/naresh-sutharr" target="_blank" rel="noopener noreferrer"
+                                                        aria-label="Naresh Suthar on GitHub"><i class="ph ph-github-logo" aria-hidden="true"></i></a>
                                                 </li>
                                                 <li>
                                                     <a class="tw-w-11 tw-h-101 lh-1 d-inline-flex align-items-center justify-content-center tw-rounded-lg tw-text-xl text-heading hover-bg-main-600 hover-text-heading"
-                                                        href="#"><i class="ph ph-x-logo"></i></a>
+                                                        href="https://www.instagram.com/also_naresh/" target="_blank" rel="noopener noreferrer"
+                                                        aria-label="Naresh Suthar on Instagram"><i class="ph ph-instagram-logo" aria-hidden="true"></i></a>
                                                 </li>
                                                 <li>
                                                     <a class="tw-w-11 tw-h-101 lh-1 d-inline-flex align-items-center justify-content-center tw-rounded-lg tw-text-xl text-heading hover-bg-main-600 hover-text-heading"
-                                                        href="#"><i class="ph ph-linkedin-logo"></i></a>
+                                                        href="https://www.linkedin.com/in/naresh-suthar-579b00365/" target="_blank" rel="noopener noreferrer"
+                                                        aria-label="Naresh Suthar on LinkedIn"><i class="ph ph-linkedin-logo" aria-hidden="true"></i></a>
                                                 </li>
                                             </ul>
                                         </div>
@@ -1376,23 +1540,26 @@
                                         Let’s create something meaningful
                                     </h2>
                                 </div>
-                                <h3 class="tw-text-3xl text-white tw-mb-6">Send a Message</h3>
+                                <h3 class="tw-text-3xl text-white tw-mb-6" id="contact-form-title">Send a Message</h3>
                                 <form action="https://formsubmit.co/ajax/ns680578@gmail.com" method="POST"
-                                    id="contact-form">
+                                    id="contact-form" aria-labelledby="contact-form-title">
                                     <input type="hidden" name="_captcha" value="false">
                                     <div class="row">
                                         <div class="col-md-6 tw-mb-6">
-                                            <input type="text" name="name"
+                                            <label class="visually-hidden" for="contact-name">Your Name</label>
+                                            <input type="text" name="name" id="contact-name" autocomplete="name"
                                                 class="w-100 bg-transparent border border-white border-opacity-20 tw-py-3 tw-px-5 text-white tw-rounded-md focus-border-main-600 outline-none"
                                                 placeholder="Your Name" required>
                                         </div>
                                         <div class="col-md-6 tw-mb-6">
-                                            <input type="email" name="email"
+                                            <label class="visually-hidden" for="contact-email">Your Email</label>
+                                            <input type="email" name="email" id="contact-email" autocomplete="email"
                                                 class="w-100 bg-transparent border border-white border-opacity-20 tw-py-3 tw-px-5 text-white tw-rounded-md focus-border-main-600 outline-none"
                                                 placeholder="Your Email" required>
                                         </div>
                                         <div class="col-12 tw-mb-6">
-                                            <textarea name="message"
+                                            <label class="visually-hidden" for="contact-message">Your Message</label>
+                                            <textarea name="message" id="contact-message"
                                                 class="w-100 bg-transparent border border-white border-opacity-20 tw-py-3 tw-px-5 text-white tw-rounded-md focus-border-main-600 outline-none tw-h-32 resize-none"
                                                 placeholder="Your Message" required></textarea>
                                         </div>
@@ -1406,44 +1573,7 @@
                                         </div>
                                     </div>
                                 </form>
-                                <script>
-                                    document.getElementById('contact-form').addEventListener('submit', function (e) {
-                                        e.preventDefault();
-                                        var form = this;
-                                        var btn = form.querySelector('button[type="submit"]');
-                                        var btnText = btn.querySelector('.btn-text');
-                                        var originalText = btnText.innerHTML;
-
-                                        btnText.innerHTML = 'Sending...';
-                                        btn.style.pointerEvents = 'none';
-
-                                        fetch(form.action, {
-                                            method: 'POST',
-                                            body: new FormData(form),
-                                            headers: {
-                                                'Accept': 'application/json'
-                                            }
-                                        }).then(response => response.json())
-                                            .then(data => {
-                                                btnText.innerHTML = 'Thanks, Message Sent!';
-                                                btn.style.backgroundColor = '#28a745'; // Green success color
-                                                form.reset();
-                                                setTimeout(function () {
-                                                    btnText.innerHTML = originalText;
-                                                    btn.style.backgroundColor = '';
-                                                    btn.style.pointerEvents = 'auto';
-                                                }, 4000);
-                                            }).catch(error => {
-                                                btnText.innerHTML = 'Error! Try Again';
-                                                btn.style.backgroundColor = '#dc3545'; // Red error color
-                                                setTimeout(function () {
-                                                    btnText.innerHTML = originalText;
-                                                    btn.style.backgroundColor = '';
-                                                    btn.style.pointerEvents = 'auto';
-                                                }, 4000);
-                                            });
-                                    });
-                                </script>
+                                <p class="visually-hidden" id="contact-form-status" role="status" aria-live="polite"></p>
                             </div>
 
                         </div>
@@ -1454,35 +1584,35 @@
                         <div class="row">
                             <div class="col-xl-12">
                                 <div class="footer-three-middile d-flex align-items-center justify-content-between">
-                                    <div data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
+                                    <nav aria-label="Quick links" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="200">
                                         <h4 class="tw-text-2xl text-white tw-mb-2">
                                             Quick Links
                                         </h4>
                                         <ul class="d-flex tw-gap-2 flex-wrap">
                                             <li>
-                                                <a class="tw-text-lg text-white" href="index.html">Home,</a>
+                                                <a class="tw-text-lg text-white" href="./">Home,</a>
                                             </li>
                                             <li>
-                                                <a class="tw-text-lg text-white" href="index.html">About Me,
+                                                <a class="tw-text-lg text-white" href="#about">About Me,
                                                 </a>
                                             </li>
                                             <li>
-                                                <a class="tw-text-lg text-white" href="index.html">Portfolio,
+                                                <a class="tw-text-lg text-white" href="#projects">Portfolio,
                                                 </a>
                                             </li>
                                             <li>
-                                                <a class="tw-text-lg text-white" href="index.html">Service,
+                                                <a class="tw-text-lg text-white" href="#services">Service,
                                                 </a>
                                             </li>
                                             <li>
-                                                <a class="tw-text-lg text-white" href="index.html">Contact
+                                                <a class="tw-text-lg text-white" href="#contact">Contact
                                                 </a>
                                             </li>
                                         </ul>
-                                    </div>
+                                    </nav>
                                     <div data-aos="fade-up" data-aos-duration="1000" data-aos-delay="300">
                                         <a class="footer-three-back-to-top tw-w-170 tw-h-170 lh-1 d-inline-flex justify-content-center align-items-center bg-main-two-600 text-white tw-text-3xl rounded-circle"
-                                            href="#"><i class="ph ph-arrow-up"></i></a>
+                                            href="#main-content" aria-label="Back to top"><i class="ph ph-arrow-up" aria-hidden="true"></i></a>
                                     </div>
                                     <div class="text-lg-end" data-aos="fade-up" data-aos-duration="1000"
                                         data-aos-delay="400">
@@ -1503,10 +1633,10 @@
                         <div class="row">
                             <div class="col-xl-12">
                                 <div class="footer-three-bottom text-center">
-                                    <h5 class="footer-three-bottom-title text-white text-center"
+                                    <p class="h5 footer-three-bottom-title text-white text-center" aria-hidden="true"
                                         style="white-space: nowrap; font-size: clamp(2rem, 12vw, 180px);">
                                         Naresh Suthar
-                                    </h5>
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -1514,76 +1644,14 @@
                 </div>
                 <div>
                     <img class="position-absolute top-0 start-0 z-n1"
-                        src="assets/images/shapes/footer-three-bg-shape.png" alt="shape" />
+                        src="assets/images/shapes/footer-three-bg-shape.webp" alt="" width="1920" height="1263"
+                        loading="lazy" decoding="async" />
                 </div>
-            </section>
+            </footer>
         </div>
     </div>
-    <!-- Jquery js -->
-    <script src="assets/js/jquery-3.7.1.min.js"></script>
-    <!-- phosphor Js -->
-    <script src="assets/js/phosphor-icon.js"></script>
-    <!-- Bootstrap Bundle Js -->
-    <script src="assets/js/boostrap.bundle.min.js"></script>
-    <!-- aos -->
-    <script src="assets/js/aos.js"></script>
-    <!-- magnific popup js -->
-    <script src="assets/js/magnific-popup.min.js"></script>
-    <!-- marquee -->
-    <script src="assets/js/jquery.marquee.min.js"></script>
-    <!-- counterup js -->
-    <script src="assets/js/purecounter.js"></script>
-    <!-- swiper bundle js -->
-    <script src="assets/js/swiper-bundle.min.js"></script>
-
-    <!-- gsap js -->
-    <script src="assets/js/gsap/gsap.js"></script>
-    <!-- Scroll plugin -->
-    <script src="assets/js/gsap/gsap-scroll-to-plugin.js"></script>
-    <!-- Scroll smoother -->
-    <script src="assets/js/gsap/gsap-scroll-smoother.js"></script>
-    <!-- Scroll Trigger -->
-    <script src="assets/js/gsap/gsap-scroll-trigger.js"></script>
-    <!-- split text -->
-    <script src="assets/js/gsap/gsap-split-text.js"></script>
-    <!-- chroma js -->
-    <script src="assets/js/gsap/chroma.min.js"></script>
-
-    <!-- custom GSAP -->
-    <script src="assets/js/slider-active.js"></script>
-    <!-- custom GSAP -->
-    <script src="assets/js/custom-gsap.js"></script>
-    <!-- main js -->
-    <script src="assets/js/main.js"></script>
-    <!-- cursor js -->
-    <script src="assets/js/tw-cursor.js"></script>
-
-    <!-- Security Script to prevent View Source and Inspect Element -->
-    <script>
-        // Disable right click
-        document.addEventListener('contextmenu', function (e) {
-            e.preventDefault();
-        });
-
-        // Disable keyboard shortcuts (F12, Ctrl+Shift+I, Ctrl+U, etc.)
-        document.addEventListener('keydown', function (e) {
-            if (
-                e.key === 'F12' ||
-                (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C' || e.key.toLowerCase() === 'i' || e.key.toLowerCase() === 'j' || e.key.toLowerCase() === 'c')) ||
-                (e.ctrlKey && (e.key === 'U' || e.key.toLowerCase() === 'u'))
-            ) {
-                e.preventDefault();
-            }
-        });
-        // Disable text selection
-        document.body.style.userSelect = 'none';
-        document.body.style.WebkitUserSelect = 'none';
-        document.body.style.msUserSelect = 'none';
-        document.body.style.MozUserSelect = 'none';
-    </script>
-
-
-
+    <!-- Scripts: built from assets/js/*.js by `npm run build` -->
+    <script src="assets/js/bundle.min.js" defer></script>
 </body>
 
 </html>

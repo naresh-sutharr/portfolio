@@ -1,0 +1,129 @@
+/* Site-specific overrides, loaded after main.css. */
+
+/* --- Layout fixes (moved from the inline <style> block in index.html) --- */
+@media (min-width: 992px) {
+  .portfolio-three-wrapper .portfolio-three-item {
+    width: 48% !important;
+    max-width: none !important;
+  }
+
+  .portfolio-three-item:nth-child(even) {
+    /* Reduced from 617px to decrease vertical gap between staggered items */
+    margin-top: 250px !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+#projects {
+  scroll-margin-top: 120px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* --- Accessibility --- */
+
+/* Same hue as the brand orange (hsl(19 100% 50%)), darkened just enough to
+   reach WCAG AA 4.5:1 against white. Used only where text sits on/in orange. */
+:root {
+  --accent-accessible: hsl(19 100% 40%);
+}
+
+.text-accent-accessible {
+  color: var(--accent-accessible) !important;
+}
+
+.bg-accent-accessible {
+  background-color: var(--accent-accessible) !important;
+}
+
+/* Skip link: hidden until focused with the keyboard */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100000;
+  padding: 12px 20px;
+  background: #000;
+  color: #fff;
+  font-weight: 700;
+  border-radius: 6px;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  color: #fff;
+}
+
+/* Visible keyboard focus everywhere (the template removed outlines) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--accent-accessible) !important;
+  outline-offset: 3px;
+}
+
+/* Keep the offcanvas mobile-menu logo at the same size as the header logo, so
+   the 240px source image stays sharp on high-density screens. */
+.twoffcanvas__logo img {
+  max-width: 200px;
+  height: auto;
+}
+
+/* Tag pills are labels (<span>), not links. */
+.portfolio-list ul li span {
+  cursor: default;
+}
+
+/* Images carry width/height attributes for layout stability; let CSS still
+   control the rendered size. :where() keeps specificity at zero so every
+   template rule still wins; this only overrides the HTML attributes. */
+:where(img[width][height]) {
+  height: auto;
+}
+
+/* --- Responsive fixes --- */
+
+/* AOS fade-left/right start the service cards 100px off to the side, and the
+   animation re-runs on scroll (once: false), so on phones the off-screen
+   cards made the whole page scroll sideways. Clip only this section's
+   horizontal overflow; `clip` (unlike `hidden`) creates no scroll container,
+   so ScrollTrigger/ScrollSmoother are unaffected. */
+.service-three-area {
+  overflow-x: clip;
+}
+
+@media (max-width: 575px) {
+  .service-three-single {
+    padding: 28px 20px 28px 28px;
+    border-radius: 48px;
+  }
+
+  .service-three-title {
+    font-size: clamp(1.75rem, 8vw, 2.6rem);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The 350px "2+ Years" circle is wider than very small phones (320px). */
+@media (max-width: 400px) {
+  .about-three-counter .tw-btn-circle {
+    width: min(350px, calc(100vw - 40px));
+    height: min(350px, calc(100vw - 40px));
+  }
+
+  .about-three-counter .tw-btn-circle-icon {
+    font-size: 150px;
+  }
+}

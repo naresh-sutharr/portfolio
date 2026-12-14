@@ -1,0 +1,76 @@
+{
+  "_comment": [
+    "Certificate gallery, rendered by `npm run build`.",
+    "To add a certificate: put the original file in assets/certificates/<category folder>/, set `file` to its path, fill in the details, run `npm run build`.",
+    "Image certificates (png/jpg/webp): the original is kept untouched for viewing/download; the build makes a small WebP thumbnail.",
+    "PDF certificates: also supply `thumbnail` (an image of the first page); without one, a PDF icon is shown.",
+    "Entries with `file: null` are placeholders and are never shown on the site.",
+    "`title` is the exact award line on the certificate (e.g. Certificate of Participation); never claim more than it says."
+  ],
+  "categories": [
+    { "id": "hackathon", "label": "Hackathon Certificates" },
+    { "id": "course", "label": "Course & Technical Certifications" }
+  ],
+  "items": [
+    {
+      "id": "cert-adobe-university-hackathon",
+      "category": "hackathon",
+      "event": "Adobe University Hackathon",
+      "issuer": "Adobe × Unstop",
+      "title": "Certificate of Participation",
+      "date": null,
+      "file": null,
+      "thumbnail": null
+    },
+    {
+      "id": "cert-odoo-parul-hackathon-2026",
+      "category": "hackathon",
+      "event": "Odoo × Parul University Hackathon 2026",
+      "issuer": "Odoo × Parul University",
+      "title": "Certificate of Participation",
+      "date": null,
+      "file": null,
+      "thumbnail": null
+    },
+    {
+      "id": "cert-sih-2026-internal",
+      "category": "hackathon",
+      "event": "Smart India Hackathon 2026 — Internal Hackathon",
+      "issuer": "Parul University",
+      "title": "Certificate of Participation",
+      "date": null,
+      "file": null,
+      "thumbnail": null
+    },
+    {
+      "id": "cert-hackindia-spark-12",
+      "category": "hackathon",
+      "event": "HackIndia Spark-12 — North India Region",
+      "issuer": "HackIndia",
+      "title": "Certificate of Participation",
+      "date": null,
+      "file": null,
+      "thumbnail": null
+    },
+    {
+      "id": "cert-hackindia-spark-6",
+      "category": "hackathon",
+      "event": "HackIndia Spark 6 — NCR Central Region",
+      "issuer": "HackIndia",
+      "title": "Certificate of Participation",
+      "date": null,
+      "file": null,
+      "thumbnail": null
+    },
+    {
+      "id": "cert-environment-hackathon-2026",
+      "category": "hackathon",
+      "event": "Environment Hackathon 2026",
+      "issuer": "Parul University",
+      "title": "Certificate of Participation",
+      "date": "2026-06-05",
+      "file": null,
+      "thumbnail": null
+    }
+  ]
+}

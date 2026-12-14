@@ -1,0 +1,20 @@
+{
+  "name": "nareshsuthar-portfolio",
+  "private": true,
+  "description": "Build tooling for nareshsuthar.me (static site; outputs are committed and served by GitHub Pages).",
+  "type": "module",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "build:css": "node build/build.mjs css",
+    "build:js": "node build/build.mjs js",
+    "build:images": "node build/build.mjs images",
+    "build:sections": "node build/build.mjs sections"
+  },
+  "devDependencies": {
+    "@phosphor-icons/web": "2.1.1",
+    "lightningcss": "^1.33.0",
+    "purgecss": "^9.1.0",
+    "sharp": "^0.35.6",
+    "terser": "^5.51.4"
+  }
+}

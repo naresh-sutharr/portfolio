@@ -13,10 +13,12 @@
 
 (function ($) {
   "use strict";
+  // Swiper is only loaded on pages that contain slider markup.
+  var hasSwiper = typeof Swiper !== "undefined";
 
   ////////////////////////////////////////////////////
   // 01. Brand Js
-  var slider = new Swiper(".brand-active", {
+  if (hasSwiper) new Swiper(".brand-active", {
     slidesPerView: 1,
     spaceBetween: 30,
     loop: true,
@@ -46,7 +48,7 @@
 
   ////////////////////////////////////////////////////
   // 02. Testimonial Js
-  var slider = new Swiper(".testimonial-active", {
+  if (hasSwiper) new Swiper(".testimonial-active", {
     slidesPerView: 3,
     spaceBetween: 10,
     autoplay: true,
@@ -78,7 +80,7 @@
 
   ////////////////////////////////////////////////////
   // 03. Service Js
-  var slider = new Swiper(".service-active", {
+  if (hasSwiper) new Swiper(".service-active", {
     slidesPerView: 1,
     spaceBetween: 30,
     loop: true,
@@ -111,7 +113,7 @@
 
   ////////////////////////////////////////////////////
   // 06. Testimonial Three Js
-  var slider = new Swiper(".testimonial-three-active", {
+  if (hasSwiper) new Swiper(".testimonial-three-active", {
     slidesPerView: 2,
     spaceBetween: 10,
     autoplay: true,

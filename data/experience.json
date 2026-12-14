@@ -1,0 +1,39 @@
+{
+  "_comment": "Experience and website-work cards, rendered into index.html by `npm run build`. Only state facts that can be verified.",
+  "items": [
+    {
+      "id": "groww-it",
+      "type": "founder",
+      "organization": "Groww-It",
+      "role": "Co-Founder · Full-Stack Developer",
+      "logo": "assets/images/logo/groww-it.svg",
+      "logoAlt": "Groww-It logo",
+      "url": "https://groww-it.com/",
+      "linkLabel": "Visit Website",
+      "summary": "Groww-It is a web engineering studio for growing businesses in India and abroad. It designs and builds websites and web apps, sets up local search and Google Business Profiles, and runs Google Ads campaigns.",
+      "role_details": "I co-founded Groww-It with Ganpati Kumar and Sudhanshu Ranjan. As one of the studio's three developers, I work on full-stack development for client websites and web applications.",
+      "highlights": [
+        "Business websites and online stores",
+        "Web applications and dashboards",
+        "Local SEO and Google Business Profiles",
+        "Google Ads campaigns"
+      ],
+      "tech": ["Node.js", "React", "MongoDB"]
+    },
+    {
+      "id": "nscoderx",
+      "type": "project",
+      "organization": "NSCoderX",
+      "role": "Template-based website work",
+      "logo": null,
+      "url": "https://nscoder.site/",
+      "linkLabel": "View Live Site",
+      "summary": "Website work for NSCoderX, built on a website template.",
+      "role_details": "My contribution was the template-based website work. NSCoderX itself is not my platform.",
+      "highlights": [],
+      "tech": [],
+      "screenshot": null,
+      "screenshotAlt": "NSCoderX website screenshot"
+    }
+  ]
+}

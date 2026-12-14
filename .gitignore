@@ -16,3 +16,7 @@ Thumbs.db
 # Temporary / Log files
 *.log
 scratch/
+
+# Build tooling
+node_modules/
+build/.phosphor.css

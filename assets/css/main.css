@@ -101,7 +101,7 @@
 
    ================================== Css table of contents End======================================== */
 /* Font Family*/
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Phudu:wght@300..900&display=swap");
+/* Fonts are self-hosted: see fonts.css */
 /* ========================= Variable Css Start ======================== */
 :root {
   /* Font Family Variable */
@@ -8768,12 +8768,12 @@ body.tw-magic-cursor #magic-cursor {
     object-fit: cover;
   }
 }
-.portfolio-list ul li a {
+.portfolio-list ul li :is(a, span) {
   border: 1px solid rgba(2, 9, 15, 0.1);
   border-radius: 90px;
   padding: 6px 20px 6px 40px;
 }
-.portfolio-list ul li a::before {
+.portfolio-list ul li :is(a, span)::before {
   content: "";
   position: absolute;
   width: 10px;
@@ -8785,19 +8785,19 @@ body.tw-magic-cursor #magic-cursor {
   transform: translateY(-50%);
   transition: 0.4s;
 }
-.portfolio-list ul li a:hover::before {
+.portfolio-list ul li :is(a, span):hover::before {
   background: hsl(var(--white));
 }
 
-.portfolio-two-list ul li a {
+.portfolio-two-list ul li :is(a, span) {
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 90px;
   padding: 6px 20px 6px 40px;
 }
-.portfolio-two-list ul li a::before {
+.portfolio-two-list ul li :is(a, span)::before {
   background: hsl(var(--white));
 }
-.portfolio-two-list ul li a:hover::before {
+.portfolio-two-list ul li :is(a, span):hover::before {
   background: hsl(var(--black));
 }
 @media screen and (max-width: 575px) {
