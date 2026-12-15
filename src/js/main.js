@@ -384,6 +384,7 @@ function pointerFx() {
     else if (t.dataset.cursor === "system") { mode = "is-ring"; text = prefs.system ? "Product" : "System"; }
     else if (t.dataset.cursor === "open") { mode = "is-open"; text = "Open"; }
     else if (t.dataset.cursor === "view") { mode = "is-ring"; text = "View"; }
+    else if (t.dataset.cursor === "preview") { mode = "is-ring"; text = "Open"; }
     else mode = "is-link";
     c.className = "cursor " + mode; label.textContent = text;
   };
@@ -395,6 +396,56 @@ function pointerFx() {
   document.addEventListener("pointerleave", () => c.classList.add("is-hidden"));
   document.documentElement.addEventListener("pointerenter", () => c.classList.remove("is-hidden"));
   document.addEventListener("ns:motion", () => { if (prefs.reduced) { c.remove(); root.classList.remove("has-cursor"); } }, { once: true });
+}
+
+/* ---------- hover preview: the live site's real full-page capture scrolls in its frame ---------- */
+function previews() {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  for (const d of $$(".device[data-preview]")) {
+    const shot = $(".device__view", d); // outside <picture>, so its <source> can't take over the preview image
+    let img = null;
+    const run = () => {
+      const w = shot.clientWidth, h = shot.clientHeight;
+      const dist = Math.max(0, w * Number(d.dataset.previewRatio) - h);
+      d.style.setProperty("--dist", Math.round(dist) + "px");
+      d.style.setProperty("--dur", Math.max(2.5, dist / 170).toFixed(2) + "s");
+      d.classList.add("is-scrolling");
+    };
+    const start = () => {
+      if (prefs.reduced) return;
+      if (!img) {
+        img = new Image(); img.alt = ""; img.className = "device__scroll"; img.decoding = "async";
+        img.setAttribute("aria-hidden", "true");
+        img.onload = () => { if (d.matches(":hover")) run(); };
+        img.src = d.dataset.preview; shot.append(img);
+        return;
+      }
+      if (img.complete) run();
+    };
+    d.addEventListener("pointerenter", start);
+    d.addEventListener("pointerleave", () => d.classList.remove("is-scrolling"));
+  }
+}
+
+/* ---------- section labels decode once as they enter ---------- */
+function decode() {
+  if (prefs.reduced) return;
+  const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#_";
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const node = [...e.target.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!node) return;
+    const final = node.textContent, t0 = performance.now(), dur = 650;
+    e.target.setAttribute("aria-label", e.target.textContent); // screen readers get the settled text
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / dur), done = Math.floor(p * final.length);
+      node.textContent = [...final].map((ch, i) => (i < done || ch === " " ? ch : glyphs[(Math.random() * glyphs.length) | 0])).join("");
+      if (p < 1) requestAnimationFrame(tick); else { node.textContent = final; e.target.removeAttribute("aria-label"); }
+    };
+    requestAnimationFrame(tick);
+  }), { rootMargin: "0px 0px -15% 0px" });
+  $$(".sec__index").forEach((el) => io.observe(el));
 }
 
 /* ---------- project page arrival: move focus to the heading ---------- */
@@ -411,6 +462,6 @@ form(); arrival();
 requestAnimationFrame(() => setTimeout(() => {
   reveals();
   initLens({ prefs, idle });
-  idle(() => { pointerFx(); ranks(); rail(); stackMap(); }, { timeout: 1200 });
+  idle(() => { pointerFx(); previews(); decode(); ranks(); rail(); stackMap(); }, { timeout: 1200 });
   idle(() => { words(); route(); }, { timeout: 2000 });
 }, 0));

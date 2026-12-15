@@ -129,7 +129,7 @@ function header(d, base) {
   const p = d.profile;
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="nav" data-nav>
-  <div class="nav__bar">
+  <div class="nav__bar"><span class="nav__progress" aria-hidden="true"></span>
     <a class="nav__brand" href="${base || "/"}"><span class="nav__mono" aria-hidden="true">NS</span><span class="nav__name">Naresh Suthar</span><span class="sr-only">, home</span></a>
     <nav class="nav__links" aria-label="Primary">${navLinks(d, base)}<span class="nav__dash" aria-hidden="true"></span></nav>
     <div class="nav__actions">
@@ -224,7 +224,7 @@ function hero(d, IM) {
     <div class="hero__grid">
       <div class="hero__copy">
         <p class="label">${esc(h.label)}</p>
-        <h1 class="hero__name" id="hero-name"><span>${esc(p.givenName)}</span> <em>${esc(p.familyName)}</em></h1>
+        <h1 class="hero__name" id="hero-name"><span class="sr-only">${esc(p.givenName)} ${esc(p.familyName)}</span>${[p.givenName, p.familyName].map((w, k) => `<${k ? "em" : "span"} class="hero__w" aria-hidden="true">${[...w].map((c, i) => `<span class="ch" style="--i:${i + k * 6}">${esc(c)}</span>`).join("")}</${k ? "em" : "span"}>`).join("")}</h1>
         <p class="hero__line">${esc(h.line)}</p>
         <div class="hero__ctas">
           <a class="btn btn--ink" href="#projects" data-magnetic><span>View work</span>${IC.down}</a>
@@ -232,7 +232,7 @@ function hero(d, IM) {
         </div>
       </div>
       <figure class="hero__figure" data-cursor="system">
-        ${lens(IM, "portrait-main", { systemPhoto: "portrait", alt: h.portrait.alt, sizes: "(min-width: 1024px) 34vw, (min-width: 768px) 60vw, 100vw", eager: true, notes: h.annotations, label: "Portrait annotations" })}
+        ${lens(IM, "portrait-main", { systemPhoto: "portrait", alt: h.portrait.alt, sizes: "(min-width: 1024px) 30vw, (min-width: 768px) 60vw, 100vw", eager: true, notes: h.annotations, label: "Portrait annotations" })}
         <figcaption class="mono">${esc(h.portrait.caption)}</figcaption>
       </figure>
     </div>
@@ -283,12 +283,21 @@ function facts(p) {
   return `<dl class="facts">${rows.map(([k, v]) => `<div><dt class="mono">${k}</dt><dd>${k === "Deployment" ? v : esc(v)}</dd></div>`).join("")}</dl>`;
 }
 
-function device(IM, p, eager = false) {
+// hover preview: a real full-page capture of the live site scrolls inside the frame (loaded on hover only)
+function preview(IM, name) {
+  const f = IM[name + "-full"];
+  if (!f) return "";
+  const w = f.variants[f.variants.length - 1];
+  return ` data-preview="/assets/img/${name}-full-${w}.webp" data-preview-ratio="${(f.height / f.width).toFixed(4)}"`;
+}
+
+function device(IM, p, eager = false, href = "") {
   const name = shotName(p);
-  return `<div class="device">
+  const tag = href ? "a" : "div";
+  return `<${tag} class="device"${href ? ` href="${href}" data-transition data-cursor="preview"` : ""}${preview(IM, name)}>
           <div class="device__bar" aria-hidden="true"><span></span><span></span><span></span><span class="device__url mono">${host(p.live)}</span></div>
-          ${picture(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1024px) 58vw, 100vw", eager, cls: "device__shot" })}
-        </div>`;
+          <div class="device__view">${picture(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1024px) 45vw, 100vw", eager, cls: "device__shot" })}</div>
+        </${tag}>`;
 }
 
 function caseLinks(p) {
@@ -331,7 +340,7 @@ function work(d, IM) {
   const flags = d.flagships.map((p, i) => flagship(p, i, total)).join("");
   const cases = d.cases.map((p, j) => { const i = j + lead; return `
     <article class="case" id="work-${p.slug}" aria-labelledby="case-${p.slug}">
-      <div class="case__stage">${device(IM, p)}</div>
+      <div class="case__stage">${device(IM, p, false, `/work/${p.slug}/`)}</div>
       <div class="case__body">
         <p class="case__index mono">${pad(i + 1)} / ${total} · ${esc(p.category)}</p>
         <h3 class="case__title" id="case-${p.slug}"><a href="/work/${p.slug}/" data-transition>${esc(p.name)}</a></h3>
@@ -400,7 +409,7 @@ function growwit(d, IM) {
         </p>
       </div>
       <figure class="night__shot">
-        ${device(IM, { live: g.url, screenshot: g.screenshot, screenshotAlt: g.screenshotAlt })}
+        ${device(IM, { live: g.url, screenshot: g.screenshot, screenshotAlt: g.screenshotAlt }, false, "/work/groww-it/")}
         <figcaption class="mono">Live homepage, captured from ${host(g.url)}</figcaption>
       </figure>
     </div>
@@ -703,7 +712,7 @@ export async function renderSite(root, log = console.log) {
     title: "Naresh Suthar | Full-Stack Developer & Founder of Groww-IT",
     description: "Naresh Suthar: Full-Stack Developer, Founder of Groww-IT, and Computer Science Engineering student at Parul University. Work, hackathons and contact.",
     path: "/", ogType: "profile",
-    preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/img/portrait-main-480.webp 480w, /assets/img/portrait-main-720.webp 720w, /assets/img/portrait-main-1108.webp 1108w" imagesizes="(min-width: 1024px) 34vw, (min-width: 768px) 60vw, 100vw" fetchpriority="high">`,
+    preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/img/portrait-main-480.webp 480w, /assets/img/portrait-main-720.webp 720w, /assets/img/portrait-main-1108.webp 1108w" imagesizes="(min-width: 1024px) 30vw, (min-width: 768px) 60vw, 100vw" fetchpriority="high">`,
     jsonld: homeJsonld(d),
   }, [hero(d, IM), work(d, IM), manifesto(d, IM), growwit(d, IM), hackindia(d, IM), hackathons(d), certificates(d), stack(d), faq(d), contact(d)].join("\n"));
   fs.writeFileSync(path.join(root, "index.html"), home);

@@ -152,7 +152,16 @@ main:focus { outline: none; }
 .hero__copy { grid-column: 1 / span 7; padding-bottom: clamp(8px, 3vw, 48px); }
 .hero__copy .label { margin-bottom: 28px; }
 .hero__name { font: 400 clamp(64px, 10vw, 168px)/.9 var(--serif); letter-spacing: -.02em; margin-bottom: 32px; }
-.hero__name span, .hero__name em { display: block; }
+.hero__w { display: block; }
+.hero__name .ch { display: inline-block; }
+/* name arrives letter by letter (CSS only, ends visible without JS) */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .hero__name .ch { animation: ch-rise .9s var(--ease-out) both; animation-delay: calc(120ms + var(--i) * 42ms); }
+  html:not(.reduce-motion) .hero__copy > :not(.hero__name), html:not(.reduce-motion) .hero__figure { animation: fade-up .9s var(--ease-out) both; animation-delay: .55s; }
+  html:not(.reduce-motion) .hero__figure { animation-delay: .25s; }
+}
+@keyframes ch-rise { from { opacity: 0; transform: translateY(.45em) rotate(4deg); filter: blur(6px); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(18px); } }
 .hero__line { font-size: 20px; line-height: 1.45; max-width: 34ch; margin-bottom: 36px; }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero__figure { grid-column: 8 / span 5; }
@@ -239,6 +248,17 @@ main:focus { outline: none; }
 .case__desc { grid-column: 5 / span 6; font-size: clamp(18px, 1.4vw, 21px); max-width: 48ch; }
 .case .facts { grid-column: 5 / span 6; }
 .case__links { grid-column: 5 / span 6; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+/* Desktop: screenshot beside the text (not full width), alternating sides */
+@media (min-width: 1024px) {
+  .case:not(.flag) { min-height: 0; align-items: center; row-gap: 0; }
+  .case:not(.flag) .case__stage { grid-column: 1 / span 6; grid-row: 1; }
+  .case:not(.flag) .case__body { grid-column: 7 / span 4; grid-row: 1; display: flex; flex-direction: column; gap: 16px; }
+  .case:not(.flag):nth-child(odd) .case__stage { grid-column: 5 / span 6; }
+  .case:not(.flag):nth-child(odd) .case__body { grid-column: 1 / span 4; }
+  .case:not(.flag) .case__title { font-size: clamp(40px, 3.6vw, 60px); }
+  .case:not(.flag) .case__desc { font-size: 18px; }
+  .case:not(.flag) .facts dd { font-size: 15px; }
+}
 
 /* Flagship panel (Aaraksha): visual-first, built only from supplied facts; no device stage until real screenshots exist */
 .flag { align-content: start; }
@@ -587,5 +607,42 @@ main:focus { outline: none; }
 }
 @media print { .nav, .dock, .pal, .toast, .lens__system, .lens__slider, .cursor, body::before { display: none !important; } body { background: #fff; } }
 .hero .lens__product img { object-position: center top; }
+.hero .lens__product { mix-blend-mode: multiply; }
+.hero .lens { background: var(--chalk); border-color: transparent; }
+/* fade the studio backdrop's edges into the page (bottom stays hard: he stands on the rule) */
+.hero .lens__product { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%); mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 9%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.system .hero .lens { border-color: var(--ultramarine); }
+/* Desktop hero: one screen tall; the portrait stands on the facts rule */
+@media (min-width: 1024px) {
+  .hero { min-height: 100svh; display: flex; flex-direction: column; padding-bottom: 0; }
+  .hero > .wrap { flex: 1; display: flex; flex-direction: column; width: 100%; }
+  .hero__top { margin-bottom: 0; }
+  .hero__grid { flex: 1; align-items: end; }
+  .hero__copy { grid-column: 1 / span 6; }
+  .hero__copy { align-self: center; padding-block: 24px; }
+  .hero__name { font-size: clamp(88px, min(10vw, 19svh), 176px); }
+  .hero__figure { grid-column: 7 / span 6; justify-self: end; position: relative; margin: 0; height: clamp(420px, calc(100svh - var(--nav-h) - 230px), 820px); aspect-ratio: 4 / 5; max-width: 100%; }
+  .hero__figure .lens { height: 100%; aspect-ratio: auto; border-bottom: 0; }
+  .hero__figure figcaption { position: absolute; left: -34px; bottom: 6px; margin: 0; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .hero__figure figcaption::before { content: ""; display: inline-block; width: 1px; height: 32px; margin-bottom: 10px; background: var(--ultramarine); vertical-align: middle; }
+  .hero__facts { margin-top: 0; border-top-color: var(--ink); padding-bottom: 24px; }
+}
 /* hero: the System layer is a second real photo, revealed as-is */
 .lens--photo .lens__system { background-position: center top; background-color: var(--paper); }
+
+/* ---------- hover preview (real full-page capture scrolls inside the frame) ---------- */
+.device__view { position: relative; overflow: hidden; }
+.device__view .device__scroll { position: absolute; left: 0; top: 0; width: 100%; height: auto; object-fit: fill; opacity: 0; transform: translateY(0); transition: transform .9s var(--ease-io), opacity .35s; pointer-events: none; }
+.device.is-scrolling .device__view .device__scroll { opacity: 1; transform: translateY(calc(var(--dist, 0px) * -1)); transition: transform var(--dur, 4s) cubic-bezier(.45, 0, .55, 1) .2s, opacity .35s; }
+a.device { display: block; text-decoration: none; color: inherit; transition: transform .5s var(--ease-out), box-shadow .5s var(--ease-out); }
+a.device:hover { transform: translateY(-4px); box-shadow: 0 24px 48px -28px rgba(15, 19, 32, .45); }
+a.device:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 4px; }
+.night a.device:hover { box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .8); }
+
+/* ---------- reading progress: a hairline under the nav, CSS scroll timeline (no JS) ---------- */
+.nav__bar { position: relative; }
+.nav__progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ultramarine); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+@supports (animation-timeline: scroll()) {
+  .nav__progress { animation: nav-progress linear both; animation-timeline: scroll(root block); }
+}
+@keyframes nav-progress { to { transform: scaleX(1); } }

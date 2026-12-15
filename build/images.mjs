@@ -19,6 +19,8 @@ export const IMAGES = [
   ...["jjinteriors", "jobgold", "tulsi", "wedding", "growwit"].map((n) => ({
     name: n, src: `assets/images/projects/${n}.png`, widths: [640, 1200, 1440],
   })),
+  // full-page captures (stitched from 1440x900 frames), used by the hover scroll preview; loaded on hover only
+  ...["jjinteriors", "jobgold", "tulsi", "wedding", "growwit"].map((n) => ({ name: `${n}-full`, src: `assets/images/projects/${n}-full.jpg`, widths: [720], formats: ["webp"] })),
   // real tablet (820px) and phone (390px) captures of the live sites, 2x
   ...["jjinteriors", "jobgold", "tulsi", "wedding", "growwit"].flatMap((n) => [
     { name: `${n}-tablet`, src: `assets/images/projects/${n}-tablet.png`, widths: [410, 820] },

@@ -1,6 +1,6 @@
 /* The Cutaway lens controller. Drives every [data-lens] surface:
-   pointer-follow with inertia, idle Lissajous drift on the portrait,
-   annotations, touch slider, System view sweep. The CSS fallback (blueprint
+   the lens opens only while the pointer is over a surface (no idle circle),
+   pointer-follow with inertia, annotations, touch slider, System view sweep. The CSS fallback (blueprint
    image + radial mask) works on its own; WebGL (lens-gl.js) upgrades the
    system layer to a live Sobel rendering on capable devices. */
 
@@ -15,12 +15,11 @@ export function initLens({ prefs, idle }) {
     const notes = [...el.querySelectorAll(".lens__note")].map((n) => ({ el: n, x: +n.style.getPropertyValue("--nx"), y: +n.style.getPropertyValue("--ny") }));
     return { el, hero, notes, w: 1, h: 1, x: 0.62, y: 0.38, tx: 0.62, ty: 0.38, r: 0, rBase: 0, hover: false, touched: false, visible: false, slide: 0, tween: null, gl: null };
   });
-  let gl = null, raf = 0, t0 = performance.now();
+  let gl = null, raf = 0;
 
   const measure = (s) => { const r = s.el.getBoundingClientRect(); s.w = r.width || 1; s.h = r.height || 1; };
   const full = (s) => Math.hypot(s.w, s.h);
-  const idleR = (s) => (s.hero && !s.touched && fine ? 0.16 * s.w : 0);
-  const restR = (s) => (prefs.system ? full(s) : s.hover ? 0.24 * s.w : s.slide > 0 ? (s.slide / 100) * full(s) : idleR(s));
+  const restR = (s) => (prefs.system ? full(s) : s.hover ? 0.24 * s.w : s.slide > 0 ? (s.slide / 100) * full(s) : 0);
 
   function tweenTo(s, to, ms = 700) {
     s.tween = { from: s.r, to, t: performance.now(), ms: prefs.reduced ? 1 : ms };
@@ -32,11 +31,6 @@ export function initLens({ prefs, idle }) {
     let busy = false;
     for (const s of S) {
       if (!s.visible) continue;
-      // idle drift: slow Lissajous until the first pointer move (static under reduced motion)
-      if (s.hero && !s.touched && !prefs.system && s.slide === 0) {
-        if (!prefs.reduced) { const t = (now - t0) / 1000; s.tx = 0.5 + 0.2 * Math.sin((2 * Math.PI * t) / 14); s.ty = 0.5 + 0.18 * Math.sin((4 * Math.PI * t) / 14 + 1); busy = true; }
-        else { s.tx = 0.62; s.ty = 0.38; }
-      }
       const k = prefs.reduced ? 1 : 0.12;
       s.x += (s.tx - s.x) * k; s.y += (s.ty - s.y) * k;
       if (Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) > 0.0005) busy = true;
@@ -79,7 +73,7 @@ export function initLens({ prefs, idle }) {
   /* pointer: follow with inertia; click locks System view */
   if (fine) for (const s of S) {
     const pos = (e) => { const r = s.el.getBoundingClientRect(); s.tx = (e.clientX - r.left) / r.width; s.ty = (e.clientY - r.top) / r.height; };
-    s.el.addEventListener("pointerenter", (e) => { s.touched = true; s.hover = true; pos(e); if (prefs.reduced) { s.x = s.tx; s.y = s.ty; } kick(); });
+    s.el.addEventListener("pointerenter", (e) => { s.touched = true; s.hover = true; pos(e); if (prefs.reduced || s.r < 2) { s.x = s.tx; s.y = s.ty; } kick(); });
     s.el.addEventListener("pointermove", (e) => { pos(e); kick(); });
     s.el.addEventListener("pointerleave", () => { s.hover = false; kick(); });
     s.el.addEventListener("click", () => document.querySelector("[data-system-toggle]")?.click());
@@ -90,14 +84,6 @@ export function initLens({ prefs, idle }) {
     const input = s.el.querySelector("[data-lens-slider]");
     if (!input) continue;
     input.addEventListener("input", () => { s.slide = +input.value; s.tx = 0.5; s.ty = 0.5; s.touched = true; kick(); });
-    if (s.hero && !fine && !prefs.reduced) {
-      // one-time hint: the reveal opens a little and closes again
-      setTimeout(() => {
-        const start = performance.now();
-        const hint = (t) => { if (s.touched) return; const p = Math.min(1, (t - start) / 2400); s.slide = Math.sin(p * Math.PI) * 28; s.tx = 0.5; s.ty = 0.5; kick(); if (p < 1) requestAnimationFrame(hint); else s.slide = 0; };
-        requestAnimationFrame(hint);
-      }, 900);
-    }
   }
 
   /* System view: every surface sweeps open over 700ms (power3.inOut) */

@@ -112,6 +112,56 @@
       1440
     ]
   },
+  "jjinteriors-full": {
+    "width": 1440,
+    "height": 4500,
+    "formats": [
+      "webp"
+    ],
+    "variants": [
+      720
+    ]
+  },
+  "jobgold-full": {
+    "width": 1440,
+    "height": 2356,
+    "formats": [
+      "webp"
+    ],
+    "variants": [
+      720
+    ]
+  },
+  "tulsi-full": {
+    "width": 1440,
+    "height": 1292,
+    "formats": [
+      "webp"
+    ],
+    "variants": [
+      720
+    ]
+  },
+  "wedding-full": {
+    "width": 1440,
+    "height": 4500,
+    "formats": [
+      "webp"
+    ],
+    "variants": [
+      720
+    ]
+  },
+  "growwit-full": {
+    "width": 1440,
+    "height": 4500,
+    "formats": [
+      "webp"
+    ],
+    "variants": [
+      720
+    ]
+  },
   "jjinteriors-tablet": {
     "width": 1640,
     "height": 2360,
