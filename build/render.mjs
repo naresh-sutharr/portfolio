@@ -234,11 +234,17 @@ function hero(d, IM) {
       <figure class="hero__figure" data-cursor="system">
         ${lens(IM, "portrait-main", { systemPhoto: "portrait", alt: h.portrait.alt, sizes: "(min-width: 1024px) 30vw, (min-width: 768px) 60vw, 100vw", eager: true, notes: h.annotations, label: "Portrait annotations" })}
         <figcaption class="mono">${esc(h.portrait.caption)}</figcaption>
+        ${d.flagships[0] ? `<a class="hero__latest" href="#work-${d.flagships[0].slug}"><span class="mono">Latest project</span><strong>${esc(d.flagships[0].name)}</strong><span class="hero__latest-tag">${esc(d.flagships[0].tag)}</span>${IC.arrow}</a>` : ""}
+        <a class="hero__badge" href="#projects" aria-label="Scroll to selected work">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="badge-ring" d="M60 60m-47 0a47 47 0 1 1 94 0a47 47 0 1 1-94 0"/></defs><text><textPath href="#badge-ring" textLength="292">${esc(h.label)} · </textPath></text></svg>
+          <span class="hero__badge-arrow" aria-hidden="true">${IC.down}</span>
+        </a>
       </figure>
     </div>
     <ul class="hero__facts" aria-label="Verified facts">${h.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
   </div>
-</section>`;
+</section>
+<div class="ticker" aria-hidden="true"><div class="ticker__track">${[0, 1].map(() => `<p class="ticker__set">${d.stack.nodes.map((n) => n.id).filter((id) => d.usedTech.has(id)).map((t) => `<span>${esc(t)}</span>`).join("")}</p>`).join("")}</div></div>`;
 }
 
 function sectionHead(n, label, id, title, lead) {
@@ -296,7 +302,7 @@ function device(IM, p, eager = false, href = "") {
   const tag = href ? "a" : "div";
   return `<${tag} class="device"${href ? ` href="${href}" data-transition data-cursor="preview"` : ""}${preview(IM, name)}>
           <div class="device__bar" aria-hidden="true"><span></span><span></span><span></span><span class="device__url mono">${host(p.live)}</span></div>
-          <div class="device__view">${picture(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1024px) 45vw, 100vw", eager, cls: "device__shot" })}</div>
+          <div class="device__view">${picture(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1024px) 32vw, 100vw", eager, cls: "device__shot" })}</div>
         </${tag}>`;
 }
 
