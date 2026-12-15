@@ -112,6 +112,7 @@ ${page.noindex ? "" : `<link rel="canonical" href="${SITE}${page.path}">`}
 <link rel="preload" href="/assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 ${page.preload || ""}
+<script src="/assets/js/theme.js"></script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <script type="module" src="/assets/js/main.js"></script>
 ${page.jsonld ? `<script type="application/ld+json">${JSON.stringify(page.jsonld)}</script>` : ""}
@@ -136,6 +137,7 @@ function header(d, base) {
     <div class="nav__actions">
       <a class="nav__btn" href="/${p.cv}" download data-magnetic>${IC.dl}<span>CV</span></a>
       <button type="button" class="nav__btn nav__btn--exe" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-magnetic><kbd>⌘K</kbd><span>naresh.exe</span></button>
+      <button type="button" class="nav__btn nav__btn--theme" data-theme-toggle aria-pressed="false" aria-label="Midnight theme" data-magnetic><svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path class="ic-moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/><g class="ic-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
       <button type="button" class="nav__btn nav__btn--system" data-system-toggle aria-pressed="false" data-magnetic><span class="nav__sys-dot" aria-hidden="true"></span><span>System view</span></button>
     </div>
   </div>
@@ -150,6 +152,7 @@ function header(d, base) {
   <div class="sheet__head"><span class="mono">Menu</span><button type="button" class="sheet__close" data-sheet-close aria-label="Close menu">${IC.close}</button></div>
   <nav class="sheet__links" aria-label="Sections">${navLinks(d, base)}</nav>
   <button type="button" class="sheet__sys" data-system-toggle aria-pressed="false">System view</button>
+  <button type="button" class="sheet__sys" data-theme-toggle aria-pressed="false">Midnight theme</button>
 </dialog>`;
 }
 
@@ -181,6 +184,7 @@ function palette(d, base) {
     { group: "Action", label: "Copy email address", action: "copy-email" },
     { group: "Action", label: "Open groww-it.com", href: "https://groww-it.com/", external: true },
     { group: "Action", label: "Toggle System view", action: "system" },
+    { group: "Action", label: "Toggle midnight theme", action: "theme" },
     { group: "Action", label: "Toggle reduced motion", action: "motion" },
   ];
   const item = (c, i) => {
@@ -578,7 +582,11 @@ function stack(d) {
 function faq(d) {
   return `<section class="sec faq" id="faq" aria-labelledby="faq-title">
   <div class="wrap">
-    ${sectionHead(d.hasCerts ? 8 : 7, "Answers", "faq-title", "Naresh Suthar, <em>in brief</em>")}
+    ${sectionHead(d.hasCerts ? 8 : 7, "Answers", "faq-title", "Naresh Suthar, <em>in brief</em>").replace("</header>", `<div class="ask">
+        <p class="ask__q">Didn't find your answer?</p>
+        <div class="ask__btns"><a class="btn btn--ink btn--sm" href="mailto:${esc(d.profile.email)}">Email me</a><a class="btn btn--line btn--sm" href="${esc(d.profile.whatsapp)}" ${ext}>WhatsApp</a><button type="button" class="btn btn--line btn--sm" data-palette-open aria-haspopup="dialog">Run naresh.exe</button></div>
+      </div>
+    </header>`)}
     <div class="faq__list">${d.profile.faq.map((f) => `
       <details class="faq__item"><summary><h3>${esc(f.q)}</h3><span class="faq__sign" aria-hidden="true"></span></summary><p>${esc(f.a)}</p></details>`).join("")}
     </div>
@@ -590,14 +598,23 @@ function contact(d) {
   const p = d.profile;
   return `<section class="sec contact" id="contact" aria-labelledby="ct-heading">
   <div class="wrap">
+    <div class="contact__top">
     <header class="sec__head">
       <p class="sec__index mono"><span>${pad(d.hasCerts ? 9 : 8)}</span> Contact</p>
       <h2 class="sec__title contact__title" id="ct-heading">Let's build something <em>that ships.</em></h2>
     </header>
+    <aside class="tz" aria-label="Time zones" data-tz>
+      <p class="tz__label mono">Local time, ${esc(p.clockPlace)}</p>
+      <p class="tz__time"><time data-clock>--:--</time><span class="mono">IST · UTC+5:30</span></p>
+      <p class="tz__you" data-tz-you hidden></p>
+      <div class="tz__bar" aria-hidden="true"><span class="tz__fill" data-tz-day></span></div>
+      <div class="tz__scale mono" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <p class="tz__note">Email and WhatsApp reach me fastest. Messages from any time zone are welcome.</p>
+    </aside>
+    </div>
     <div class="contact__grid">
       <div class="contact__side">
         <p class="pill"><span class="pill__dot" aria-hidden="true"></span>${esc(p.availability)}</p>
-        <p class="contact__clock mono">${esc(p.clockPlace)} · <time data-clock>IST</time> IST</p>
         <dl class="contact__rows">
           <div><dt class="mono">Email</dt><dd><a href="mailto:${p.email}">${esc(p.email)}</a> <button type="button" class="copy" data-copy="${esc(p.email)}" aria-label="Copy email address">${IC.copy}</button></dd></div>
           <div><dt class="mono">Phone / WhatsApp</dt><dd><a href="tel:${p.phone}">${esc(p.phoneDisplay)}</a> · <a href="${p.whatsapp}" ${ext}>WhatsApp</a></dd></div>

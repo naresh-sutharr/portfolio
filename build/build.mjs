@@ -56,6 +56,7 @@ async function js() {
     outdir: r("assets/js"), chunkNames: "chunks/[name]-[hash]", legalComments: "none",
     metafile: true, logLevel: "warning",
   });
+  fs.copyFileSync(r("src/js/theme.js"), r("assets/js/theme.js"));
   for (const [f, o] of Object.entries(res.metafile.outputs)) console.log(`  js: ${path.relative(ROOT, f)} ${kib(o.bytes)}`);
 }
 

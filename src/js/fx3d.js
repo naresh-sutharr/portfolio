@@ -9,7 +9,11 @@
 
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const fine = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
-const INK = "15,19,32", ULTRA = "42,61,255";
+// colours follow the theme (light default, optional midnight)
+let INK = "15,19,32", ULTRA = "42,61,255";
+const palette = () => { const m = document.documentElement.classList.contains("midnight"); INK = m ? "238,237,230" : "15,19,32"; ULTRA = m ? "143,155,255" : "42,61,255"; };
+palette();
+document.addEventListener("ns:theme", palette);
 
 /* ---------------------------------------------------------------- field */
 export function field({ prefs }) {
@@ -124,6 +128,7 @@ export function field({ prefs }) {
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
   document.addEventListener("ns:motion", () => (prefs.reduced ? (stop(), draw(0)) : start()));
   document.addEventListener("ns:system", () => { if (!running) draw(0); });
+  document.addEventListener("ns:theme", () => { if (!running) draw(0); });
   resize(); draw(0); start(); // touch screens and reduced motion get one still frame
 }
 
@@ -153,7 +158,7 @@ export function globe({ prefs }) {
       const sys = document.documentElement.classList.contains("system");
       // halo
       const g = ctx.createRadialGradient(S / 2, S / 2, S * 0.05, S / 2, S / 2, S * 0.48);
-      g.addColorStop(0, "rgba(42,61,255,.10)"); g.addColorStop(1, "rgba(42,61,255,0)");
+      g.addColorStop(0, `rgba(${ULTRA},.10)`); g.addColorStop(1, `rgba(${ULTRA},0)`);
       ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
       ctx.lineWidth = 1;
       for (const ring of rings) {
@@ -179,8 +184,8 @@ export function globe({ prefs }) {
         const a = on ? 1 : 0.18 + d * 0.82;
         if (on) {
           const w = ctx.measureText(s.p.t).width + 18;
-          ctx.fillStyle = "#2A3DFF"; ctx.fillRect(s.x - w / 2, s.y - size * 0.9, w, size * 1.8);
-          ctx.fillStyle = "#F3F2ED";
+          ctx.fillStyle = `rgb(${ULTRA})`; ctx.fillRect(s.x - w / 2, s.y - size * 0.9, w, size * 1.8);
+          ctx.fillStyle = INK === "15,19,32" ? "#F3F2ED" : "#161D33";
         } else ctx.fillStyle = `rgba(${sys ? ULTRA : INK},${a.toFixed(3)})`;
         ctx.fillText(s.p.t, s.x, s.y);
         if (!on && s.z > 0.2) { ctx.fillStyle = `rgba(${ULTRA},${a})`; ctx.fillRect(s.x - 1.5, s.y - size * 0.95, 3, 3); }
@@ -216,6 +221,7 @@ export function globe({ prefs }) {
     });
     document.addEventListener("ns:motion", kick);
     document.addEventListener("ns:system", () => draw());
+    document.addEventListener("ns:theme", () => draw());
     resize(); draw();
   }
 }

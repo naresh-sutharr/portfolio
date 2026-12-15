@@ -33,6 +33,16 @@ function setSystem(on, persist = true) {
   if (persist) store.set("ns-system", on ? "1" : null);
   document.dispatchEvent(new CustomEvent("ns:system", { detail: on }));
 }
+/* midnight theme: optional, light stays the default */
+function setTheme(on, persist = true) {
+  root.classList.toggle("midnight", on);
+  $$("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(on)));
+  $('meta[name="theme-color"]')?.setAttribute("content", on ? "#161D33" : "#F3F2ED");
+  if (persist) { store.set("ns-theme", on ? "midnight" : null); toast(on ? "Midnight theme on" : "Light theme on"); }
+  document.dispatchEvent(new CustomEvent("ns:theme", { detail: on }));
+}
+if (root.classList.contains("midnight")) setTheme(true, false);
+$$("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => setTheme(!root.classList.contains("midnight"))));
 if (store.get("ns-system") === "1") setSystem(true, false);
 $$("[data-system-toggle]").forEach((b) => b.addEventListener("click", () => setSystem(!prefs.system)));
 addEventListener("keydown", (e) => {
@@ -60,6 +70,25 @@ if (clocks.length) {
   const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false });
   const tick = () => { const t = fmt.format(new Date()); clocks.forEach((c) => { c.textContent = t; c.dateTime = t; }); };
   tick(); setInterval(tick, 30000);
+}
+/* contact: the visitor's own time next to IST, and how far through the IST day it is */
+const tz = $("[data-tz]");
+if (tz) {
+  const you = $("[data-tz-you]", tz), fill = $("[data-tz-day]", tz);
+  const istMin = () => { const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).split(":").map(Number); return h * 60 + m; };
+  const upd = () => {
+    const ist = istMin();
+    fill.style.transform = `scaleX(${(ist / 1440).toFixed(4)})`;
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!zone || zone === "Asia/Kolkata" || zone === "Asia/Calcutta") { you.textContent = "You are in the same time zone."; you.hidden = false; return; }
+    const d = new Date(), mine = d.getHours() * 60 + d.getMinutes();
+    let diff = ist - mine; if (diff > 720) diff -= 1440; if (diff < -720) diff += 1440;
+    const h = Math.floor(Math.abs(diff) / 60), m = Math.abs(diff) % 60, span = `${h ? h + "h" : ""}${h && m ? " " : ""}${m ? m + "m" : ""}`;
+    const t = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    you.textContent = diff === 0 ? `Your time is ${t}, the same as mine.` : `Your time is ${t}. I'm ${span} ${diff > 0 ? "ahead of" : "behind"} you.`;
+    you.hidden = false;
+  };
+  upd(); setInterval(upd, 30000);
 }
 
 /* ---------- navigation: hide on scroll down, scroll-spy, deep links ---------- */
@@ -167,6 +196,7 @@ if (pal) {
     if (action === "copy-email") return copy(pal.dataset.email, "Email copied");
     if (action === "system") return setSystem(!prefs.system);
     if (action === "motion") return toggleMotion();
+    if (action === "theme") return setTheme(!root.classList.contains("midnight"));
     if (it.hasAttribute("data-download")) { const a = document.createElement("a"); a.href = href; a.download = ""; a.click(); return; }
     if (it.hasAttribute("data-external")) return void window.open(href, "_blank", "noopener");
     const u = new URL(href, location.href);
