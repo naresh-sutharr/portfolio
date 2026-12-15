@@ -14,21 +14,22 @@ const INK = "15,19,32", ULTRA = "42,61,255";
 /* ---------------------------------------------------------------- field */
 export function field({ prefs }) {
   const cv = document.createElement("canvas");
-  cv.className = "field"; cv.setAttribute("aria-hidden", "true");
-  document.body.prepend(cv);
+  cv.className = "bgfield"; cv.setAttribute("aria-hidden", "true");
+  const host = document.querySelector(".hero");
+  if (!host) return;
+  host.prepend(cv);
   const ctx = cv.getContext("2d");
   const hover = fine();
-  let W = 0, H = 0, cols = 0, rows = 0, raf = 0, frame = 0, running = false;
+  let W = 0, H = 0, cols = 0, rows = 0, raf = 0, last = 0, running = false, inView = true, box = null;
   let mx = -9999, my = -9999, sx = -9999, sy = -9999, yaw = 0, tyaw = 0;
   const ripples = [];
 
   const resize = () => {
     const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    W = innerWidth; H = innerHeight;
+    W = host.clientWidth; H = host.clientHeight; box = null;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cols = W < 700 ? 30 : 58; rows = W < 700 ? 26 : 34;
-    if (!running) draw(0);
+    cols = W < 700 ? 24 : 44; rows = W < 700 ? 20 : 26;
   };
 
   // buckets: one path per (colour, alpha step) keeps fill calls few
@@ -41,7 +42,7 @@ export function field({ prefs }) {
     const sys = document.documentElement.classList.contains("system");
     const horizon = H * 0.3, f = H * 0.95, camH = 150;
     const zNear = 70, zFar = 1700, dz = (zFar - zNear) / rows, span = Math.max(1300, W * 1.1);
-    const scroll = scrollY * 0.5, zoff = scroll % dz, rowShift = Math.floor(scroll / dz);
+    const scroll = t * 0.02, zoff = scroll % dz, rowShift = Math.floor(scroll / dz); // slow drift toward the viewer
     for (const c of dots) for (const b of c) b.length = 0;
     const lines = [];
     const live = ripples.filter((r) => t - r.t0 < 1800);
@@ -100,24 +101,30 @@ export function field({ prefs }) {
     }
   }
 
+  // ~30 fps, and only while the hero is on screen and the tab is visible
   const loop = (t) => {
-    sx += (mx - sx) * 0.12; sy += (my - sy) * 0.12; yaw += (tyaw - yaw) * 0.05;
-    if (hover || (frame++ & 1) === 0) draw(t); // touch devices: half rate, kinder to batteries
     raf = requestAnimationFrame(loop);
+    if (t - last < 32) return;
+    last = t;
+    sx += (mx - sx) * 0.2; sy += (my - sy) * 0.2; yaw += (tyaw - yaw) * 0.08;
+    draw(t);
   };
-  const start = () => { if (running || prefs.reduced || document.hidden) return; running = true; raf = requestAnimationFrame(loop); };
-  const stop = () => { running = false; cancelAnimationFrame(raf); draw(0); };
+  const start = () => { if (running || !hover || prefs.reduced || document.hidden || !inView) return; running = true; raf = requestAnimationFrame(loop); };
+  const stop = () => { if (running) { running = false; cancelAnimationFrame(raf); } };
+  const at = (e) => { box ||= cv.getBoundingClientRect(); return [e.clientX - box.left, e.clientY - box.top]; };
 
-  addEventListener("resize", resize, { passive: true });
-  const dim = () => { cv.style.opacity = scrollY > H * 0.6 ? ".55" : ""; };
-  addEventListener("scroll", () => { dim(); if (!running) draw(0); }, { passive: true });
-  if (hover) addEventListener("pointermove", (e) => { if (e.target.closest?.(".globe, .night")) { mx = my = -9999; return; } mx = e.clientX; my = e.clientY; if (sx < -999) { sx = mx; sy = my; } tyaw = (e.clientX / W - 0.5) * -0.35; }, { passive: true });
-  document.addEventListener("pointerleave", () => { mx = my = -9999; tyaw = 0; });
-  addEventListener("pointerdown", (e) => { if (running && !e.target.closest("a, button, input, textarea, summary, label, .globe, dialog")) ripples.push({ x: e.clientX, y: e.clientY, t0: performance.now() }); }, { passive: true });
+  new ResizeObserver(() => { resize(); if (!running) draw(0); }).observe(host);
+  addEventListener("scroll", () => { box = null; }, { passive: true });
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; inView ? start() : stop(); }).observe(host);
+  if (hover) {
+    host.addEventListener("pointermove", (e) => { [mx, my] = at(e); if (sx < -999) { sx = mx; sy = my; } tyaw = (mx / W - 0.5) * -0.35; }, { passive: true });
+    host.addEventListener("pointerleave", () => { mx = my = -9999; tyaw = 0; });
+    host.addEventListener("pointerdown", (e) => { if (running && !e.target.closest("a, button, input, .lens")) { const [x, y] = at(e); ripples.push({ x, y, t0: performance.now() }); } }, { passive: true });
+  }
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
-  document.addEventListener("ns:motion", () => (prefs.reduced ? stop() : start()));
+  document.addEventListener("ns:motion", () => (prefs.reduced ? (stop(), draw(0)) : start()));
   document.addEventListener("ns:system", () => { if (!running) draw(0); });
-  resize(); dim(); start();
+  resize(); draw(0); start(); // touch screens and reduced motion get one still frame
 }
 
 /* ---------------------------------------------------------------- globe */

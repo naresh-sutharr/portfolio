@@ -192,16 +192,23 @@ if (pal) {
 function reveals() {
   const els = $$(".sec__head, .case, .team__item, .night__copy, .night__shot, .rank__plate, .stats, .faq__item, .contact__side, .form, .manifesto__side, .pj__head, .pj__stage");
   if (prefs.reduced || !("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -15% 0px" });
-  // read every position first, then write: one layout, not one per element
-  const below = els.map((el) => el.getBoundingClientRect().top >= innerHeight); // never hide what is already on screen
-  els.forEach((el, i) => {
-    if (!below[i]) return;
-    el.setAttribute("data-reveal", "");
-    const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.matches(el.tagName)) : [];
-    el.style.setProperty("--d", Math.max(0, sibs.indexOf(el)) % 6);
-    io.observe(el);
-  });
+  // The observer's first report says where each element is without forcing a
+  // synchronous layout: anything already on screen (or above it) is left alone,
+  // the rest is hidden and revealed as it scrolls in.
+  const seen = new WeakSet();
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const el = e.target;
+    if (!seen.has(el)) {
+      seen.add(el);
+      if (e.boundingClientRect.top < innerHeight) { io.unobserve(el); return; }
+      const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.matches(el.tagName)) : [];
+      el.style.setProperty("--d", Math.max(0, sibs.indexOf(el)) % 6);
+      el.setAttribute("data-reveal", "");
+      return;
+    }
+    if (e.isIntersecting) { el.classList.add("is-in"); io.unobserve(el); }
+  }), { rootMargin: "0px 0px -15% 0px" });
+  els.forEach((el) => io.observe(el));
 }
 
 /* ---------- manifesto: words shift from graphite to ink past the centre ---------- */
@@ -354,6 +361,13 @@ function form() {
     return ok;
   };
   rules.forEach(([sel]) => $(sel, f).addEventListener("blur", (e) => e.target.value && check(e.target)));
+  // live character count for the message, and the topic chips set the email subject
+  const msg = $("#f-msg", f), count = $("[data-count]", f), subj = $('input[name="_subject"]', f), base = subj?.value || "";
+  const recount = () => { const n = msg.value.trim().length; count.textContent = n >= 10 ? `${n} characters` : `${n} / 10 min`; count.classList.toggle("is-ok", n >= 10); if (n >= 10 && msg.getAttribute("aria-invalid") === "true") check(msg); };
+  msg?.addEventListener("input", recount);
+  const topic = () => { const t = $('input[name="topic"]:checked', f); if (subj && t) subj.value = `${base} · ${t.value}`; };
+  f.addEventListener("change", (e) => e.target.name === "topic" && topic()); topic();
+  f.addEventListener("reset", () => setTimeout(() => { recount(); topic(); }));
   let last = 0;
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -372,6 +386,16 @@ function form() {
       status.innerHTML = 'Could not send right now. Please email <a href="mailto:ns680578@gmail.com">ns680578@gmail.com</a>.';
     } finally { btn.disabled = false; }
   });
+}
+
+/* ---------- back to top: a ring that fills as the page is read ---------- */
+function toTop() {
+  const b = $("[data-totop]"); if (!b) return;
+  let raf = 0;
+  const upd = () => { raf = 0; const max = document.documentElement.scrollHeight - innerHeight; const k = max > 0 ? scrollY / max : 0; b.style.setProperty("--p", (k * 100).toFixed(1)); b.classList.toggle("is-on", scrollY > innerHeight * 0.8); };
+  addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+  b.addEventListener("click", () => { scrollTo({ top: 0, behavior: prefs.reduced ? "auto" : "smooth" }); $("#main")?.focus({ preventScroll: true }); });
+  upd();
 }
 
 /* ---------- cursor + magnetic (fine pointers only) ---------- */
@@ -485,7 +509,11 @@ form(); arrival();
 requestAnimationFrame(() => setTimeout(() => {
   reveals();
   initLens({ prefs, idle });
-  idle(() => { pointerFx(); previews(); decode(); ranks(); counters(); rail(); stackMap(); }, { timeout: 1200 });
+  idle(() => { pointerFx(); previews(); decode(); ranks(); counters(); rail(); stackMap(); toTop(); }, { timeout: 1200 });
   idle(() => { words(); route(); }, { timeout: 2000 });
-  idle(() => import("./fx3d.js").then((m) => { m.field({ prefs }); m.globe({ prefs }); m.tilt({ prefs }); }), { timeout: 1500 });
+  // 3D layer: desktop loads it when idle; touch devices wait for the first
+  // scroll or touch, so it never competes with the page's first paint
+  const fx = () => idle(() => import("./fx3d.js").then((m) => { m.field({ prefs }); m.globe({ prefs }); m.tilt({ prefs }); }), { timeout: 1500 });
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) fx();
+  else { const go = () => { ["scroll", "pointerdown", "keydown"].forEach((t) => removeEventListener(t, go)); fx(); }; ["scroll", "pointerdown", "keydown"].forEach((t) => addEventListener(t, go, { passive: true, once: true })); }
 }, 0));

@@ -195,7 +195,8 @@ function palette(d, base) {
     <p class="pal__hint mono" aria-hidden="true">↑↓ move · Enter run · Esc close</p>
   </div>
 </dialog>
-<p class="toast" role="status" aria-live="polite" data-toast></p>`;
+<p class="toast" role="status" aria-live="polite" data-toast></p>
+<button type="button" class="totop" data-totop aria-label="Back to top"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="totop__track" cx="24" cy="24" r="22"/><circle class="totop__bar" cx="24" cy="24" r="22" pathLength="100"/></svg><span aria-hidden="true">↑</span></button>`;
 }
 
 function page(d, meta, body, base = "") {
@@ -584,9 +585,10 @@ function contact(d) {
         <input type="hidden" name="_captcha" value="false">
         <input type="hidden" name="_subject" value="New message from nareshsuthar.me">
         <p class="form__hp" aria-hidden="true"><label>Leave empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
+        <fieldset class="form__topics"><legend class="mono">What is it about?</legend>${["Internship", "Freelance project", "Collaboration", "Just saying hi"].map((t, i) => `<label class="chip"><input type="radio" name="topic" value="${t}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</fieldset>
         <p class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name"><span class="field__err" id="e-name"></span></p>
         <p class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email"><span class="field__err" id="e-email"></span></p>
-        <p class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" required aria-describedby="e-msg"></textarea><span class="field__err" id="e-msg"></span></p>
+        <p class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" required aria-describedby="e-msg"></textarea><span class="field__row"><span class="field__err" id="e-msg"></span><span class="field__count mono" aria-hidden="true" data-count>0 / 10 min</span></span></p>
         <p class="form__foot"><button type="submit" class="btn btn--ink" data-magnetic><span>Send message</span>${IC.arrow}</button><span class="form__status" role="status" aria-live="polite"></span></p>
       </form>
     </div>

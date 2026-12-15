@@ -73,9 +73,9 @@ em { font-style: italic; }
 .btn--ghostlight:hover { border-color: var(--chalk); }
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: .2em; }
 .pill { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid var(--hairline); border-radius: 99px; font-size: 14px; background: var(--chalk); }
-.pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 1px rgba(15, 19, 32, .25); }
-@media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion) .pill__dot { animation: pulse 2.4s var(--ease-io) infinite; } }
-@keyframes pulse { 50% { box-shadow: 0 0 0 1px rgba(15, 19, 32, .25), 0 0 0 5px rgba(198, 244, 50, .35); } }
+.pill__dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 1px rgba(15, 19, 32, .25); }
+/* the halo pulses with transform + opacity only, so it runs on the compositor */
+.pill__dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: rgba(198, 244, 50, .35); }
 
 /* ---------- navigation ---------- */
 .nav { position: fixed; inset: 12px 0 auto; z-index: 60; padding-inline: max(12px, calc(var(--margin) - 20px)); transition: transform .5s var(--ease-io); pointer-events: none; }
@@ -160,7 +160,7 @@ main:focus { outline: none; }
   html:not(.reduce-motion) .hero__copy > :not(.hero__name), html:not(.reduce-motion) .hero__figure { animation: fade-up .9s var(--ease-out) both; animation-delay: .55s; }
   html:not(.reduce-motion) .hero__figure { animation-delay: .25s; }
 }
-@keyframes ch-rise { from { opacity: 0; transform: translateY(.45em) rotate(4deg); filter: blur(6px); } }
+@keyframes ch-rise { from { opacity: 0; transform: translateY(.45em) rotate(4deg); } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(18px); } }
 .hero__line { font-size: 20px; line-height: 1.45; max-width: 34ch; margin-bottom: 36px; }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -708,7 +708,7 @@ a.device:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 
 .stats dd { transition: color .3s; }
 .stats div:hover dd { color: var(--ultramarine); }
 /* HackIndia: dark global plate, smaller numbers, bigger trophy photo */
-.rank__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, 300px); }
+@media (min-width: 1024px) { .rank__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, 300px); } }
 .rank__num { font-size: clamp(96px, 11vw, 184px); }
 .rank__plate:first-child { background: var(--ink); color: var(--chalk); border-color: var(--ink); }
 .rank__plate:first-child .rank__num { color: #8B97FF; }
@@ -741,8 +741,9 @@ a.device:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 
 }
 
 /* ---------- round 5: 3D layer (src/js/fx3d.js) ---------- */
-.field { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; transition: opacity .6s var(--ease-out); }
-.reduce-motion .field { opacity: .7; }
+.hero { position: relative; }
+.bgfield { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.reduce-motion .bgfield { opacity: .7; }
 /* tilt: cards lean toward the pointer (rotate is set inline; transform stays free for hover lifts) */
 
 .case .device, .team__item article, .stats > div { position: relative; }
@@ -773,4 +774,31 @@ a.device:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 
   .stack__top .sec__lead { margin-top: 12px; max-width: 46ch; }
   .globe { grid-column: 8 / span 5; max-width: 460px; }
 }
-@media print { .field, .globe { display: none !important; } }
+@media print { .bgfield, .globe { display: none !important; } }
+
+/* ---------- round 6: form topics + counter, back-to-top ---------- */
+.form__topics { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.form__topics legend { float: left; width: 100%; margin-bottom: 10px; padding: 0; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border: 1px solid rgba(15, 19, 32, .3); border-radius: 99px; background: var(--chalk); font-size: 14px; transition: background .25s, color .25s, border-color .25s; }
+.chip:hover span { border-color: var(--ink); }
+.chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--chalk); }
+.chip input:focus-visible + span { outline: 2px solid var(--ultramarine); outline-offset: 2px; }
+.field__row { display: flex; justify-content: space-between; gap: 12px; }
+.field__count { flex: none; color: var(--graphite); font-size: 11px; transition: color .25s; }
+.field__count.is-ok { color: #1F6B2E; }
+.totop { position: fixed; right: 24px; bottom: 24px; z-index: 55; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--chalk); color: var(--ink); font-size: 18px; box-shadow: 0 8px 24px -12px rgba(15, 19, 32, .45); opacity: 0; visibility: hidden; translate: 0 12px; transition: opacity .3s, translate .3s var(--ease-out), visibility 0s .3s, background .25s, color .25s; }
+.totop.is-on { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .3s, translate .3s var(--ease-out), visibility 0s, background .25s, color .25s; }
+.totop svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+.totop circle { fill: none; stroke-width: 2; }
+.totop__track { stroke: var(--hairline); }
+.totop__bar { stroke: var(--ultramarine); stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0)); }
+.totop:hover { background: var(--ink); color: var(--chalk); }
+.totop span { position: relative; }
+html:not(.js) .totop { display: none; }
+@media (max-width: 767px) { .totop { display: none; } }
+@media print { .totop { display: none !important; } }
+/* below-the-fold sections skip style/layout/paint until they near the viewport;
+   "auto" remembers each section's real height once it has rendered */
+main > .sec { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
