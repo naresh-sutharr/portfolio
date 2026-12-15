@@ -487,4 +487,5 @@ requestAnimationFrame(() => setTimeout(() => {
   initLens({ prefs, idle });
   idle(() => { pointerFx(); previews(); decode(); ranks(); counters(); rail(); stackMap(); }, { timeout: 1200 });
   idle(() => { words(); route(); }, { timeout: 2000 });
+  idle(() => import("./fx3d.js").then((m) => { m.field({ prefs }); m.globe({ prefs }); m.tilt({ prefs }); }), { timeout: 1500 });
 }, 0));

@@ -537,7 +537,10 @@ function stack(d) {
 
   return `<section class="sec stack" id="skills" aria-labelledby="sk-title">
   <div class="wrap">
+    <div class="stack__top">
     ${sectionHead(d.hasCerts ? 7 : 6, "Skills", "sk-title", "The stack, <em>by evidence</em>", "Each technology links to the projects that use it. Hover or focus one to trace it.")}
+    <div class="globe" aria-hidden="true"><canvas class="globe__cv" data-globe="${esc(JSON.stringify(used.map((n) => ({ t: n.id, p: n.projects.map((pid) => projects.find((p) => p.id === pid).name) }))))}"></canvas><p class="globe__cap mono">Drag to spin · point at a technology</p></div>
+    </div>
     <div class="map" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" class="map__svg">${edges}${glabels}${tnodes}${pnodes}</svg></div>
     <div class="stack__list">${list}</div>
     <p class="stack__also"><span class="mono">Also works with</span> ${selfReported.map(esc).join(" · ")}</p>
