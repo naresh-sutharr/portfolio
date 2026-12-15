@@ -252,6 +252,29 @@ function ranks() {
   }
 }
 
+/* ---------- stat counters: numbers count up once when they scroll into view ---------- */
+function counters() {
+  if (prefs.reduced) return;
+  const els = $$(".stats dd, .rank__extra dd").filter((el) => /\d/.test(el.textContent));
+  if (!els.length) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    const el = e.target, final = el.textContent, m = final.match(/^(\D*)([\d,]*\.?\d+)(.*)$/);
+    if (!m) return;
+    const [, pre, num, post] = m, to = parseFloat(num.replace(/,/g, "")), dec = (num.split(".")[1] || "").length, comma = num.includes(",");
+    el.setAttribute("aria-label", final);
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 1400), v = to * (1 - Math.pow(1 - k, 3));
+      let txt = v.toFixed(dec); if (comma) txt = Number(txt).toLocaleString("en-IN");
+      el.textContent = k < 1 ? pre + txt + post : final;
+      if (k < 1) requestAnimationFrame(step); else el.removeAttribute("aria-label");
+    };
+    requestAnimationFrame(step);
+  }), { threshold: 0.8 });
+  els.forEach((n) => io.observe(n));
+}
+
 /* ---------- hackathon route: pinned horizontal scrub on desktop ---------- */
 function route() {
   const sec = $(".route"); const track = $("[data-route]");
@@ -462,6 +485,6 @@ form(); arrival();
 requestAnimationFrame(() => setTimeout(() => {
   reveals();
   initLens({ prefs, idle });
-  idle(() => { pointerFx(); previews(); decode(); ranks(); rail(); stackMap(); }, { timeout: 1200 });
+  idle(() => { pointerFx(); previews(); decode(); ranks(); counters(); rail(); stackMap(); }, { timeout: 1200 });
   idle(() => { words(); route(); }, { timeout: 2000 });
 }, 0));

@@ -45,7 +45,7 @@ Anything listed here is **not rendered** until it is supplied. Nothing gets plac
 
 - [ ] **Architecture for each case study**, needed for the exploded view and System annotations: layers (Interface, API, Data, Infra), main routes, data models, auth and deployment target. It must come from the real code. Options: make the ShreeTulsi and Wedding repos public, or send a short list per project.
 - [ ] **Certificates.** `assets/certificates/` is empty. Add the six hackathon certificates (Adobe, Odoo × Parul, SIH 2026 internal, HackIndia Spark-12, HackIndia Spark 6, Environment Hackathon 2026) and any course certificates, then fill `file` in `data/certificates.json`. The gallery stays in its empty state until then.
-- [ ] **HackIndia source.** Poster, certificate or profile screenshot. The current link is `lnkd.in/dytWGwn6`. The ranks are shown as "at the time of the achievement", so the date of the snapshot is needed.
+- [x] **HackIndia source.** Profile link is now https://hackindia.org/profile/naresh_suthar (2026-12-15: page shows "#6 HackIndia rank", 3,640 XP, Level 7 Contributor). Open: the profile does not show the "#1 Parul University" rank; keep a screenshot or poster as its source.
 - [ ] **Hackathon dates.** Only Environment Hackathon 2026 has one (2026-06-05). The other five dates are unknown and are not rendered.
 - [ ] **Hackathon results.** All six are currently "Participant". The Traveloop project card has a "FINALIST" badge: which hackathon was that, and is it confirmed? Until it's confirmed, the badge is removed in CUTAWAY.
 - [ ] **Stack evidence.** The stack map will only list technologies evidenced in a project (tech lists in `data/*.json`, public repo `package.json`). Private repos need a tech list from Naresh.

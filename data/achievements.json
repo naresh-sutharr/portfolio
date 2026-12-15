@@ -4,18 +4,18 @@
     "title": "HackIndia Leaderboard",
     "eyebrow": "Achievement",
     "badges": [
-      { "value": "#3", "label": "Global Rank", "detail": "on HackIndia" },
+      { "value": "#6", "label": "Global Rank", "detail": "on HackIndia" },
       { "value": "#1", "label": "Parul University", "detail": "on HackIndia" }
     ],
     "stats": [
       { "value": "3,640", "label": "XP" },
       { "value": "Level 7", "label": "Contributor" }
     ],
-    "description": "Ranked #3 globally and #1 at Parul University on HackIndia. Every project and every challenge teaches me something new: the goal isn't just to rank higher, but to build things that actually matter.",
-    "note": "Rankings as shown on my HackIndia profile at the time of the achievement; leaderboard positions change over time.",
-    "profileUrl": "https://lnkd.in/dytWGwn6",
+    "description": "Ranked #6 globally and #1 at Parul University on HackIndia. Every project and every challenge teaches me something new: the goal isn't just to rank higher, but to build things that actually matter.",
+    "note": "Global rank, XP and level as shown on my HackIndia profile in December 2026; leaderboard positions change over time.",
+    "profileUrl": "https://hackindia.org/profile/naresh_suthar",
     "profileLabel": "View HackIndia Profile",
     "poster": null,
-    "posterAlt": "HackIndia achievement poster: #3 global rank and #1 at Parul University"
+    "posterAlt": "HackIndia achievement poster: #6 global rank and #1 at Parul University"
   }
 }

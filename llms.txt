@@ -2,7 +2,7 @@
 
 > Naresh Suthar is a full-stack developer, the Founder of Groww-IT (https://groww-it.com/), and a B.Tech Computer Science Engineering student at Parul University, Gujarat, India (batch 2025–2029). He builds web applications from database schema to production deployment with React, Node.js, Express, PostgreSQL and MongoDB.
 
-Facts on this site are kept verifiable. Hackathon results are stated as participation unless a certificate says otherwise. HackIndia leaderboard figures (#3 global, #1 Parul University, 3,640 XP, Level 7 Contributor) are as shown on his profile at the time of the achievement; leaderboard positions change.
+Facts on this site are kept verifiable. Hackathon results are stated as participation unless a certificate says otherwise. HackIndia leaderboard figures (#6 global, #1 Parul University, 3,640 XP, Level 7 Contributor) are as shown on his profile in December 2026; leaderboard positions change.
 
 ## Main page
 

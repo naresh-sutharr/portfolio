@@ -702,3 +702,40 @@ a.device:focus-visible { outline: 2px solid var(--ultramarine); outline-offset: 
 @media (max-width: 1279px) { .hero__latest { display: none; } }
 @media (prefers-reduced-motion: no-preference) { html:not(.reduce-motion) .hero__latest, html:not(.reduce-motion) .hero__badge { animation: fade-up .9s var(--ease-out) both; animation-delay: 1s; } }
 @media (min-width: 1024px) { .hero__figure figcaption { left: auto; right: -30px; bottom: auto; top: 0; transform: none; } .hero__figure figcaption::before { margin: 0 0 10px; } }
+/* ---------- round 4: text sections ---------- */
+.manifesto__copy { align-content: start; }
+.stats dd, .rank__extra dd { font-variant-numeric: tabular-nums; }
+.stats dd { transition: color .3s; }
+.stats div:hover dd { color: var(--ultramarine); }
+/* HackIndia: dark global plate, smaller numbers, bigger trophy photo */
+.rank__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(200px, 300px); }
+.rank__num { font-size: clamp(96px, 11vw, 184px); }
+.rank__plate:first-child { background: var(--ink); color: var(--chalk); border-color: var(--ink); }
+.rank__plate:first-child .rank__num { color: #8B97FF; }
+.rank__plate:first-child .mono { color: rgba(243, 242, 237, .7); }
+.rank__plate:hover::after { border-color: var(--ultramarine); }
+.rank__photo { margin: 0; align-self: end; }
+.rank__photo img { max-height: 340px; width: auto; max-width: 100%; margin-inline: auto; display: block; }
+/* FAQ: title on the left, answers on the right; answers open smoothly where supported */
+@media (min-width: 1024px) {
+  .faq .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+  .faq .sec__head { grid-column: 1 / span 5; position: sticky; top: calc(var(--nav-h) + 48px); margin-bottom: 0; }
+  .faq__list { grid-column: 6 / span 7; max-width: none; }
+}
+.faq__item summary { transition: color .25s; }
+.faq__item summary:hover { color: var(--ultramarine); }
+.faq__item summary:hover .faq__sign::before, .faq__item summary:hover .faq__sign::after { background: var(--ultramarine); }
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  .faq__item::details-content { block-size: 0; overflow: hidden; transition: block-size .45s var(--ease-io), content-visibility .45s allow-discrete; }
+  .faq__item[open]::details-content { block-size: auto; }
+}
+/* section heads: intro text sits beside the title on wide screens; tighter section rhythm */
+.sec { padding-block: clamp(72px, 8vw, 136px); }
+@media (min-width: 1024px) {
+  .sec__head:has(.sec__lead) { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
+  .sec__head:has(.sec__lead) .sec__index { grid-column: 1 / -1; }
+  .sec__head:has(.sec__lead) .sec__title { grid-column: 1 / span 7; }
+  .sec__head:has(.sec__lead) .sec__lead { grid-column: 8 / span 5; padding-bottom: 10px; border-left: 1px solid var(--ink); padding-left: 20px; }
+  .faq .sec__head .sec__lead { grid-column: 1 / -1; }
+}

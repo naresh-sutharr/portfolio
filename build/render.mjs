@@ -460,7 +460,7 @@ function hackathons(d) {
       h.organizers?.length ? `<li><span class="sr-only">Organised by </span>${esc(h.organizers.join(" × "))}</li>` : "",
       h.location ? `<li><span class="sr-only">Location: </span>${esc(h.location)}</li>` : "",
       h.date ? `<li><time datetime="${h.date}">${fmtDate(h.date)}</time></li>` : "",
-      h.team?.length ? `<li>Team: ${esc(["Naresh Suthar", ...h.team].join(", "))}</li>` : "",
+      Array.isArray(h.team) && h.team.length ? `<li>Team: ${esc(["Naresh Suthar", ...h.team].join(", "))}</li>` : typeof h.team === "string" && h.team ? `<li>${esc(h.team)}</li>` : "",
     ].join("");
     const proj = h.project ? `<p class="route__proj"><span class="mono">Built</span> ${esc(h.project.name)}: ${esc(h.project.tagline)}</p>` : "";
     return `
