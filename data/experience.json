@@ -24,7 +24,12 @@
         "MongoDB"
       ],
       "screenshot": "assets/images/projects/growwit.png",
-      "screenshotAlt": "Groww-IT homepage (groww-it.com), live screenshot"
+      "screenshotAlt": "Groww-IT homepage (groww-it.com), live screenshot",
+      "siteCopy": {
+        "headline": "Websites and software, built to a higher standard.",
+        "lede": "Website design, local SEO and Google Ads for businesses in India and abroad.",
+        "_source": "groww-it.com homepage, captured 2026-12-15"
+      }
     },
     {
       "id": "nscoderx",
@@ -39,7 +44,8 @@
       "highlights": [],
       "tech": [],
       "screenshot": null,
-      "screenshotAlt": "NSCoderX website screenshot"
+      "screenshotAlt": "NSCoderX website screenshot",
+      "hold": true
     }
   ]
 }

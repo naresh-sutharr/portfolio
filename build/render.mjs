@@ -1,0 +1,689 @@
+/**
+ * CUTAWAY page renderer. Every page is generated from data/*.json:
+ *   index.html, work/<slug>/index.html, 404.html, sitemap.xml
+ * All content is in the delivered HTML; JS only enhances it.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { loadImageManifest } from "./images.mjs";
+
+const SITE = "https://nareshsuthar.me";
+const TODAY = new Date().toISOString().slice(0, 10);
+
+export const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const ext = 'target="_blank" rel="noopener noreferrer"';
+const host = (u) => u.replace(/^https?:\/\//, "").replace(/\/$/, "");
+const pad = (n) => String(n).padStart(2, "0");
+
+/* ---------- icons (inline SVG, 1.5px strokes) ---------- */
+const svg = (d, label) => `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+export const IC = {
+  arrow: svg('<path d="M7 17 17 7M8 7h9v9"/>'),
+  down: svg('<path d="M12 4v14m-6-6 6 6 6-6"/>'),
+  dl: svg('<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>'),
+  copy: svg('<rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
+  close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  menu: svg('<path d="M4 8h16M4 16h16"/>'),
+};
+
+/* ---------- validation: fail the build on missing required fields ---------- */
+function validate(d) {
+  const errs = [];
+  const need = (obj, keys, where) => keys.forEach((k) => (obj[k] === undefined || obj[k] === "") && errs.push(`${where}: missing "${k}"`));
+  need(d.profile, ["name", "role", "email", "cv", "availability", "hero", "manifesto", "faq"], "profile.json");
+  for (const p of d.projects.items) {
+    need(p, ["slug", "kind", "name"], `projects.json[${p.slug}]`);
+    if (p.kind === "case") need(p, ["title", "description", "role", "stack", "live", "screenshot", "screenshotAlt"], `projects.json[${p.slug}]`);
+    if (p.kind === "team") need(p, ["title", "description", "team", "stack"], `projects.json[${p.slug}]`);
+  }
+  for (const h of d.hackathons.items) {
+    need(h, ["id", "name", "result"], `hackathons.json[${h.id}]`);
+    if (!["Participant", "Finalist", "Winner"].includes(h.result)) errs.push(`hackathons.json[${h.id}]: bad result "${h.result}"`);
+  }
+  const text = JSON.stringify(d);
+  if (/co-?founder/i.test(text.replace(/never write Co-Founder/gi, ""))) errs.push('content contains "co-founder"');
+  if (errs.length) throw new Error("Content validation failed:\n  " + errs.join("\n  "));
+}
+
+/* ---------- images ---------- */
+function picture(IM, name, { alt, sizes, cls = "", eager = false, attrs = "" }) {
+  const m = IM[name];
+  const set = (fmt) => m.variants.map((w) => `/assets/img/${name}-${w}.${fmt} ${w}w`).join(", ");
+  const w = m.variants[m.variants.length - 1];
+  const h = Math.round((m.height / m.width) * w);
+  return `<picture class="${cls}"><source type="image/avif" srcset="${set("avif")}" sizes="${sizes}"><img src="/assets/img/${name}-${m.variants[0]}.webp" srcset="${set("webp")}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${attrs}></picture>`;
+}
+const shotName = (p) => path.basename(p.screenshot || "", ".png");
+
+/* ---------- lens surface (product layer + system layer + annotations) ---------- */
+function lens(IM, name, { alt, sizes, eager, notes = [], label }) {
+  const bp = IM[name].blueprint;
+  return `<div class="lens" data-lens="${name}" data-blueprint="${bp}" style="--lx:.62;--ly:.38">
+            ${picture(IM, name, { alt, sizes, eager, cls: "lens__product" })}
+            <div class="lens__system" aria-hidden="true" style="background-image:url(${bp})"></div>
+            <span class="lens__ring" aria-hidden="true"></span>
+            ${notes.length ? `<ul class="lens__notes" aria-label="${esc(label || "Annotations")}">${notes.map((n) => `<li class="lens__note"${n.x > 0.55 ? ' data-side="left"' : ""} style="--nx:${n.x};--ny:${n.y}"><span>${esc(n.label)}</span></li>`).join("")}</ul>` : ""}
+            <label class="lens__slider"><span class="sr-only">Reveal the system layer of ${esc(alt)}</span><input type="range" min="0" max="100" value="0" data-lens-slider></label>
+          </div>`;
+}
+
+/* ---------- shared chrome ---------- */
+function head(d, page) {
+  const desc = page.description;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://formsubmit.co; form-action https://formsubmit.co; frame-src 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#F3F2ED">
+<meta name="color-scheme" content="light">
+<title>${esc(page.title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="${page.noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}">
+<meta name="author" content="Naresh Suthar">
+${page.noindex ? "" : `<link rel="canonical" href="${SITE}${page.path}">`}
+<meta property="og:type" content="${page.ogType || "website"}">
+<meta property="og:title" content="${esc(page.title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${SITE}${page.path}">
+<meta property="og:image" content="${SITE}${page.ogImage || "/og-image.jpg"}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(page.ogAlt || "Naresh Suthar, Full-Stack Developer and Founder of Groww-IT")}">
+<meta property="og:site_name" content="Naresh Suthar">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+${page.preload || ""}
+<link rel="stylesheet" href="/assets/css/site.css">
+<script type="module" src="/assets/js/main.js"></script>
+${page.jsonld ? `<script type="application/ld+json">${JSON.stringify(page.jsonld)}</script>` : ""}
+</head>`;
+}
+
+function navLinks(d, base) {
+  const links = [
+    ["about", "About"], ["projects", "Work"], ["experience", "Groww-IT"], ["achievements", "HackIndia"],
+    ["hackathons", "Hackathons"], ...(d.hasCerts ? [["certificates", "Certificates"]] : []), ["skills", "Skills"], ["contact", "Contact"],
+  ];
+  return links.map(([id, label]) => `<a class="nav__link" href="${base}#${id}" data-spy="${id}">${label}</a>`).join("");
+}
+
+function header(d, base) {
+  const p = d.profile;
+  return `<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+  <div class="nav__bar">
+    <a class="nav__brand" href="${base || "/"}" aria-label="Naresh Suthar, home"><span class="nav__mono" aria-hidden="true">NS</span><span class="nav__name">Naresh Suthar</span></a>
+    <nav class="nav__links" aria-label="Primary">${navLinks(d, base)}<span class="nav__dash" aria-hidden="true"></span></nav>
+    <div class="nav__actions">
+      <a class="nav__btn" href="/${p.cv}" download data-magnetic>${IC.dl}<span>CV</span></a>
+      <button type="button" class="nav__btn nav__btn--exe" data-palette-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-magnetic><kbd>⌘K</kbd><span>naresh.exe</span></button>
+      <button type="button" class="nav__btn nav__btn--system" data-system-toggle aria-pressed="false" data-magnetic><span class="nav__sys-dot" aria-hidden="true"></span><span>System view</span></button>
+    </div>
+  </div>
+</header>
+<nav class="dock" aria-label="Quick actions">
+  <a class="dock__item" href="${base}#projects">Work</a>
+  <a class="dock__item" href="/${p.cv}" download>CV</a>
+  <button type="button" class="dock__item" data-palette-open aria-haspopup="dialog">naresh.exe</button>
+  <button type="button" class="dock__item" data-sheet-open aria-haspopup="dialog" aria-controls="sheet">Menu</button>
+</nav>
+<dialog class="sheet" id="sheet" aria-label="Site menu">
+  <div class="sheet__head"><span class="mono">Menu</span><button type="button" class="sheet__close" data-sheet-close aria-label="Close menu">${IC.close}</button></div>
+  <nav class="sheet__links" aria-label="Sections">${navLinks(d, base)}</nav>
+  <button type="button" class="sheet__sys" data-system-toggle aria-pressed="false">System view</button>
+</dialog>`;
+}
+
+function footer(d, base) {
+  const p = d.profile;
+  const year = new Date().getFullYear();
+  return `<footer class="foot">
+  <div class="wrap foot__grid">
+    <p class="foot__sig">${esc(p.name)}</p>
+    <nav class="foot__links" aria-label="Footer">
+      <a href="${base}#projects">Work</a><a href="${base}#experience">Groww-IT</a><a href="${base}#hackathons">Hackathons</a><a href="${base}#faq">FAQ</a><a href="${base}#contact">Contact</a>
+      <a href="${p.site}">nareshsuthar.me</a><a href="https://groww-it.com/" ${ext}>groww-it.com</a>
+      ${p.profiles.map((x) => `<a href="${x.url}" ${ext}>${x.label}</a>`).join("")}
+    </nav>
+    <p class="foot__line mono">© ${year} ${esc(p.name)} · Founder, Groww-IT · <button type="button" class="linkbtn" data-palette-open aria-haspopup="dialog">Ctrl/⌘ K runs naresh.exe</button></p>
+  </div>
+</footer>`;
+}
+
+/* naresh.exe command palette: commands are data; JS wires actions */
+function palette(d, base) {
+  const p = d.profile;
+  const sections = [["about", "About"], ["projects", "Work"], ["experience", "Groww-IT"], ["achievements", "HackIndia"], ["hackathons", "Hackathons"], ...(d.hasCerts ? [["certificates", "Certificates"]] : []), ["skills", "Skills"], ["faq", "FAQ"], ["contact", "Contact"]];
+  const cmds = [
+    ...sections.map(([id, l]) => ({ group: "Go to", label: l, href: `${base}#${id}` })),
+    ...d.cases.map((c) => ({ group: "Open project", label: c.name, href: `/work/${c.slug}/` })),
+    { group: "Open project", label: "Groww-IT case study", href: "/work/groww-it/" },
+    { group: "Action", label: "Download CV", href: `/${p.cv}`, download: true },
+    { group: "Action", label: "Copy email address", action: "copy-email" },
+    { group: "Action", label: "Open groww-it.com", href: "https://groww-it.com/", external: true },
+    { group: "Action", label: "Toggle System view", action: "system" },
+    { group: "Action", label: "Toggle reduced motion", action: "motion" },
+  ];
+  const item = (c, i) => {
+    const attrs = c.href ? `data-href="${esc(c.href)}"${c.download ? " data-download" : ""}${c.external ? " data-external" : ""}` : `data-action="${c.action}"`;
+    return `<li role="option" id="cmd-${i}" class="pal__item" ${attrs} aria-selected="false"><span class="pal__group mono">${c.group}</span><span>${esc(c.label)}</span></li>`;
+  };
+  return `<dialog class="pal" id="palette" aria-labelledby="pal-title" data-email="${esc(p.email)}">
+  <div class="pal__inner">
+    <p class="pal__prompt mono" id="pal-title"><span aria-hidden="true">~$</span> run naresh.exe</p>
+    <label class="sr-only" for="pal-input">Filter commands</label>
+    <input id="pal-input" class="pal__input" type="text" autocomplete="off" spellcheck="false" placeholder="Type a command or section…" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list">
+    <ul class="pal__list" id="pal-list" role="listbox" aria-label="Commands">${cmds.map(item).join("")}</ul>
+    <p class="pal__hint mono" aria-hidden="true">↑↓ move · Enter run · Esc close</p>
+  </div>
+</dialog>
+<p class="toast" role="status" aria-live="polite" data-toast></p>`;
+}
+
+function page(d, meta, body, base = "") {
+  return `${head(d, meta)}
+<body>
+${header(d, base)}
+<main id="main" tabindex="-1">
+${body}
+</main>
+${footer(d, base)}
+${palette(d, base)}
+</body>
+</html>
+`;
+}
+
+/* ---------- home sections ---------- */
+function hero(d, IM) {
+  const p = d.profile, h = p.hero;
+  return `<section class="hero" aria-labelledby="hero-name">
+  <div class="wrap">
+    <div class="hero__top">
+      <p class="pill"><span class="pill__dot" aria-hidden="true"></span>${esc(p.availability)}</p>
+      <p class="hero__clock mono">${esc(p.clockPlace)} · <time data-clock>IST</time> IST</p>
+    </div>
+    <div class="hero__grid">
+      <div class="hero__copy">
+        <p class="label">${esc(h.label)}</p>
+        <h1 class="hero__name" id="hero-name"><span>${esc(p.givenName)}</span> <em>${esc(p.familyName)}</em></h1>
+        <p class="hero__line">${esc(h.line)}</p>
+        <div class="hero__ctas">
+          <a class="btn btn--ink" href="#projects" data-magnetic><span>View work</span>${IC.down}</a>
+          <a class="btn btn--line" href="/${p.cv}" download data-magnetic><span>Download CV</span>${IC.dl}</a>
+        </div>
+      </div>
+      <figure class="hero__figure" data-cursor="system">
+        ${lens(IM, "portrait", { alt: h.portrait.alt, sizes: "(min-width: 1024px) 34vw, (min-width: 768px) 60vw, 100vw", eager: true, notes: h.annotations, label: "Portrait annotations" })}
+        <figcaption class="mono">${esc(h.portrait.caption)}</figcaption>
+      </figure>
+    </div>
+    <ul class="hero__facts" aria-label="Verified facts">${h.facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
+  </div>
+</section>`;
+}
+
+function sectionHead(n, label, id, title, lead) {
+  return `<header class="sec__head">
+      <p class="sec__index mono"><span>${pad(n)}</span> ${label}</p>
+      <h2 class="sec__title" id="${id}">${title}</h2>
+      ${lead ? `<p class="sec__lead">${lead}</p>` : ""}
+    </header>`;
+}
+
+function manifesto(d, IM) {
+  const m = d.profile.manifesto;
+  return `<section class="sec manifesto" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    ${sectionHead(1, "About", "about-title", `${esc(m.statement[0])} <em>${esc(m.statement[1])}</em>`)}
+    <div class="manifesto__grid">
+      <div class="manifesto__copy" data-words>
+        ${m.paragraphs.map((t) => `<p>${esc(t)}</p>`).join("\n        ")}
+      </div>
+      <aside class="manifesto__side">
+        ${picture(IM, "portrait-suit", { alt: "Naresh Suthar in a black suit and tie, standing in a dark doorway", sizes: "(min-width: 1024px) 26vw, 80vw", cls: "manifesto__photo" })}
+        <dl class="specs">
+          <div><dt class="mono">Education</dt><dd>${esc(m.education.degree)}<br>${esc(m.education.school)}</dd></div>
+          <div><dt class="mono">Batch</dt><dd>${esc(m.education.batch)}</dd></div>
+          <div><dt class="mono">CGPA</dt><dd>${esc(m.education.cgpa)}</dd></div>
+          <div><dt class="mono">Roles</dt><dd>${m.roles.map(esc).join("<br>")}</dd></div>
+        </dl>
+      </aside>
+    </div>
+    <dl class="stats">${m.stats.map((s) => `<div><dt class="mono">${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join("")}</dl>
+  </div>
+</section>`;
+}
+
+function facts(p) {
+  const rows = [
+    ["Stack", p.stack.join(" · ")],
+    ["Responsibilities", p.role],
+    ["Capabilities", p.capabilities.join(" · ")],
+    ...(p.deployment ? [["Deployment", `${p.deployment} · <a href="${p.live}" ${ext}>${host(p.live)}</a>`]] : []),
+  ];
+  return `<dl class="facts">${rows.map(([k, v]) => `<div><dt class="mono">${k}</dt><dd>${k === "Deployment" ? v : esc(v)}</dd></div>`).join("")}</dl>`;
+}
+
+function device(IM, p, eager = false) {
+  const name = shotName(p);
+  return `<div class="device" data-cursor="system">
+          <div class="device__bar" aria-hidden="true"><span></span><span></span><span></span><span class="device__url mono">${host(p.live)}</span></div>
+          ${lens(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1024px) 58vw, 100vw", eager })}
+        </div>`;
+}
+
+function caseLinks(p) {
+  return `<p class="pj__links">
+          <a class="btn btn--ink btn--sm" href="${p.live}" ${ext}><span>Open live</span>${IC.arrow}</a>
+          ${p.repo ? `<a class="btn btn--line btn--sm" href="${p.repo}" ${ext}><span>Repository</span>${IC.arrow}</a>` : ""}
+        </p>`;
+}
+
+function work(d, IM) {
+  const total = pad(d.cases.length);
+  const cases = d.cases.map((p, i) => `
+    <article class="case" id="work-${p.slug}" aria-labelledby="case-${p.slug}">
+      <div class="case__stage">${device(IM, p)}</div>
+      <div class="case__body">
+        <p class="case__index mono">${pad(i + 1)} / ${total} · ${esc(p.category)}</p>
+        <h3 class="case__title" id="case-${p.slug}"><a href="/work/${p.slug}/" data-transition>${esc(p.name)}</a></h3>
+        <p class="case__desc">${esc(p.description)}</p>
+        ${facts(p)}
+        <p class="case__links">
+          <a class="btn btn--ink btn--sm" href="/work/${p.slug}/" data-transition data-cursor="open"><span>Case study</span>${IC.arrow}</a>
+          <a class="btn btn--line btn--sm" href="${p.live}" ${ext}><span>Open live</span>${IC.arrow}</a>
+          ${p.repo ? `<a class="btn btn--line btn--sm" href="${p.repo}" ${ext}><span>Repository</span>${IC.arrow}</a>` : ""}
+        </p>
+      </div>
+    </article>`).join("");
+
+  const team = d.team.map((p) => `
+      <li class="team__item">
+        <article aria-labelledby="team-${p.slug}">
+          <p class="mono team__cat">${esc(p.category)}</p>
+          <h3 class="team__title" id="team-${p.slug}">${esc(p.title)}</h3>
+          <p class="team__badge mono">${esc(p.team)}</p>
+          <p class="team__desc">${esc(p.description)}</p>
+          <p class="team__role"><span class="mono">My part</span> ${esc(p.role)}</p>
+          <ul class="tags" aria-label="${esc(p.name)} technologies">${p.stack.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+          <a class="team__link" href="${p.link.href}" ${p.link.href.startsWith("http") ? ext : ""}>${esc(p.link.label)} ${IC.arrow}</a>
+        </article>
+      </li>`).join("");
+
+  return `<section class="sec work" id="projects" aria-labelledby="work-title">
+  <div class="wrap">
+    ${sectionHead(2, "Work", "work-title", "Selected <em>work</em>", "Client and personal products with real screenshots. Hover a screen, or switch on System view, to see beneath it.")}
+    <div class="work__layout">
+      <nav class="work__rail" aria-label="Projects">${d.cases.map((p, i) => `<a href="#work-${p.slug}" class="mono"><span>${pad(i + 1)}</span> ${esc(p.name)}</a>`).join("")}<a href="#team-work" class="mono"><span>+</span> Team work</a></nav>
+      <div class="work__cases">${cases}
+      </div>
+    </div>
+    <div class="team" id="team-work">
+      <h3 class="team__head">Team &amp; hackathon projects</h3>
+      <p class="team__intro">Built with student and hackathon teams. My part in each is stated; repositories live on teammates' accounts.</p>
+      <ul class="team__list">${team}
+      </ul>
+    </div>
+    <p class="work__more"><a class="btn btn--line" href="https://github.com/naresh-sutharr" ${ext} data-magnetic><span>All repositories on GitHub</span>${IC.arrow}</a></p>
+  </div>
+</section>`;
+}
+
+function growwit(d, IM) {
+  const g = d.experience.items.find((x) => x.id === "groww-it");
+  return `<section class="sec night" id="experience" aria-labelledby="gi-title">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__index mono"><span>03</span> Venture</p>
+      <h2 class="sec__title" id="gi-title">Founder, <em>Groww-IT</em></h2>
+    </header>
+    <div class="night__grid">
+      <div class="night__copy">
+        <img class="night__logo" src="/${g.logo}" width="72" height="72" alt="Groww-IT logo" loading="lazy" decoding="async">
+        ${g.siteCopy ? `<blockquote class="night__quote" cite="${g.url}"><p>${esc(g.siteCopy.headline)}</p><p>${esc(g.siteCopy.lede)}</p><footer class="mono">From ${host(g.url)}</footer></blockquote>` : ""}
+        <p class="night__lead">${esc(g.summary)}</p>
+        <p>${esc(g.role_details)}</p>
+        <h3 class="mono night__sub">What Groww-IT builds</h3>
+        <ol class="night__list">${g.highlights.map((h, i) => `<li><span class="mono">${pad(i + 1)}</span>${esc(h)}</li>`).join("")}</ol>
+        <p class="night__stack mono">Stack · ${g.tech.map(esc).join(" · ")}</p>
+        <p class="night__ctas">
+          <a class="btn btn--light" href="${g.url}" ${ext} data-magnetic><span>Visit groww-it.com</span>${IC.arrow}</a>
+          <a class="btn btn--ghostlight" href="/work/groww-it/" data-transition><span>Case study</span>${IC.arrow}</a>
+        </p>
+      </div>
+      <figure class="night__shot">
+        ${device(IM, { live: g.url, screenshot: g.screenshot, screenshotAlt: g.screenshotAlt })}
+        <figcaption class="mono">Live homepage, captured from ${host(g.url)}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>`;
+}
+
+function hackindia(d, IM) {
+  const a = d.achievements.hackindia;
+  const [g, u] = a.badges;
+  return `<section class="sec rank" id="achievements" aria-labelledby="hi-title">
+  <div class="wrap">
+    ${sectionHead(4, "HackIndia", "hi-title", "HackIndia <em>leaderboard</em>", esc(a.description))}
+    <div class="rank__grid" data-plates>
+      <div class="rank__plate" data-depth="1">
+        <p class="rank__num" data-rank="${g.value.slice(1)}">${esc(g.value)}</p>
+        <p class="mono">HackIndia · ${esc(g.label)}</p>
+      </div>
+      <div class="rank__plate" data-depth="2">
+        <p class="rank__num" data-rank="${u.value.slice(1)}">${esc(u.value)}</p>
+        <p class="mono">HackIndia · ${esc(u.label)} Rank</p>
+      </div>
+      <figure class="rank__photo">
+        ${picture(IM, "trophy", { alt: "Naresh Suthar holding a trophy", sizes: "240px" })}
+      </figure>
+    </div>
+    <dl class="rank__extra">${a.stats.map((s) => `<div><dt class="mono">${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join("")}</dl>
+    <p class="note">${esc(a.note)}</p>
+    <p><a class="btn btn--line" href="${a.profileUrl}" ${ext} data-magnetic><span>${esc(a.profileLabel)}</span>${IC.arrow}</a></p>
+  </div>
+</section>`;
+}
+
+function fmtDate(iso) {
+  const [y, m, dd] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+function hackathons(d) {
+  const items = d.hackathons.items.map((h, i) => {
+    const meta = [
+      h.organizers?.length ? `<li><span class="sr-only">Organised by </span>${esc(h.organizers.join(" × "))}</li>` : "",
+      h.location ? `<li><span class="sr-only">Location: </span>${esc(h.location)}</li>` : "",
+      h.date ? `<li><time datetime="${h.date}">${fmtDate(h.date)}</time></li>` : "",
+      h.team?.length ? `<li>Team: ${esc(["Naresh Suthar", ...h.team].join(", "))}</li>` : "",
+    ].join("");
+    const proj = h.project ? `<p class="route__proj"><span class="mono">Built</span> ${esc(h.project.name)}: ${esc(h.project.tagline)}</p>` : "";
+    return `
+      <li class="route__node" id="hack-${h.id}">
+        <span class="route__dot mono" aria-hidden="true">${pad(i + 1)}</span>
+        <article class="route__card" aria-labelledby="hack-t-${h.id}">
+          <p class="route__result mono">${esc(h.result)}</p>
+          <h3 id="hack-t-${h.id}">${esc(h.name)}</h3>
+          <ul class="route__meta mono">${meta}</ul>
+          <p>${esc(h.description)}</p>${proj}
+        </article>
+      </li>`;
+  }).join("");
+  return `<section class="sec route" id="hackathons" aria-labelledby="hk-title">
+  <div class="wrap">
+    ${sectionHead(5, "Hackathons", "hk-title", "Six <em>sprints</em>", "Rapid architecture, live debugging and shipping working software under 24–36 hour deadlines.")}
+  </div>
+  <div class="route__track" data-route>
+   <div class="route__sticky">
+    <svg class="route__line" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 10"><path d="M0 5H1000" pathLength="1"/></svg>
+    <ol class="route__list">${items}
+    </ol>
+   </div>
+  </div>
+</section>`;
+}
+
+function certificates(d) {
+  if (!d.hasCerts) return "";
+  const items = d.certs.map((c, i) => `
+      <li class="drawer__card" style="--i:${i}">
+        <button type="button" class="drawer__btn" data-cert="${i}" data-cursor="view">
+          <img src="${esc(c.thumb)}" alt="${esc(`${c.title}: ${c.event}`)}" loading="lazy" decoding="async" width="800" height="566">
+        </button>
+        <figure><figcaption><span>${esc(c.event)}</span><span class="mono">${esc(c.issuer)}${c.date ? " · " + esc(c.date) : ""}</span></figcaption></figure>
+      </li>`).join("");
+  return `<section class="sec drawer" id="certificates" aria-labelledby="ct-title">
+  <div class="wrap">
+    ${sectionHead(6, "Certificates", "ct-title", "The <em>archive</em>", "Original certificates. Select one to read it at full size.")}
+    <ul class="drawer__stack">${items}</ul>
+  </div>
+</section>`;
+}
+
+/* Stack map: nodes evidenced by projects, edges tech → project. Static, hand-tuned columns. */
+function stack(d) {
+  const { groups, nodes, selfReported } = d.stack;
+  const projects = [
+    ...d.cases.map((p) => ({ id: p.slug, name: p.name, tech: [...p.stack, p.deployment].filter(Boolean) })),
+    { id: "groww-it", name: "Groww-IT", tech: d.experience.items.find((x) => x.id === "groww-it").tech },
+    ...d.team.map((p) => ({ id: p.slug, name: p.name, tech: p.stack })),
+  ];
+  const canon = (t) => nodes.find((n) => n.id === t || n.alias?.includes(t))?.id;
+  const used = nodes.map((n) => ({ ...n, projects: projects.filter((p) => p.tech.some((t) => canon(t) === n.id)).map((p) => p.id) })).filter((n) => n.projects.length);
+
+  // layout: tech nodes in a left column grouped; projects in a right column
+  const W = 900, rowH = 30, top = 24;
+  let y = top; const tpos = {};
+  for (const g of groups) { y += 30; for (const n of used.filter((n) => n.group === g)) { tpos[n.id] = y; y += rowH; } y += 6; }
+  const H = y + 10;
+  const pgap = (H - 2 * top) / (projects.length - 1 || 1);
+  const ppos = Object.fromEntries(projects.map((p, i) => [p.id, top + i * pgap]));
+  const tx = 300, px = 620;
+  const edges = used.flatMap((n) => n.projects.map((pid) => `<path class="map__edge" data-t="${esc(n.id)}" data-p="${pid}" d="M${tx + 8} ${tpos[n.id]} C ${(tx + px) / 2} ${tpos[n.id]}, ${(tx + px) / 2} ${ppos[pid]}, ${px - 8} ${ppos[pid]}"/>`)).join("");
+  let gy = top; const glabels = groups.map((g) => { const ids = used.filter((n) => n.group === g); const s = `<text class="map__group" x="${tx + 8}" y="${gy + 14}" text-anchor="end">${g.toUpperCase()}</text>`; gy += 30 + ids.length * rowH + 6; return ids.length ? s : ""; }).join("");
+  const tnodes = used.map((n) => `<g class="map__node" tabindex="0" role="button" aria-label="${esc(n.id)}: used in ${n.projects.length} project${n.projects.length > 1 ? "s" : ""}" data-t="${esc(n.id)}" transform="translate(${tx} ${tpos[n.id]})"><circle r="4"/><text x="-14" y="4" text-anchor="end">${esc(n.id)}</text></g>`).join("");
+  const pnodes = projects.map((p) => `<g class="map__node map__node--p" tabindex="0" role="button" aria-label="${esc(p.name)}" data-p="${p.id}" transform="translate(${px} ${ppos[p.id]})"><rect x="-4" y="-4" width="8" height="8"/><text x="16" y="4">${esc(p.name)}</text></g>`).join("");
+
+  const list = groups.map((g) => {
+    const ids = used.filter((n) => n.group === g);
+    return ids.length ? `<div><h3 class="mono">${g}</h3><ul>${ids.map((n) => `<li>${esc(n.id)} <span class="stack__ev">${n.projects.map((pid) => projects.find((p) => p.id === pid).name).join(", ")}</span></li>`).join("")}</ul></div>` : "";
+  }).join("");
+
+  return `<section class="sec stack" id="skills" aria-labelledby="sk-title">
+  <div class="wrap">
+    ${sectionHead(d.hasCerts ? 7 : 6, "Skills", "sk-title", "The stack, <em>by evidence</em>", "Each technology links to the projects that use it. Hover or focus one to trace it.")}
+    <div class="map" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" class="map__svg">${edges}${glabels}${tnodes}${pnodes}</svg></div>
+    <div class="stack__list">${list}</div>
+    <p class="stack__also"><span class="mono">Also works with</span> ${selfReported.map(esc).join(" · ")}</p>
+  </div>
+</section>`;
+}
+
+function faq(d) {
+  return `<section class="sec faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    ${sectionHead(d.hasCerts ? 8 : 7, "Answers", "faq-title", "Naresh Suthar, <em>in brief</em>")}
+    <div class="faq__list">${d.profile.faq.map((f) => `
+      <details class="faq__item"><summary><h3>${esc(f.q)}</h3><span class="faq__sign" aria-hidden="true"></span></summary><p>${esc(f.a)}</p></details>`).join("")}
+    </div>
+  </div>
+</section>`;
+}
+
+function contact(d) {
+  const p = d.profile;
+  return `<section class="sec contact" id="contact" aria-labelledby="ct-heading">
+  <div class="wrap">
+    <header class="sec__head">
+      <p class="sec__index mono"><span>${pad(d.hasCerts ? 9 : 8)}</span> Contact</p>
+      <h2 class="sec__title contact__title" id="ct-heading">Let's build something <em>that ships.</em></h2>
+    </header>
+    <div class="contact__grid">
+      <div class="contact__side">
+        <p class="pill"><span class="pill__dot" aria-hidden="true"></span>${esc(p.availability)}</p>
+        <p class="contact__clock mono">${esc(p.clockPlace)} · <time data-clock>IST</time> IST</p>
+        <dl class="contact__rows">
+          <div><dt class="mono">Email</dt><dd><a href="mailto:${p.email}">${esc(p.email)}</a> <button type="button" class="copy" data-copy="${esc(p.email)}" aria-label="Copy email address">${IC.copy}</button></dd></div>
+          <div><dt class="mono">Phone / WhatsApp</dt><dd><a href="tel:${p.phone}">${esc(p.phoneDisplay)}</a> · <a href="${p.whatsapp}" ${ext}>WhatsApp</a></dd></div>
+          <div><dt class="mono">Location</dt><dd><a href="${esc(p.mapsUrl)}" ${ext}>${esc(p.location)}</a></dd></div>
+          <div><dt class="mono">Profiles</dt><dd>${p.profiles.map((x) => `<a href="${x.url}" ${ext}>${x.label}</a>`).join(" · ")}</dd></div>
+        </dl>
+        <p><a class="btn btn--line" href="/${p.cv}" download data-magnetic><span>Download CV</span>${IC.dl}</a></p>
+      </div>
+      <form class="form" action="https://formsubmit.co/ajax/${p.email}" method="POST" id="contact-form" aria-labelledby="form-title" novalidate>
+        <h3 class="form__title" id="form-title">Send a message</h3>
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_subject" value="New message from nareshsuthar.me">
+        <p class="form__hp" aria-hidden="true"><label>Leave empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
+        <p class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name"><span class="field__err" id="e-name"></span></p>
+        <p class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email"><span class="field__err" id="e-email"></span></p>
+        <p class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" required aria-describedby="e-msg"></textarea><span class="field__err" id="e-msg"></span></p>
+        <p class="form__foot"><button type="submit" class="btn btn--ink" data-magnetic><span>Send message</span>${IC.arrow}</button><span class="form__status" role="status" aria-live="polite"></span></p>
+      </form>
+    </div>
+  </div>
+</section>`;
+}
+
+/* ---------- structured data ---------- */
+function personGraph(d) {
+  const p = d.profile;
+  const g = d.experience.items.find((x) => x.id === "groww-it");
+  const knows = d.stack.nodes.map((n) => n.id).filter((id) => d.usedTech.has(id));
+  return [
+    {
+      "@type": "Person", "@id": `${SITE}/#person`, name: p.name, url: `${SITE}/`,
+      image: `${SITE}/assets/img/portrait-720.webp`, jobTitle: p.role,
+      description: `${p.role}, Founder of Groww-IT, and Computer Science Engineering student at Parul University.`,
+      email: `mailto:${p.email}`,
+      address: { "@type": "PostalAddress", addressRegion: "Rajasthan", addressCountry: "IN" },
+      affiliation: { "@type": "CollegeOrUniversity", name: "Parul University" },
+      worksFor: { "@id": `${SITE}/#groww-it` },
+      knowsAbout: knows,
+      sameAs: p.profiles.map((x) => x.url),
+    },
+    {
+      "@type": "Organization", "@id": `${SITE}/#groww-it`, name: "Groww-IT", url: g.url,
+      logo: `${SITE}/${g.logo}`, description: g.summary, founder: { "@id": `${SITE}/#person` },
+    },
+    { "@type": "WebSite", "@id": `${SITE}/#website`, url: `${SITE}/`, name: p.name, inLanguage: "en-IN", publisher: { "@id": `${SITE}/#person` } },
+  ];
+}
+
+function homeJsonld(d) {
+  const env = d.hackathons.items.filter((h) => h.date).map((h) => ({
+    "@type": "Event", name: h.name, startDate: h.date,
+    eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: { "@type": "Place", name: h.location },
+    organizer: h.organizers?.length ? { "@type": "Organization", name: h.organizers.join(" × ") } : undefined,
+    performer: { "@id": `${SITE}/#person` },
+  }));
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...personGraph(d),
+      { "@type": "ProfilePage", "@id": `${SITE}/#profile`, url: `${SITE}/`, name: "Naresh Suthar | Full-Stack Developer & Founder of Groww-IT", isPartOf: { "@id": `${SITE}/#website` }, mainEntity: { "@id": `${SITE}/#person` }, dateModified: TODAY, inLanguage: "en-IN" },
+      { "@type": "ItemList", "@id": `${SITE}/#projects`, name: "Projects by Naresh Suthar", itemListElement: [...d.cases, ...d.team].map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "WebApplication", name: p.title, description: p.description, applicationCategory: "WebApplication", operatingSystem: "Web", ...(p.kind === "case" ? { url: `${SITE}/work/${p.slug}/`, author: { "@id": `${SITE}/#person` } } : { contributor: { "@id": `${SITE}/#person` } }) } })) },
+      ...env,
+      { "@type": "FAQPage", "@id": `${SITE}/#faq`, mainEntity: d.profile.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+    ],
+  };
+}
+
+/* ---------- project pages ---------- */
+function projectPage(d, IM, p) {
+  const isGI = p.slug === "groww-it";
+  const idx = d.cases.findIndex((c) => c.slug === p.slug);
+  const next = isGI ? d.cases[0] : d.cases[idx + 1] || { slug: "groww-it", name: "Groww-IT" };
+  const name = shotName(p);
+  const body = `<article class="pj" aria-labelledby="pj-title">
+  <div class="wrap">
+    <nav class="crumbs mono" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/#projects">Work</a></li><li aria-current="page">${esc(p.name)}</li></ol></nav>
+    <header class="pj__head">
+      <p class="label">${esc(p.category)}</p>
+      <h1 class="pj__title" id="pj-title" tabindex="-1">${esc(p.name)}</h1>
+      <p class="pj__desc">${esc(p.description)}</p>
+      ${caseLinks(p)}
+    </header>
+    <div class="pj__stage" data-cursor="system">
+      <div class="device device--lg">
+        <div class="device__bar" aria-hidden="true"><span></span><span></span><span></span><span class="device__url mono">${host(p.live)}</span></div>
+        ${lens(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1440px) 1248px, 92vw", eager: true })}
+      </div>
+    </div>
+    <div class="pj__grid">
+      <section aria-labelledby="pj-facts"><h2 class="mono pj__h" id="pj-facts">Facts</h2>${facts(p)}</section>
+      <section aria-labelledby="pj-resp"><h2 class="mono pj__h" id="pj-resp">Responsive</h2>
+        <div class="resp">
+          <figure class="resp__d">${picture(IM, name, { alt: `${p.name} at desktop width`, sizes: "(min-width: 1024px) 22vw, 50vw" })}</figure>
+          <figure class="resp__t">${picture(IM, name + "-tablet", { alt: `${p.name} at tablet width`, sizes: "(min-width: 1024px) 11vw, 25vw" })}</figure>
+          <figure class="resp__p">${picture(IM, name + "-phone", { alt: `${p.name} at phone width`, sizes: "(min-width: 1024px) 6vw, 16vw" })}</figure>
+        </div>
+        <p class="note">Captured from the live site at 1440, 820 and 390 pixels wide.</p>
+      </section>
+    </div>
+    ${p.architecture ? `<section class="exploded" data-exploded aria-labelledby="pj-arch"><h2 class="mono pj__h" id="pj-arch">Architecture</h2><ol class="exploded__layers">${p.architecture.map((l) => `<li><button type="button" class="exploded__layer"><span class="mono">${esc(l.name)}</span> ${esc(l.detail || "")}</button></li>`).join("")}</ol></section>` : ""}
+    <p class="pj__next"><span class="mono">Next</span> <a href="/work/${next.slug}/" data-transition>${esc(next.name)} ${IC.arrow}</a></p>
+  </div>
+</article>`;
+  const meta = {
+    title: `${p.name}: ${isGI ? "Founder case study" : "case study"} | Naresh Suthar`.slice(0, 60),
+    description: `${p.description} ${isGI ? "Naresh Suthar is the Founder of Groww-IT." : "Built by Naresh Suthar, Full-Stack Developer."}`.slice(0, 160),
+    path: `/work/${p.slug}/`, ogType: "article",
+    preload: "",
+    jsonld: {
+      "@context": "https://schema.org",
+      "@graph": [
+        ...personGraph(d),
+        isGI
+          ? { "@type": "WebPage", "@id": `${SITE}/work/groww-it/#page`, url: `${SITE}/work/groww-it/`, name: "Groww-IT: Founder case study", about: { "@id": `${SITE}/#groww-it` }, author: { "@id": `${SITE}/#person` } }
+          : { "@type": "WebApplication", "@id": `${SITE}/work/${p.slug}/#app`, name: p.title, url: p.live, description: p.description, image: `${SITE}/assets/img/${name}-1200.webp`, applicationCategory: "WebApplication", operatingSystem: "Web", author: { "@id": `${SITE}/#person` } },
+        { "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+          { "@type": "ListItem", position: 2, name: "Work", item: `${SITE}/#projects` },
+          { "@type": "ListItem", position: 3, name: p.name, item: `${SITE}/work/${p.slug}/` },
+        ] },
+      ],
+    },
+  };
+  return page(d, meta, body, "/");
+}
+
+/* ---------- entry ---------- */
+export async function renderSite(root, log = console.log) {
+  const rd = (f) => JSON.parse(fs.readFileSync(path.join(root, "data", f), "utf8"));
+  const d = {
+    profile: rd("profile.json"), projects: rd("projects.json"), stack: rd("stack.json"),
+    experience: rd("experience.json"), achievements: rd("achievements.json"),
+    hackathons: rd("hackathons.json"), certificates: rd("certificates.json"),
+  };
+  validate(d);
+  const IM = loadImageManifest(root);
+  d.cases = d.projects.items.filter((p) => p.kind === "case");
+  d.team = d.projects.items.filter((p) => p.kind === "team");
+  d.certs = (d.certificates.items || []).filter((c) => c.file && c.thumb);
+  d.hasCerts = d.certs.length > 0;
+  d.usedTech = new Set();
+  const all = [...d.cases.flatMap((p) => [...p.stack, p.deployment]), ...d.team.flatMap((p) => p.stack), ...d.experience.items.find((x) => x.id === "groww-it").tech];
+  for (const n of d.stack.nodes) if (all.some((t) => t === n.id || n.alias?.includes(t))) d.usedTech.add(n.id);
+
+  const home = page(d, {
+    title: "Naresh Suthar | Full-Stack Developer & Founder of Groww-IT",
+    description: "Naresh Suthar: Full-Stack Developer, Founder of Groww-IT, and Computer Science Engineering student at Parul University. Work, hackathons and contact.",
+    path: "/", ogType: "profile",
+    preload: `<link rel="preload" as="image" type="image/avif" imagesrcset="/assets/img/portrait-480.avif 480w, /assets/img/portrait-720.avif 720w, /assets/img/portrait-970.avif 970w" imagesizes="(min-width: 1024px) 34vw, (min-width: 768px) 60vw, 100vw" fetchpriority="high">`,
+    jsonld: homeJsonld(d),
+  }, [hero(d, IM), manifesto(d, IM), work(d, IM), growwit(d, IM), hackindia(d, IM), hackathons(d), certificates(d), stack(d), faq(d), contact(d)].join("\n"));
+  fs.writeFileSync(path.join(root, "index.html"), home);
+
+  const g = d.experience.items.find((x) => x.id === "groww-it");
+  const giProject = {
+    slug: "groww-it", kind: "case", name: "Groww-IT", title: "Groww-IT", category: "Founder · web engineering studio",
+    description: g.summary, role: g.role_details, capabilities: g.highlights, stack: g.tech,
+    live: g.url, repo: null, screenshot: g.screenshot, screenshotAlt: g.screenshotAlt,
+  };
+  const pages = [...d.cases, giProject];
+  for (const p of pages) {
+    const dir = path.join(root, "work", p.slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "index.html"), projectPage(d, IM, p));
+  }
+
+  const notFound = page(d, { title: "Page not found | Naresh Suthar", description: "This page does not exist on nareshsuthar.me.", path: "/404.html", noindex: true },
+    `<section class="lost"><div class="wrap"><p class="label">404</p><h1 class="sec__title" tabindex="-1">Nothing is built <em>here.</em></h1><p class="sec__lead">The address may be mistyped, or the page has moved.</p><p class="hero__ctas"><a class="btn btn--ink" href="/">Home</a><a class="btn btn--line" href="/#projects">Work</a><a class="btn btn--line" href="/#contact">Contact</a></p></div></section>`, "/");
+  fs.writeFileSync(path.join(root, "404.html"), notFound);
+
+  const urls = ["/", ...pages.map((p) => `/work/${p.slug}/`)];
+  fs.writeFileSync(path.join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+  log(`  pages: index.html, 404.html, ${pages.map((p) => `work/${p.slug}/`).join(", ")}, sitemap.xml`);
+}

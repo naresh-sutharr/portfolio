@@ -1,0 +1,395 @@
+/* CUTAWAY runtime. Everything here enhances server-rendered HTML; the site
+   is fully readable and navigable without it. */
+import { initLens } from "./lens.js";
+
+const root = document.documentElement;
+root.classList.add("js");
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+};
+const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+
+/* ---------- preferences: reduced motion + System view ---------- */
+const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
+export const prefs = {
+  get reduced() { const o = store.get("ns-motion"); return o ? o === "reduce" : mqReduce.matches; },
+  get system() { return root.classList.contains("system"); },
+};
+function applyMotion() { root.classList.toggle("reduce-motion", prefs.reduced); }
+applyMotion();
+mqReduce.addEventListener?.("change", applyMotion);
+function toggleMotion() {
+  store.set("ns-motion", prefs.reduced ? "full" : "reduce");
+  applyMotion();
+  toast(prefs.reduced ? "Reduced motion on" : "Full motion on");
+  document.dispatchEvent(new CustomEvent("ns:motion"));
+}
+function setSystem(on, persist = true) {
+  root.classList.toggle("system", on);
+  $$("[data-system-toggle]").forEach((b) => b.setAttribute("aria-pressed", String(on)));
+  if (persist) store.set("ns-system", on ? "1" : null);
+  document.dispatchEvent(new CustomEvent("ns:system", { detail: on }));
+}
+if (store.get("ns-system") === "1") setSystem(true, false);
+$$("[data-system-toggle]").forEach((b) => b.addEventListener("click", () => setSystem(!prefs.system)));
+addEventListener("keydown", (e) => {
+  if ((e.key === "s" || e.key === "S") && !e.metaKey && !e.ctrlKey && !e.altKey && !isTyping(e.target) && !$("dialog[open]")) setSystem(!prefs.system);
+});
+function isTyping(el) { return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
+
+/* ---------- toast ---------- */
+const toastEl = $("[data-toast]");
+let toastT;
+function toast(msg) {
+  if (!toastEl) return;
+  toastEl.textContent = msg; toastEl.classList.add("is-on");
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("is-on"), 2200);
+}
+async function copy(text, label = "Copied") {
+  try { await navigator.clipboard.writeText(text); toast(`${label}: ${text}`); }
+  catch { toast(text); }
+}
+$$("[data-copy]").forEach((b) => b.addEventListener("click", () => copy(b.dataset.copy, "Email copied")));
+
+/* ---------- IST clock (tabular numerals, no layout shift) ---------- */
+const clocks = $$("[data-clock]");
+if (clocks.length) {
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false });
+  const tick = () => { const t = fmt.format(new Date()); clocks.forEach((c) => { c.textContent = t; c.dateTime = t; }); };
+  tick(); setInterval(tick, 30000);
+}
+
+/* ---------- navigation: hide on scroll down, scroll-spy, deep links ---------- */
+const nav = $("[data-nav]");
+const links = $$(".nav__links .nav__link");
+const dash = $(".nav__dash");
+const spyTargets = [...new Set($$("[data-spy]").map((a) => a.dataset.spy))].map((id) => document.getElementById(id)).filter(Boolean);
+let lastY = scrollY;
+let userScrolled = false;
+addEventListener("scroll", () => {
+  const y = scrollY;
+  if (nav && !$("dialog[open]")) nav.classList.toggle("is-hidden", y > lastY && y > 320);
+  lastY = y;
+}, { passive: true });
+["wheel", "touchmove", "keydown", "pointerdown"].forEach((t) => addEventListener(t, () => { userScrolled = true; }, { passive: true, once: true }));
+
+function setActive(id) {
+  $$("[data-spy]").forEach((a) => a.classList.toggle("is-active", a.dataset.spy === id));
+  const a = links.find((l) => l.dataset.spy === id);
+  const wrap = $(".nav__links");
+  if (!wrap || !dash) return;
+  wrap.classList.toggle("has-active", !!a);
+  if (a) dash.style.setProperty("--dx", `${a.offsetLeft + a.offsetWidth / 2 - 7}px`);
+  $$(".nav__link").forEach((l) => (l.dataset.spy === id ? l.setAttribute("aria-current", "location") : l.removeAttribute("aria-current")));
+}
+if (spyTargets.length && "IntersectionObserver" in window) {
+  const visible = new Map();
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) visible.set(e.target.id, e.isIntersecting ? e.intersectionRect.height : 0);
+    // the section crossing the upper third of the viewport wins
+    let best = null;
+    for (const t of spyTargets) { const r = t.getBoundingClientRect(); if (r.top <= innerHeight * 0.35 && r.bottom > innerHeight * 0.35) best = t.id; }
+    setActive(best);
+  }, { rootMargin: "-30% 0px -60% 0px", threshold: [0, 0.01] });
+  spyTargets.forEach((t) => spy.observe(t));
+}
+
+/* In-page anchors: scroll, then write the hash once the scroll has settled */
+function scrollToId(id, push = true) {
+  const t = document.getElementById(id);
+  if (!t) return false;
+  t.scrollIntoView({ behavior: prefs.reduced ? "auto" : "smooth", block: "start" });
+  const done = () => {
+    if (push && location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+    if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
+    t.focus({ preventScroll: true });
+  };
+  if ("onscrollend" in window && !prefs.reduced) addEventListener("scrollend", done, { once: true }); else setTimeout(done, prefs.reduced ? 0 : 700);
+  return true;
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href*="#"]');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const url = new URL(a.href, location.href);
+  if (url.pathname !== location.pathname || !url.hash || url.hash === "#") return;
+  const id = decodeURIComponent(url.hash.slice(1));
+  if (id === "main") return;
+  if (scrollToId(id)) { e.preventDefault(); $("#sheet")?.open && $("#sheet").close(); }
+});
+/* Deep link on load (/#hackathons): re-assert the target after fonts and images settle,
+   unless the visitor has already started scrolling. */
+if (location.hash.length > 1) {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const fix = () => { const t = document.getElementById(id); if (t && !userScrolled) { t.scrollIntoView({ block: "start" }); setTimeout(() => setActive(spyTargets.find((s) => s.id === id)?.id ?? null), 50); } };
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  document.fonts?.ready.then(fix);
+  addEventListener("load", () => { fix(); setTimeout(fix, 300); });
+}
+
+/* ---------- mobile sheet ---------- */
+const sheet = $("#sheet");
+$$("[data-sheet-open]").forEach((b) => b.addEventListener("click", () => { sheet.showModal(); }));
+$$("[data-sheet-close]").forEach((b) => b.addEventListener("click", () => sheet.close()));
+sheet?.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
+
+/* ---------- naresh.exe command palette ---------- */
+const pal = $("#palette");
+let opener = null;
+if (pal) {
+  const input = $("#pal-input", pal);
+  const items = $$(".pal__item", pal);
+  let sel = 0;
+  const shown = () => items.filter((i) => !i.hidden);
+  const mark = (n) => {
+    const s = shown(); if (!s.length) return;
+    sel = (n + s.length) % s.length;
+    items.forEach((i) => i.setAttribute("aria-selected", "false"));
+    s[sel].setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", s[sel].id);
+    s[sel].scrollIntoView({ block: "nearest" });
+  };
+  const filter = () => {
+    const q = input.value.trim().toLowerCase();
+    items.forEach((i) => { i.hidden = q && !i.textContent.toLowerCase().includes(q); });
+    mark(0);
+  };
+  const open = () => { if (pal.open) return; opener = document.activeElement; input.value = ""; filter(); pal.showModal(); input.focus(); };
+  const close = () => { pal.close(); };
+  pal.addEventListener("close", () => { opener?.focus?.(); });
+  const run = (it) => {
+    if (!it) return;
+    close();
+    const { href, action } = it.dataset;
+    if (action === "copy-email") return copy(pal.dataset.email, "Email copied");
+    if (action === "system") return setSystem(!prefs.system);
+    if (action === "motion") return toggleMotion();
+    if (it.hasAttribute("data-download")) { const a = document.createElement("a"); a.href = href; a.download = ""; a.click(); return; }
+    if (it.hasAttribute("data-external")) return void window.open(href, "_blank", "noopener");
+    const u = new URL(href, location.href);
+    if (u.pathname === location.pathname && u.hash) return void scrollToId(u.hash.slice(1));
+    location.href = href;
+  };
+  input.addEventListener("input", filter);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); mark(sel + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); mark(sel - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); run(shown()[sel]); }
+  });
+  items.forEach((i) => {
+    i.addEventListener("click", () => run(i));
+    i.addEventListener("pointermove", () => { const s = shown(); const n = s.indexOf(i); if (n !== sel) mark(n); });
+  });
+  pal.addEventListener("click", (e) => { if (e.target === pal) close(); });
+  $$("[data-palette-open]").forEach((b) => b.addEventListener("click", open));
+  addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); pal.open ? close() : open(); } });
+}
+
+/* ---------- reveals (85% viewport, once) ---------- */
+function reveals() {
+  const els = $$(".sec__head, .case, .team__item, .night__copy, .night__shot, .rank__plate, .stats, .faq__item, .contact__side, .form, .manifesto__side, .pj__head, .pj__stage");
+  if (prefs.reduced || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -15% 0px" });
+  for (const el of els) {
+    if (el.getBoundingClientRect().top < innerHeight) continue; // never hide what is already on screen
+    el.setAttribute("data-reveal", "");
+    const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.matches(el.tagName)) : [];
+    el.style.setProperty("--d", Math.max(0, sibs.indexOf(el)) % 6);
+    io.observe(el);
+  }
+}
+
+/* ---------- manifesto: words shift from graphite to ink past the centre ---------- */
+function words() {
+  const box = $("[data-words]");
+  if (!box) return;
+  if (prefs.reduced) return;
+  for (const p of $$("p", box)) p.innerHTML = p.textContent.split(/(\s+)/).map((w) => (/\s/.test(w) ? w : `<span class="w">${w}</span>`)).join("");
+  const ws = $$(".w", box);
+  let raf = 0;
+  const upd = () => { raf = 0; const c = innerHeight * 0.55; for (const w of ws) w.classList.toggle("is-lit", w.getBoundingClientRect().top < c); };
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) addEventListener("scroll", on, { passive: true }); else removeEventListener("scroll", on); upd(); });
+  const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  io.observe(box);
+}
+
+/* ---------- HackIndia: count-up once, plates drift apart on pointer ---------- */
+function ranks() {
+  const nums = $$("[data-rank]");
+  if (!prefs.reduced && nums.length) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return; io.unobserve(e.target);
+      const el = e.target, to = +el.dataset.rank, from = to + 9, t0 = performance.now();
+      const step = (t) => { const k = Math.min(1, (t - t0) / 1200); const v = Math.round(from - (from - to) * (1 - Math.pow(1 - k, 3))); el.textContent = "#" + v; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    nums.forEach((n) => io.observe(n));
+  }
+  const grid = $("[data-plates]");
+  if (grid && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    grid.addEventListener("pointermove", (e) => {
+      if (prefs.reduced) return;
+      const r = grid.getBoundingClientRect();
+      grid.style.setProperty("--px", `${((e.clientX - r.left) / r.width - 0.5) * 12}px`);
+      grid.style.setProperty("--py", `${((e.clientY - r.top) / r.height - 0.5) * 12}px`);
+    });
+    grid.addEventListener("pointerleave", () => { grid.style.setProperty("--px", "0px"); grid.style.setProperty("--py", "0px"); });
+  }
+}
+
+/* ---------- hackathon route: pinned horizontal scrub on desktop ---------- */
+function route() {
+  const sec = $(".route"); const track = $("[data-route]");
+  if (!sec || !track) return;
+  const list = $(".route__list", track); const nodes = $$(".route__node", track);
+  const mq = matchMedia("(min-width: 1024px)");
+  let dist = 0, raf = 0, on = false;
+  const measure = () => {
+    sec.classList.add("is-pinned");
+    dist = Math.max(0, list.scrollWidth - track.clientWidth + 2 * parseFloat(getComputedStyle(track).paddingLeft));
+    track.style.height = `${innerHeight - 120 + dist}px`;
+  };
+  const upd = () => {
+    raf = 0;
+    const r = track.getBoundingClientRect();
+    const p = dist ? Math.min(1, Math.max(0, -(r.top - 120) / dist)) : 1;
+    track.style.setProperty("--shift", `${-p * dist}px`);
+    track.style.setProperty("--draw", String(1 - Math.min(1, p * 1.05 + 0.12)));
+    const reachX = track.getBoundingClientRect().left + track.clientWidth * 0.75;
+    nodes.forEach((n) => n.classList.toggle("is-reached", n.getBoundingClientRect().left < reachX));
+  };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  const setup = () => {
+    const want = mq.matches && !prefs.reduced;
+    if (want && !on) { on = true; measure(); addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", measure); upd(); }
+    else if (!want && on) { on = false; sec.classList.remove("is-pinned"); track.style.height = ""; track.style.removeProperty("--shift"); removeEventListener("scroll", onScroll); removeEventListener("resize", measure); nodes.forEach((n) => n.classList.add("is-reached")); }
+    if (!want) nodes.forEach((n) => n.classList.add("is-reached"));
+  };
+  mq.addEventListener?.("change", setup);
+  document.addEventListener("ns:motion", setup);
+  setup();
+}
+
+/* ---------- stack map tracing ---------- */
+function stackMap() {
+  const map = $(".map");
+  if (!map) return;
+  map.removeAttribute("aria-hidden");
+  map.setAttribute("role", "group");
+  map.setAttribute("aria-label", "Stack map: technologies linked to the projects that use them");
+  const edges = $$(".map__edge", map); const nodes = $$(".map__node", map);
+  const light = (n) => {
+    const t = n.dataset.t, p = n.dataset.p;
+    const es = edges.filter((e) => (t && e.dataset.t === t) || (p && e.dataset.p === p));
+    const keep = new Set(es.flatMap((e) => ["t:" + e.dataset.t, "p:" + e.dataset.p]));
+    map.classList.add("is-tracing");
+    edges.forEach((e) => e.classList.toggle("is-lit", es.includes(e)));
+    nodes.forEach((x) => x.classList.toggle("is-lit", x === n || keep.has(x.dataset.t ? "t:" + x.dataset.t : "p:" + x.dataset.p)));
+  };
+  const clear = () => { map.classList.remove("is-tracing"); [...edges, ...nodes].forEach((x) => x.classList.remove("is-lit")); };
+  nodes.forEach((n) => { n.addEventListener("pointerenter", () => light(n)); n.addEventListener("focus", () => light(n)); n.addEventListener("pointerleave", clear); n.addEventListener("blur", clear); });
+}
+
+/* ---------- work rail ---------- */
+function rail() {
+  const as = $$(".work__rail a"); if (!as.length) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) as.forEach((a) => a.classList.toggle("is-active", a.hash === "#" + e.target.id)); }), { rootMargin: "-45% 0px -50% 0px" });
+  as.forEach((a) => { const t = document.getElementById(a.hash.slice(1)); t && io.observe(t); });
+}
+
+/* ---------- contact form (formsubmit.co AJAX endpoint, unchanged) ---------- */
+function form() {
+  const f = $("#contact-form"); if (!f) return;
+  const status = $(".form__status", f);
+  const rules = [
+    ["#f-name", (v) => (v.trim().length >= 2 ? "" : "Please enter your name."), "#e-name"],
+    ["#f-email", (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Please enter a valid email address."), "#e-email"],
+    ["#f-msg", (v) => (v.trim().length >= 10 ? "" : "Please write at least 10 characters."), "#e-msg"],
+  ];
+  const check = (one) => {
+    let ok = true;
+    for (const [sel, fn, err] of rules) {
+      const el = $(sel, f); if (one && el !== one) continue;
+      const m = fn(el.value); $(err, f).textContent = m; el.setAttribute("aria-invalid", m ? "true" : "false"); if (m) ok = false;
+    }
+    return ok;
+  };
+  rules.forEach(([sel]) => $(sel, f).addEventListener("blur", (e) => e.target.value && check(e.target)));
+  let last = 0;
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!check()) { $('[aria-invalid="true"]', f)?.focus(); return; }
+    if (f.elements._honey.value) return;
+    if (Date.now() - last < 20000) { status.className = "form__status is-err"; status.textContent = "Please wait a few seconds before sending again."; return; }
+    const btn = $("button[type=submit]", f); btn.disabled = true;
+    status.className = "form__status"; status.textContent = "Sending…";
+    try {
+      const res = await fetch(f.action, { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === "false" || data.success === false) throw new Error(data.message || "Send failed");
+      last = Date.now(); f.reset(); status.className = "form__status is-ok"; status.textContent = "Thanks. Your message was sent; I'll reply by email.";
+    } catch {
+      status.className = "form__status is-err";
+      status.innerHTML = 'Could not send right now. Please email <a href="mailto:ns680578@gmail.com">ns680578@gmail.com</a>.';
+    } finally { btn.disabled = false; }
+  });
+}
+
+/* ---------- cursor + magnetic (fine pointers only) ---------- */
+function pointerFx() {
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  if (!fine.matches) return;
+  const mags = $$("[data-magnetic]");
+  for (const m of mags) {
+    let raf = 0, tx = 0, ty = 0, x = 0, y = 0;
+    const loop = () => { x += (tx - x) * 0.18; y += (ty - y) * 0.18; m.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.05 ? requestAnimationFrame(loop) : 0; };
+    m.addEventListener("pointermove", (e) => {
+      if (prefs.reduced) return;
+      const r = m.getBoundingClientRect(); const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const k = Math.min(1, 80 / Math.max(1, Math.hypot(dx, dy)));
+      tx = Math.max(-12, Math.min(12, dx * 0.25 * k)); ty = Math.max(-12, Math.min(12, dy * 0.25 * k));
+      if (!raf) raf = requestAnimationFrame(loop);
+    });
+    m.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
+  }
+  if (prefs.reduced) return;
+  const c = document.createElement("div");
+  c.className = "cursor is-hidden"; c.setAttribute("aria-hidden", "true");
+  c.innerHTML = '<span class="cursor__dot"></span><span class="cursor__label"></span>';
+  document.body.append(c); root.classList.add("has-cursor");
+  const label = $(".cursor__label", c);
+  let x = -100, y = -100, cx = -100, cy = -100, raf = 0;
+  const loop = () => { cx += (x - cx) * 0.35; cy += (y - cy) * 0.35; c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`; raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.1 ? requestAnimationFrame(loop) : 0; };
+  const modeAt = (target) => {
+    const t = target?.closest?.("input, textarea, [data-cursor], a, button, summary, [role=button], [role=option], label");
+    let mode = "", text = "";
+    if (!t) mode = "";
+    else if (t.matches("input, textarea")) mode = "is-text";
+    else if (t.dataset.cursor === "system") { mode = "is-ring"; text = prefs.system ? "Product" : "System"; }
+    else if (t.dataset.cursor === "open") { mode = "is-open"; text = "Open"; }
+    else if (t.dataset.cursor === "view") { mode = "is-ring"; text = "View"; }
+    else mode = "is-link";
+    c.className = "cursor " + mode; label.textContent = text;
+  };
+  let seen = false, sraf = 0;
+  addEventListener("pointermove", (e) => { seen = true; x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(loop); modeAt(e.target); }, { passive: true });
+  // scrolling moves content under a still pointer: re-read what is beneath it
+  addEventListener("scroll", () => { if (!seen || sraf) return; sraf = requestAnimationFrame(() => { sraf = 0; modeAt(document.elementFromPoint(x, y)); }); }, { passive: true });
+  document.addEventListener("ns:system", () => modeAt(document.elementFromPoint(x, y)));
+  document.addEventListener("pointerleave", () => c.classList.add("is-hidden"));
+  document.documentElement.addEventListener("pointerenter", () => c.classList.remove("is-hidden"));
+  document.addEventListener("ns:motion", () => { if (prefs.reduced) { c.remove(); root.classList.remove("has-cursor"); } }, { once: true });
+}
+
+/* ---------- project page arrival: move focus to the heading ---------- */
+function arrival() {
+  const h = $("#pj-title");
+  if (h && document.referrer && new URL(document.referrer).origin === location.origin) h.focus({ preventScroll: true });
+}
+
+/* ---------- boot ---------- */
+reveals(); words(); ranks(); route(); stackMap(); rail(); form(); arrival();
+pointerFx();
+initLens({ prefs, idle });

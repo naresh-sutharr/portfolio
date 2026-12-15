@@ -1,0 +1,26 @@
+{
+  "_comment": [
+    "Stack map. A technology appears in the map only when a project in projects.json or experience.json lists it (evidence = project slugs, computed at build time).",
+    "`group` places it in the accessible grouped list. `alias` folds variant spellings in project data into one node.",
+    "`selfReported` lists tools from Naresh's previous skills section that no project here evidences yet; they are shown separately and labelled, never in the map."
+  ],
+  "groups": ["Frontend", "Backend", "Data", "Tooling"],
+  "nodes": [
+    { "id": "React", "group": "Frontend", "alias": ["React.js", "React 18", "React 19"] },
+    { "id": "TypeScript", "group": "Frontend" },
+    { "id": "Tailwind CSS", "group": "Frontend" },
+    { "id": "Vite", "group": "Frontend" },
+    { "id": "JavaScript", "group": "Frontend" },
+    { "id": "Node.js", "group": "Backend" },
+    { "id": "Express", "group": "Backend", "alias": ["Express.js"] },
+    { "id": "JWT", "group": "Backend" },
+    { "id": "PDFKit", "group": "Backend" },
+    { "id": "Gemini AI", "group": "Backend" },
+    { "id": "PostgreSQL", "group": "Data" },
+    { "id": "MongoDB", "group": "Data" },
+    { "id": "Prisma", "group": "Data" },
+    { "id": "Vercel", "group": "Tooling" },
+    { "id": "Netlify", "group": "Tooling" }
+  ],
+  "selfReported": ["Python", "C++", "FastAPI", "Mongoose", "Supabase", "Firebase", "Git", "Lucide React"]
+}

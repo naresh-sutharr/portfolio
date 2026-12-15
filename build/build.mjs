@@ -1,233 +1,76 @@
 #!/usr/bin/env node
 /**
- * Production build for the portfolio (static site, deployed by GitHub Pages
- * straight from the repository root, so the outputs below are committed).
+ * CUTAWAY production build. Static site served by GitHub Pages from the
+ * repository root, so every output below is committed.
  *
- *   npm install      (once)
- *   npm run build    (after editing any source CSS/JS/images below)
+ *   npm install       (once)
+ *   npm run build     (after editing data/*.json, src/** or images)
  *
- * Outputs
- *   assets/css/styles.min.css       fonts + icons + 2027 design system, purged & minified
- *   assets/js/bundle.min.js         runtime scripts (portfolio.js + certificates.js)
- *   assets/fonts/phosphor-*.woff2   icon fonts reduced to the icons in use
- *   assets/images/**.webp           resized WebP copies of the page images
- *   index.html (sections)           Experience / Achievements / Hackathons /
- *                                   Certificates, rendered from data/*.json
+ * Steps
+ *   images  build/images.mjs  -> assets/img/*.{avif,webp} + blueprint fallbacks
+ *   pages   build/render.mjs  -> index.html, work/<slug>/index.html, 404.html, sitemap.xml
+ *   css     src/css/site.css  -> assets/css/site.css   (lightningcss, minified)
+ *   js      src/js/main.js    -> assets/js/main.js + lazy chunks (esbuild, ESM, split)
+ *   fonts   @fontsource       -> assets/fonts/*.woff2  (latin subsets)
  */
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { PurgeCSS } from "purgecss";
-import { transform as transformCss } from "lightningcss";
-import { minify as minifyJs } from "terser";
-import sharp from "sharp";
+import { bundle as bundleCss, browserslistToTargets } from "lightningcss";
 import { build as esbuild } from "esbuild";
-import { buildSections } from "./sections.mjs";
+import sharp from "sharp";
+import { buildImages } from "./images.mjs";
+import { renderSite } from "./render.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const r = (...p) => path.join(ROOT, ...p);
-const read = (p) => fs.readFileSync(r(p), "utf8");
 const kib = (n) => (n / 1024).toFixed(1) + " KiB";
 
-const JS_FILES = [
-  "assets/js/portfolio.js",
-  "assets/js/fx.js",
-  "assets/js/exe.js",
-  "assets/js/certificates.js",
-];
-
-const CSS_FILES = [
-  "assets/css/fonts.css",
-  "build/.phosphor.css",
-  "assets/css/design-system.css",
-];
-
-const CONTENT_FILES = ["index.html", "404.html", ...JS_FILES];
-
-const SAFELIST = {
-  standard: [
-    "is-scrolled", "is-active", "is-open", "is-visible", "is-ok", "is-err",
-    "is-zoomed", "is-live", "is-lit", "is-key", "is-tilting", "is-on",
-    "is-hidden", "is-link", "is-label", "is-text", "is-press", "is-project",
-    "is-tech", "is-mile", "has-cursor", "js-ready", "ns-w",
-    "ns-cursor", "ns-cursor-dot", "ns-cursor-ring", "ns-cursor-shape", "ns-cursor-label",
-    "ns-viewer-open", "ns-viewer", "ns-viewer-inner", "ns-viewer-bar",
-    "ns-viewer-heading", "ns-viewer-title", "ns-viewer-meta", "ns-viewer-tools",
-    "ns-viewer-zoom", "ns-viewer-zoom-label", "ns-viewer-btn",
-    "ns-viewer-btn--text", "ns-viewer-btn--accent", "ns-viewer-stage",
-    "ns-viewer-img", "ns-viewer-pdf", "ns-viewer-pdf-fallback", "ns-viewer-hint",
-    "ns-exe-open", "ns-exe", "ns-exe-shell", "ns-exe-bar", "ns-exe-dots",
-    "ns-exe-title", "ns-exe-sys", "ns-exe-close", "ns-exe-body", "ns-exe-map",
-    "ns-exe-canvas", "ns-exe-map-head", "ns-exe-legend", "ns-exe-node",
-    "ns-exe-map-hint", "ns-exe-term", "ns-exe-out", "ns-exe-line", "ns-exe-gap",
-    "ns-exe-quick", "ns-exe-cmd", "ns-exe-form", "ns-exe-prompt", "ns-exe-input",
-    "t-cmd", "t-dim", "t-acc", "t-ok", "t-warn", "t-head", "t-big", "t-bar", "t-link", "t-btn",
-    "ns-cert-grid", "ns-cert-card", "ns-cert-thumb", "ns-cert-pdf-badge",
-    "ns-cert-body", "ns-cert-cat", "ns-cert-title", "ns-cert-issuer",
-    "ns-filter-bar", "ns-filter-btn", "ns-poster-stage",
-  ],
-  greedy: [/data-/, /^ns-exe/, /^t-/, /^is-/, /^has-/],
-};
-
-const IMAGES = [
-  { src: "assets/images/shapes/banner-three-man.png", out: [{ width: 469 }], quality: 84 },
-  { src: "assets/images/thumbs/about-three-thumb.jpg", out: [{ width: 800 }, { width: 600, suffix: "-600" }, { width: 480, suffix: "-480" }], quality: 82 },
-  { src: "assets/images/thumbs/footer-three-thumb.jpg", out: [{ width: 720 }, { width: 480, suffix: "-480" }], quality: 84 },
-  ...["jobgold", "tulsi", "wedding", "growwit"].map((n) => ({
-    src: `assets/images/projects/${n}.png`, out: [{ width: 1200 }, { width: 640, suffix: "-640" }], quality: 80,
-  })),
-];
-
-const PHOSPHOR = r("node_modules/@phosphor-icons/web/src");
-
-/* ------------------------------------------------------------------ */
-/* Icons: subset the Phosphor fonts to the glyphs the page uses        */
-/* ------------------------------------------------------------------ */
-
-function buildIcons() {
-  const sources = CONTENT_FILES.map(read).join("\n");
-  const weights = [
-    { cls: "ph", dir: "regular", font: "Phosphor.woff2", family: "Phosphor", out: "phosphor-regular.woff2" },
-    { cls: "ph-bold", dir: "bold", font: "Phosphor-Bold.woff2", family: "Phosphor-Bold", out: "phosphor-bold.woff2" },
-  ];
-  let css = "/* Generated by build/build.mjs: Phosphor icons subset */\n";
-
-  for (const w of weights) {
-    const re = new RegExp(`class=["'][^"']*\\b${w.cls.replace("-", "\\-")}\\s+(?:[\\w-]+\\s+)*?ph-([a-z0-9-]+)`, "g");
-    const names = new Set();
-    for (const m of sources.matchAll(re)) names.add(m[1]);
-    if (w.cls === "ph") for (const m of sources.matchAll(/class=\\?['"]ph ph-([a-z0-9-]+)/g)) names.add(m[1]);
-    names.delete("bold");
-    if (!names.size) continue;
-
-    const styleCss = fs.readFileSync(path.join(PHOSPHOR, w.dir, "style.css"), "utf8");
-    const base = styleCss.match(new RegExp(`\\.${w.cls.replace("-", "\\-")} \\{[\\s\\S]*?\\n\\}`))[0];
-    const codepoints = [];
-    let rules = "";
-    for (const name of [...names].sort()) {
-      const m = styleCss.match(new RegExp(`\\.${w.cls.replace("-", "\\-")}\\.ph-${name}:before \\{\\s*content: "\\\\([0-9a-f]+)";`));
-      if (!m) throw new Error(`Unknown Phosphor icon: ${w.cls} ph-${name}`);
-      codepoints.push(m[1]);
-      rules += `.${w.cls}.ph-${name}:before{content:"\\${m[1]}"}\n`;
-    }
-
-    const outFont = r("assets/fonts", w.out);
-    execFileSync("python", [
-      "-m", "fontTools.subset", path.join(PHOSPHOR, w.dir, w.font),
-      `--unicodes=${codepoints.map((c) => "U+" + c).join(",")}`,
-      "--flavor=woff2", "--layout-features=", "--no-hinting",
-      `--output-file=${outFont}`,
-    ], { stdio: "inherit" });
-
-    css += `@font-face{font-family:"${w.family}";src:url("../fonts/${w.out}") format("woff2");font-weight:normal;font-style:normal;font-display:swap}\n`;
-    css += base + "\n" + rules;
-    console.log(`  icons ${w.cls}: ${names.size} glyphs -> ${w.out} (${kib(fs.statSync(outFont).size)})`);
-  }
-  fs.writeFileSync(r("build/.phosphor.css"), css);
-}
-
-/* ------------------------------------------------------------------ */
-/* CSS                                                                 */
-/* ------------------------------------------------------------------ */
-
-async function buildCss() {
-  const raw = CSS_FILES.map((f) => ({ raw: read(f), name: f }));
-  const purged = await new PurgeCSS().purge({
-    content: CONTENT_FILES.map((f) => r(f)),
-    css: raw.map(({ raw }) => ({ raw })),
-    safelist: SAFELIST,
-    variables: false,
-    keyframes: true,
-    fontFace: false,
-    defaultExtractor: (content) => content.match(/[\w-/:%.]+(?<!:)/g) || [],
-  });
-  const joined = purged.map((p) => p.css).join("\n");
-  const { code, warnings } = transformCss({
-    filename: "styles.css",
-    code: Buffer.from(joined),
-    minify: true,
-    errorRecovery: true,
-  });
-  if (warnings.length) console.log(`  css: ${warnings.length} parser warning(s)`);
-  fs.writeFileSync(r("assets/css/styles.min.css"), code);
-  const before = raw.reduce((n, f) => n + Buffer.byteLength(f.raw), 0);
-  console.log(`  css: ${kib(before)} -> ${kib(code.length)}`);
-}
-
-/* ------------------------------------------------------------------ */
-/* JS                                                                  */
-/* ------------------------------------------------------------------ */
-
-async function buildJs() {
-  const parts = JS_FILES.map((f) => `/* ${f} */\n${read(f).replace(/\/\/# sourceMappingURL=.*$/gm, "")}\n;`);
-  const result = await minifyJs(parts.join("\n"), {
-    compress: { passes: 2 },
-    mangle: true,
-    format: { comments: /^!|@license|@preserve/ },
-  });
-  fs.writeFileSync(r("assets/js/bundle.min.js"), result.code);
-  const before = parts.reduce((n, p) => n + Buffer.byteLength(p), 0);
-  console.log(`  js:  ${kib(before)} -> ${kib(result.code.length)}`);
-}
-
-/* WebGL universe: three.js tree-shaken into one lazily imported module */
-async function buildUniverse() {
-  const outfile = r("assets/js/universe.min.js");
-  await esbuild({
-    entryPoints: [r("assets/js/src/universe.mjs")],
-    bundle: true, minify: true, format: "esm", target: "es2020",
-    outfile, legalComments: "none", logLevel: "warning",
-  });
-  console.log(`  universe: ${kib(fs.statSync(outfile).size)} (lazy)`);
-}
-
-/* Fonts: copy the variable latin subsets from @fontsource-variable */
-function buildFonts() {
+function fonts() {
   const map = [
-    ["@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2", "space-grotesk-latin.woff2"],
-    ["@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2", "manrope-latin.woff2"],
+    ["@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2", "instrument-serif-400.woff2"],
+    ["@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2", "instrument-serif-400i.woff2"],
+    ["@fontsource-variable/geist/files/geist-latin-wght-normal.woff2", "geist.woff2"],
+    ["@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2", "geist-mono.woff2"],
   ];
-  for (const [from, to] of map) fs.copyFileSync(r("node_modules", from), r("assets/fonts", to));
-  console.log("  fonts: space-grotesk, manrope");
+  let total = 0;
+  for (const [from, to] of map) { fs.copyFileSync(r("node_modules", from), r("assets/fonts", to)); total += fs.statSync(r("assets/fonts", to)).size; }
+  console.log(`  fonts: instrument-serif ×2, geist, geist-mono (${kib(total)})`);
 }
 
-/* ------------------------------------------------------------------ */
-/* Images                                                              */
-/* ------------------------------------------------------------------ */
-
-async function buildFavicons() {
-  const square = (size) =>
-    sharp(r("logo.png")).resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9 });
-  await square(48).toFile(r("favicon-48.png"));
-  await square(180).toFile(r("apple-touch-icon.png"));
-  console.log("  favicons: favicon-48.png, apple-touch-icon.png");
+function css() {
+  const { code } = bundleCss({
+    filename: r("src/css/site.css"), minify: true,
+    targets: browserslistToTargets(["chrome 105", "firefox 110", "safari 15.4", "edge 105"]),
+  });
+  // the source lives in src/css, the output in assets/css: font urls stay ../fonts/
+  fs.writeFileSync(r("assets/css/site.css"), code);
+  console.log(`  css: ${kib(code.length)}`);
 }
 
-async function buildImages() {
-  for (const img of IMAGES) {
-    const meta = await sharp(r(img.src)).metadata();
-    for (const o of img.out) {
-      const dest = r(img.src.replace(/\.(png|jpe?g)$/i, `${o.suffix || ""}.webp`));
-      const width = Math.min(o.width, meta.width);
-      await sharp(r(img.src))
-        .resize({ width, withoutEnlargement: true })
-        .webp({ quality: img.quality || 80, effort: 6, alphaQuality: 90 })
-        .toFile(dest);
-      const { height } = await sharp(dest).metadata();
-      console.log(`  img: ${path.relative(ROOT, dest)} ${width}x${height} ${kib(fs.statSync(dest).size)}`);
-    }
-  }
+async function js() {
+  fs.rmSync(r("assets/js/chunks"), { recursive: true, force: true });
+  const res = await esbuild({
+    entryPoints: { main: r("src/js/main.js") },
+    bundle: true, splitting: true, format: "esm", minify: true, target: "es2020",
+    outdir: r("assets/js"), chunkNames: "chunks/[name]-[hash]", legalComments: "none",
+    metafile: true, logLevel: "warning",
+  });
+  for (const [f, o] of Object.entries(res.metafile.outputs)) console.log(`  js: ${path.relative(ROOT, f)} ${kib(o.bytes)}`);
 }
 
-/* ------------------------------------------------------------------ */
+async function favicons() {
+  const square = (size) => sharp(r("logo.png")).resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9 });
+  if (!fs.existsSync(r("favicon-48.png"))) await square(48).toFile(r("favicon-48.png"));
+  if (!fs.existsSync(r("apple-touch-icon.png"))) await square(180).toFile(r("apple-touch-icon.png"));
+}
 
 const only = process.argv[2];
-console.log("Building…");
-if (!only || only === "sections" || only === "css") await buildSections(ROOT);
-if (!only || only === "icons" || only === "css") buildIcons();
-if (!only || only === "css") await buildCss();
-if (!only || only === "css") buildFonts();
-if (!only || only === "js") { await buildJs(); await buildUniverse(); }
-if (!only || only === "images") { await buildImages(); await buildFavicons(); }
+const step = (n) => !only || only === n;
+console.log("Building CUTAWAY…");
+if (step("images")) { await buildImages(ROOT); await favicons(); }
+if (step("pages")) await renderSite(ROOT);
+if (step("css")) css();
+if (step("js")) await js();
+if (step("fonts")) fonts();
 console.log("Done.");

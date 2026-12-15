@@ -1,0 +1,119 @@
+{
+  "_comment": [
+    "Work section and /work/<slug>/ pages. Only verified facts.",
+    "kind: 'case' = full case study with real screenshot (and its own page); 'team' = compact entry, built as part of a team; 'held' = not rendered until Naresh confirms.",
+    "architecture: list of layers for the 3D exploded view. Leave null until Naresh supplies the real architecture; without it no exploded view is rendered.",
+    "deployment is only what the live URL proves (e.g. a vercel.app host)."
+  ],
+  "items": [
+    {
+      "slug": "jobgold",
+      "kind": "case",
+      "name": "JobGold",
+      "title": "JobGold: Full-Stack Job Portal",
+      "category": "MERN recruitment platform",
+      "description": "MERN recruitment portal connecting candidates and recruiters with live search and filtering.",
+      "role": "Full-stack MERN REST APIs, JWT auth middleware and candidate and recruiter dashboards.",
+      "capabilities": ["Role-based JWT auth", "Search and filter engine", "Dual-role dashboards"],
+      "stack": ["Node.js", "Express", "MongoDB", "React"],
+      "deployment": "Vercel",
+      "live": "https://job-golddd.vercel.app/",
+      "repo": "https://github.com/naresh-sutharr/JobGolddd",
+      "screenshot": "assets/images/projects/jobgold.png",
+      "screenshotAlt": "JobGold homepage on job-golddd.vercel.app",
+      "architecture": null
+    },
+    {
+      "slug": "tulsi-interior",
+      "kind": "case",
+      "name": "Tulsi Interior",
+      "title": "Tulsi Interior: Client Web Application",
+      "category": "Client production web app",
+      "description": "Responsive interior design showcase and live project quote platform built for client delivery.",
+      "role": "End-to-end React and Vite build and a dynamic client-side PDF estimate generator.",
+      "capabilities": ["Interactive portfolio", "Dynamic PDF estimates", "Fast Vite build"],
+      "stack": ["React", "Vite", "PDF export"],
+      "deployment": "Netlify",
+      "live": "https://shreetulsi.netlify.app/",
+      "repo": null,
+      "screenshot": "assets/images/projects/tulsi.png",
+      "screenshotAlt": "Tulsi Interior homepage on shreetulsi.netlify.app",
+      "architecture": null
+    },
+    {
+      "slug": "wedding-studio",
+      "kind": "case",
+      "name": "Wedding Studio",
+      "title": "Wedding: Interactive Event Studio",
+      "category": "Interactive client web app",
+      "description": "Interactive digital wedding invitation with personalised event timelines, RSVP and background audio.",
+      "role": "Responsive event UI, itinerary timeline, RSVP workflow and JavaScript audio controls.",
+      "capabilities": ["Event itinerary timeline", "Digital RSVP tracking", "Custom audio controls"],
+      "stack": ["JavaScript", "Responsive UI"],
+      "deployment": "Vercel",
+      "live": "https://naresh-wedding-web-studio.vercel.app/",
+      "repo": null,
+      "screenshot": "assets/images/projects/wedding.png",
+      "screenshotAlt": "Wedding event studio homepage on naresh-wedding-web-studio.vercel.app",
+      "architecture": null
+    },
+    {
+      "slug": "peoplepay360",
+      "kind": "team",
+      "name": "PeoplePay360",
+      "title": "PeoplePay360",
+      "category": "HR and payroll · Odoo × Parul University Hackathon 2026",
+      "description": "Connected HR and payroll platform built in a 24-hour sprint at Odoo India HQ, Gandhinagar.",
+      "team": "Team project with Ganpati Kumar and Parth Tuptewar",
+      "role": "Co-architected the data model; built React and TypeScript payroll workflows.",
+      "capabilities": ["Two-step batch payroll", "Basic / HRA / PF / LOP rules", "Anomaly alerts and PDF payslips"],
+      "stack": ["React", "TypeScript", "Tailwind CSS"],
+      "link": { "href": "#hack-odoo-parul-hackathon-2026", "label": "Hackathon details" }
+    },
+    {
+      "slug": "levo",
+      "kind": "team",
+      "name": "LEVO",
+      "title": "LEVO: Smart Transport Platform",
+      "category": "Logistics and fleet operations",
+      "description": "Fleet, driver and logistics operations platform with an atomic dispatch engine.",
+      "team": "Team project · repository on a teammate's GitHub",
+      "role": "Full-stack architecture, atomic Prisma trip transactions, 4-role RBAC and auto-maintenance rules.",
+      "capabilities": ["9-rule atomic dispatch", "Grok xAI and weather risk checks", "40+ REST endpoints"],
+      "stack": ["Node.js", "Express", "Prisma", "React", "Tailwind CSS"],
+      "link": { "href": "https://github.com/aryanf192811-eng/LEVO", "label": "Team repository" }
+    },
+    {
+      "slug": "b-cart",
+      "kind": "team",
+      "name": "B-Cart",
+      "title": "B-Cart: Manufacturing ERP",
+      "category": "Manufacturing ERP · relational architecture",
+      "description": "ERP workflow from sales orders through work orders to an immutable stock ledger.",
+      "team": "Team project · repository on a teammate's GitHub",
+      "role": "Schema-first PostgreSQL modelling, immutable ledger workflows, JWT auth and React 19 UI.",
+      "capabilities": ["22-table PostgreSQL schema", "Moving average costing", "Event-driven ledger"],
+      "stack": ["Node.js", "Express", "PostgreSQL", "React", "JWT"],
+      "link": { "href": "https://github.com/aryanf192811-eng/B-cart", "label": "Team repository" }
+    },
+    {
+      "slug": "traveloop",
+      "kind": "team",
+      "name": "Traveloop",
+      "title": "Traveloop: Trip Lifecycle App",
+      "category": "Travel tech · 36-hour hackathon build",
+      "description": "Itinerary, budget and PDF invoice system with AI-generated packing lists.",
+      "team": "Team project · repository on a teammate's GitHub",
+      "role": "Itinerary flows, Gemini AI packing lists and server-side PDFKit invoice streaming.",
+      "capabilities": ["11 tables · 25 cities", "Gemini AI packing lists", "PDFKit invoice stream"],
+      "stack": ["React", "Node.js", "PostgreSQL", "Gemini AI", "PDFKit"],
+      "link": { "href": "https://github.com/aryanf192811-eng/Pizza-Traveloop", "label": "Team repository" }
+    },
+    {
+      "slug": "nscoderx",
+      "kind": "held",
+      "name": "NSCoderX",
+      "_hold": "Held until Naresh confirms ownership and role (see docs/CONTENT-TODO.md)."
+    }
+  ]
+}

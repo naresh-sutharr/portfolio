@@ -1,0 +1,63 @@
+{
+  "_comment": "Identity, contact, about and FAQ copy. Every fact here comes from the previous site or from Naresh. Never write Co-Founder: the title is Founder, Groww-IT.",
+  "name": "Naresh Suthar",
+  "givenName": "Naresh",
+  "familyName": "Suthar",
+  "role": "Full-Stack Developer",
+  "founderOf": "Groww-IT",
+  "site": "https://nareshsuthar.me/",
+  "email": "ns680578@gmail.com",
+  "phone": "+918764361145",
+  "phoneDisplay": "+91 87643 61145",
+  "whatsapp": "https://wa.me/918764361145",
+  "cv": "Nareshresume.pdf",
+  "availability": "Available for internships & collaborations",
+  "clockPlace": "Vadodara, IN",
+  "location": "Rajasthan & Vadodara, India",
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Rajasthan%2C%20India",
+  "profiles": [
+    { "id": "github", "label": "GitHub", "url": "https://github.com/naresh-sutharr" },
+    { "id": "linkedin", "label": "LinkedIn", "url": "https://www.linkedin.com/in/naresh-suthar-579b00365/" },
+    { "id": "instagram", "label": "Instagram", "url": "https://www.instagram.com/also_naresh/" }
+  ],
+  "hero": {
+    "label": "Full-Stack Developer · Founder, Groww-IT",
+    "line": "I build complete software products, from interface to infrastructure.",
+    "facts": ["Founder, Groww-IT", "HackIndia #3 Global", "#1 Parul University"],
+    "portrait": {
+      "src": "assets/images/thumbs/about-three-thumb.jpg",
+      "alt": "Naresh Suthar standing against a warm wooden wall, wearing a dark overshirt",
+      "caption": "Naresh Suthar · CSE, Parul University"
+    },
+    "annotations": [
+      { "label": "Founder · Groww-IT", "x": 0.70, "y": 0.62 },
+      { "label": "CSE · Parul University", "x": 0.26, "y": 0.80 },
+      { "label": "Full-Stack Developer", "x": 0.48, "y": 0.90 }
+    ]
+  },
+  "manifesto": {
+    "statement": ["Clean architecture meets", "rapid product execution."],
+    "paragraphs": [
+      "I'm Naresh Suthar, a full-stack developer, Founder of Groww-IT, and a B.Tech Computer Science Engineering student at Parul University (batch 2025–2029). I build web applications end to end, from database schema and REST APIs to the interface and production deployment.",
+      "Through Groww-IT I ship client web apps, business websites, online stores and local SEO. In my own and team projects I've worked on atomic dispatch transactions, role-based JWT auth, relational ERPs and clean REST.",
+      "I've built across six hackathons under 24–36 hour deadlines, turning complex specs into working software in front of mentors and judges."
+    ],
+    "education": { "degree": "B.Tech Computer Science Engineering", "school": "Parul University, Gujarat", "batch": "2025 – 2029", "cgpa": "8.49" },
+    "stats": [
+      { "value": "15+", "label": "Production projects" },
+      { "value": "5+", "label": "Freelance deliveries" },
+      { "value": "2+", "label": "Years building" },
+      { "value": "8.49", "label": "CGPA" }
+    ],
+    "roles": ["Technical Team Member (SIC)", "Freelance Web Developer"]
+  },
+  "faq": [
+    { "q": "Who is Naresh Suthar?", "a": "Naresh Suthar is a full-stack developer, the Founder of Groww-IT, and a B.Tech Computer Science Engineering student at Parul University, Gujarat (batch 2025–2029). He is based in Rajasthan and Vadodara, India." },
+    { "q": "What is Groww-IT?", "a": "Groww-IT (groww-it.com) is the web engineering studio Naresh founded. It builds business websites, online stores, web applications and dashboards, sets up local SEO and Google Business Profiles, and runs Google Ads campaigns." },
+    { "q": "What did Naresh achieve at HackIndia?", "a": "On the HackIndia leaderboard Naresh was shown at #3 globally and #1 at Parul University, with 3,640 XP and Level 7 Contributor status, at the time of the achievement. Leaderboard positions change over time." },
+    { "q": "What projects has Naresh Suthar built?", "a": "His own projects include JobGold (a MERN job portal), Tulsi Interior (a client web app with PDF estimates) and an interactive wedding event studio. As part of hackathon and student teams he has worked on PeoplePay360 (HR and payroll), LEVO (transport operations), B-Cart (manufacturing ERP) and Traveloop (trip lifecycle management)." },
+    { "q": "Which hackathons has Naresh Suthar participated in?", "a": "Six: the Adobe University Hackathon, the Odoo × Parul University Hackathon 2026, the Smart India Hackathon 2026 internal round at Parul University, HackIndia Spark-12 (Jaipur), HackIndia Spark 6 (NIT Delhi) and the Environment Hackathon 2026 at Parul University." },
+    { "q": "What technologies does Naresh work with?", "a": "React, Vite and Tailwind CSS on the frontend; Node.js, Express, REST APIs and JWT authentication on the backend; PostgreSQL, MongoDB and Prisma for data; and Vercel and Netlify for deployment. He also works with JavaScript, TypeScript, Python, C++, FastAPI, Supabase and Firebase." },
+    { "q": "Is Naresh available for internships?", "a": "Yes. He is open to software engineering internships, full-stack collaborations and startup projects. The fastest way to reach him is email at ns680578@gmail.com or the contact form on this page." }
+  ]
+}
