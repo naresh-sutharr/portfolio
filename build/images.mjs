@@ -10,11 +10,14 @@ import sharp from "sharp";
 
 export const IMAGES = [
   // name, source, widths, optional crop aspect (w/h) from the top, lens = build blueprint
-  { name: "portrait", src: "assets/images/thumbs/about-three-thumb.jpg", widths: [480, 720, 970], aspect: 4 / 5, lens: true },
+  // hero Product layer: Naresh.png (supplied by Naresh); System layer: the wood-wall photo
+  // WebP only: AVIF quantises the faint grain of the white studio backdrop into visible blocks
+  { name: "portrait-main", src: "Naresh.png", widths: [480, 720, 1108], aspect: 4 / 5, formats: ["webp"] },
+  { name: "portrait", src: "assets/images/thumbs/about-three-thumb.jpg", widths: [480, 720, 970], aspect: 4 / 5 },
   { name: "portrait-suit", src: "assets/images/thumbs/footer-three-thumb.jpg", widths: [480, 720], aspect: 1 },
   { name: "trophy", src: "assets/images/shapes/banner-three-man.png", widths: [469] },
   ...["jobgold", "tulsi", "wedding", "growwit"].map((n) => ({
-    name: n, src: `assets/images/projects/${n}.png`, widths: [640, 1200, 1440], lens: true,
+    name: n, src: `assets/images/projects/${n}.png`, widths: [640, 1200, 1440],
   })),
   // real tablet (820px) and phone (390px) captures of the live sites, 2x
   ...["jobgold", "tulsi", "wedding", "growwit"].flatMap((n) => [
@@ -71,9 +74,10 @@ export async function buildImages(root, log = console.log) {
     const src = path.join(root, img.src);
     const b = await base(root, img);
     const widths = img.widths.map((w) => Math.min(w, b.width));
-    const entry = { width: b.width, height: b.height, variants: [] };
+    const formats = img.formats || ["avif", "webp"];
+    const entry = { width: b.width, height: b.height, formats, variants: [] };
     for (const w of [...new Set(widths)]) {
-      for (const fmt of ["avif", "webp"]) {
+      for (const fmt of formats) {
         const rel = `${OUT}/${img.name}-${w}.${fmt}`;
         const dest = path.join(root, rel);
         if (!fresh(dest, src)) {

@@ -123,10 +123,11 @@ document.addEventListener("click", (e) => {
    unless the visitor has already started scrolling. */
 if (location.hash.length > 1) {
   const id = decodeURIComponent(location.hash.slice(1));
-  const fix = () => { const t = document.getElementById(id); if (t && !userScrolled) { t.scrollIntoView({ block: "start" }); setTimeout(() => setActive(spyTargets.find((s) => s.id === id)?.id ?? null), 50); } };
+  const fix = () => { const t = document.getElementById(id); if (t && !userScrolled) { t.scrollIntoView({ block: "start", behavior: "instant" }); setTimeout(() => setActive(spyTargets.find((s) => s.id === id)?.id ?? null), 50); } };
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   document.fonts?.ready.then(fix);
   addEventListener("load", () => { fix(); setTimeout(fix, 300); });
+  addEventListener("ns:layout", fix); // deferred enhancements (pinned route) change heights
 }
 
 /* ---------- mobile sheet ---------- */
@@ -192,13 +193,15 @@ function reveals() {
   const els = $$(".sec__head, .case, .team__item, .night__copy, .night__shot, .rank__plate, .stats, .faq__item, .contact__side, .form, .manifesto__side, .pj__head, .pj__stage");
   if (prefs.reduced || !("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -15% 0px" });
-  for (const el of els) {
-    if (el.getBoundingClientRect().top < innerHeight) continue; // never hide what is already on screen
+  // read every position first, then write: one layout, not one per element
+  const below = els.map((el) => el.getBoundingClientRect().top >= innerHeight); // never hide what is already on screen
+  els.forEach((el, i) => {
+    if (!below[i]) return;
     el.setAttribute("data-reveal", "");
     const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.matches(el.tagName)) : [];
     el.style.setProperty("--d", Math.max(0, sibs.indexOf(el)) % 6);
     io.observe(el);
-  }
+  });
 }
 
 /* ---------- manifesto: words shift from graphite to ink past the centre ---------- */
@@ -206,12 +209,22 @@ function words() {
   const box = $("[data-words]");
   if (!box) return;
   if (prefs.reduced) return;
-  for (const p of $$("p", box)) p.innerHTML = p.textContent.split(/(\s+)/).map((w) => (/\s/.test(w) ? w : `<span class="w">${w}</span>`)).join("");
-  const ws = $$(".w", box);
-  let raf = 0;
-  const upd = () => { raf = 0; const c = innerHeight * 0.55; for (const w of ws) w.classList.toggle("is-lit", w.getBoundingClientRect().top < c); };
-  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) addEventListener("scroll", on, { passive: true }); else removeEventListener("scroll", on); upd(); });
+  let ws = null, raf = 0;
+  // split lazily (when the paragraph approaches), then batch: read every position, then write
+  const split = () => {
+    for (const para of $$("p", box)) para.innerHTML = para.textContent.split(/(\s+)/).map((w) => (/\s/.test(w) ? w : `<span class="w">${w}</span>`)).join("");
+    ws = $$(".w", box);
+  };
+  const upd = () => {
+    raf = 0; const c = innerHeight * 0.55;
+    const lit = ws.map((w) => w.getBoundingClientRect().top < c);
+    ws.forEach((w, i) => w.classList.toggle("is-lit", lit[i]));
+  };
   const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  const io = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) { if (!ws) split(); addEventListener("scroll", on, { passive: true }); on(); }
+    else removeEventListener("scroll", on);
+  }, { rootMargin: "200px 0px" });
   io.observe(box);
 }
 
@@ -250,6 +263,7 @@ function route() {
     sec.classList.add("is-pinned");
     dist = Math.max(0, list.scrollWidth - track.clientWidth + 2 * parseFloat(getComputedStyle(track).paddingLeft));
     track.style.height = `${innerHeight - 120 + dist}px`;
+    dispatchEvent(new Event("ns:layout"));
   };
   const upd = () => {
     raf = 0;
@@ -390,6 +404,13 @@ function arrival() {
 }
 
 /* ---------- boot ---------- */
-reveals(); words(); ranks(); route(); stackMap(); rail(); form(); arrival();
-pointerFx();
-initLens({ prefs, idle });
+// Listeners now; anything that reads layout waits until after the first frame
+// (the browser has laid the page out by then, so the reads are cheap), and the
+// below-the-fold enhancements wait for idle time.
+form(); arrival();
+requestAnimationFrame(() => setTimeout(() => {
+  reveals();
+  initLens({ prefs, idle });
+  idle(() => { pointerFx(); ranks(); rail(); stackMap(); }, { timeout: 1200 });
+  idle(() => { words(); route(); }, { timeout: 2000 });
+}, 0));

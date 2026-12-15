@@ -109,7 +109,7 @@ export function initLens({ prefs, idle }) {
   /* WebGL upgrade: lazy, after first paint, only on capable devices */
   const capable = () => {
     if (new URLSearchParams(location.search).has("gl")) return true;
-    if (prefs.reduced && !fine) return false;
+    if (!fine) return false; // touch devices use the slider + CSS blueprint (same UX, no GPU upload)
     if (navigator.connection?.saveData) return false;
     if ((navigator.hardwareConcurrency || 4) < 4 || (navigator.deviceMemory || 4) < 4) return false;
     const c = document.createElement("canvas");
@@ -120,8 +120,10 @@ export function initLens({ prefs, idle }) {
     const f = (t) => { n++; if (t - start < 1000) requestAnimationFrame(f); else res(n / ((t - start) / 1000)); };
     requestAnimationFrame(f);
   });
-  addEventListener("load", () => idle(async () => {
-    if (!capable()) return;
+  const afterLoad = (fn) => (document.readyState === "complete" ? fn() : addEventListener("load", fn, { once: true }));
+  const glSurfaces = S.filter((s) => s.el.dataset.system !== "photo"); // photo-backed System layers stay as-is
+  afterLoad(() => idle(async () => {
+    if (!glSurfaces.length || !capable()) return;
     const fps = await fpsProbe();
     const force = new URLSearchParams(location.search).has("gl"); // QA override
     if (fps < 40 && !force) return; // low tier keeps the CSS fallback
@@ -133,8 +135,8 @@ export function initLens({ prefs, idle }) {
       });
       if (!gl) return;
       // attach each surface as its own image arrives (lazy images load on approach)
-      S.forEach((s) => gl.attach(s).then((v) => { if (v) { s.gl = v; s.el.classList.add("is-gl"); paint(s); } }).catch(() => {}));
+      glSurfaces.forEach((s) => gl.attach(s).then((v) => { if (v) { s.gl = v; s.el.classList.add("is-gl"); paint(s); } }).catch(() => {}));
       document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
     } catch (err) { /* shader or context failure: CSS fallback stays */ }
-  }, { timeout: 3000 }), { once: true });
+  }, { timeout: 3000 }));
 }

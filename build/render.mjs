@@ -51,14 +51,18 @@ function picture(IM, name, { alt, sizes, cls = "", eager = false, attrs = "" }) 
   const set = (fmt) => m.variants.map((w) => `/assets/img/${name}-${w}.${fmt} ${w}w`).join(", ");
   const w = m.variants[m.variants.length - 1];
   const h = Math.round((m.height / m.width) * w);
-  return `<picture class="${cls}"><source type="image/avif" srcset="${set("avif")}" sizes="${sizes}"><img src="/assets/img/${name}-${m.variants[0]}.webp" srcset="${set("webp")}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${attrs}></picture>`;
+  const avif = (m.formats || ["avif"]).includes("avif") ? `<source type="image/avif" srcset="${set("avif")}" sizes="${sizes}">` : "";
+  return `<picture class="${cls}">${avif}<img src="/assets/img/${name}-${m.variants[0]}.webp" srcset="${set("webp")}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" ${attrs}></picture>`;
 }
 const shotName = (p) => path.basename(p.screenshot || "", ".png");
 
 /* ---------- lens surface (product layer + system layer + annotations) ---------- */
-function lens(IM, name, { alt, sizes, eager, notes = [], label }) {
-  const bp = IM[name].blueprint;
-  return `<div class="lens" data-lens="${name}" data-blueprint="${bp}" style="--lx:.62;--ly:.38">
+function lens(IM, name, { alt, sizes, eager, notes = [], label, systemPhoto }) {
+  // System layer: the build-time blueprint of the same image, or (hero) a second
+  // real photo chosen by Naresh. A photo layer is revealed as-is, without the edge shader.
+  const sp = systemPhoto && IM[systemPhoto];
+  const bp = sp ? `/assets/img/${systemPhoto}-${sp.variants[Math.min(1, sp.variants.length - 1)]}.webp` : IM[name].blueprint;
+  return `<div class="lens${sp ? " lens--photo" : ""}" data-lens="${name}"${sp ? ' data-system="photo"' : ""} style="--lx:.62;--ly:.38">
             ${picture(IM, name, { alt, sizes, eager, cls: "lens__product" })}
             <div class="lens__system" aria-hidden="true" style="background-image:url(${bp})"></div>
             <span class="lens__ring" aria-hidden="true"></span>
@@ -119,7 +123,7 @@ function header(d, base) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="nav" data-nav>
   <div class="nav__bar">
-    <a class="nav__brand" href="${base || "/"}" aria-label="Naresh Suthar, home"><span class="nav__mono" aria-hidden="true">NS</span><span class="nav__name">Naresh Suthar</span></a>
+    <a class="nav__brand" href="${base || "/"}"><span class="nav__mono" aria-hidden="true">NS</span><span class="nav__name">Naresh Suthar</span><span class="sr-only">, home</span></a>
     <nav class="nav__links" aria-label="Primary">${navLinks(d, base)}<span class="nav__dash" aria-hidden="true"></span></nav>
     <div class="nav__actions">
       <a class="nav__btn" href="/${p.cv}" download data-magnetic>${IC.dl}<span>CV</span></a>
@@ -221,7 +225,7 @@ function hero(d, IM) {
         </div>
       </div>
       <figure class="hero__figure" data-cursor="system">
-        ${lens(IM, "portrait", { alt: h.portrait.alt, sizes: "(min-width: 1024px) 34vw, (min-width: 768px) 60vw, 100vw", eager: true, notes: h.annotations, label: "Portrait annotations" })}
+        ${lens(IM, "portrait-main", { systemPhoto: "portrait", alt: h.portrait.alt, sizes: "(min-width: 1024px) 34vw, (min-width: 768px) 60vw, 100vw", eager: true, notes: h.annotations, label: "Portrait annotations" })}
         <figcaption class="mono">${esc(h.portrait.caption)}</figcaption>
       </figure>
     </div>
@@ -274,9 +278,9 @@ function facts(p) {
 
 function device(IM, p, eager = false) {
   const name = shotName(p);
-  return `<div class="device" data-cursor="system">
+  return `<div class="device">
           <div class="device__bar" aria-hidden="true"><span></span><span></span><span></span><span class="device__url mono">${host(p.live)}</span></div>
-          ${lens(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1024px) 58vw, 100vw", eager })}
+          ${picture(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1024px) 58vw, 100vw", eager, cls: "device__shot" })}
         </div>`;
 }
 
@@ -320,7 +324,7 @@ function work(d, IM) {
 
   return `<section class="sec work" id="projects" aria-labelledby="work-title">
   <div class="wrap">
-    ${sectionHead(2, "Work", "work-title", "Selected <em>work</em>", "Client and personal products with real screenshots. Hover a screen, or switch on System view, to see beneath it.")}
+    ${sectionHead(2, "Work", "work-title", "Selected <em>work</em>", "Client and personal products, shown with real screenshots of the live sites.")}
     <div class="work__layout">
       <nav class="work__rail" aria-label="Projects">${d.cases.map((p, i) => `<a href="#work-${p.slug}" class="mono"><span>${pad(i + 1)}</span> ${esc(p.name)}</a>`).join("")}<a href="#team-work" class="mono"><span>+</span> Team work</a></nav>
       <div class="work__cases">${cases}
@@ -543,7 +547,7 @@ function personGraph(d) {
   return [
     {
       "@type": "Person", "@id": `${SITE}/#person`, name: p.name, url: `${SITE}/`,
-      image: `${SITE}/assets/img/portrait-720.webp`, jobTitle: p.role,
+      image: `${SITE}/assets/img/portrait-main-720.webp`, jobTitle: p.role,
       description: `${p.role}, Founder of Groww-IT, and Computer Science Engineering student at Parul University.`,
       email: `mailto:${p.email}`,
       address: { "@type": "PostalAddress", addressRegion: "Rajasthan", addressCountry: "IN" },
@@ -595,10 +599,10 @@ function projectPage(d, IM, p) {
       <p class="pj__desc">${esc(p.description)}</p>
       ${caseLinks(p)}
     </header>
-    <div class="pj__stage" data-cursor="system">
+    <div class="pj__stage">
       <div class="device device--lg">
         <div class="device__bar" aria-hidden="true"><span></span><span></span><span></span><span class="device__url mono">${host(p.live)}</span></div>
-        ${lens(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1440px) 1248px, 92vw", eager: true })}
+        ${picture(IM, name, { alt: p.screenshotAlt, sizes: "(min-width: 1440px) 1248px, 92vw", eager: true, cls: "device__shot" })}
       </div>
     </div>
     <div class="pj__grid">
@@ -661,7 +665,7 @@ export async function renderSite(root, log = console.log) {
     title: "Naresh Suthar | Full-Stack Developer & Founder of Groww-IT",
     description: "Naresh Suthar: Full-Stack Developer, Founder of Groww-IT, and Computer Science Engineering student at Parul University. Work, hackathons and contact.",
     path: "/", ogType: "profile",
-    preload: `<link rel="preload" as="image" type="image/avif" imagesrcset="/assets/img/portrait-480.avif 480w, /assets/img/portrait-720.avif 720w, /assets/img/portrait-970.avif 970w" imagesizes="(min-width: 1024px) 34vw, (min-width: 768px) 60vw, 100vw" fetchpriority="high">`,
+    preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/img/portrait-main-480.webp 480w, /assets/img/portrait-main-720.webp 720w, /assets/img/portrait-main-1108.webp 1108w" imagesizes="(min-width: 1024px) 34vw, (min-width: 768px) 60vw, 100vw" fetchpriority="high">`,
     jsonld: homeJsonld(d),
   }, [hero(d, IM), manifesto(d, IM), work(d, IM), growwit(d, IM), hackindia(d, IM), hackathons(d), certificates(d), stack(d), faq(d), contact(d)].join("\n"));
   fs.writeFileSync(path.join(root, "index.html"), home);

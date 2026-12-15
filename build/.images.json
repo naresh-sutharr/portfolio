@@ -1,17 +1,36 @@
 {
+  "portrait-main": {
+    "width": 1108,
+    "height": 1385,
+    "formats": [
+      "webp"
+    ],
+    "variants": [
+      480,
+      720,
+      1108
+    ]
+  },
   "portrait": {
     "width": 970,
     "height": 1213,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       480,
       720,
       970
-    ],
-    "blueprint": "/assets/img/portrait-blueprint-720.webp"
+    ]
   },
   "portrait-suit": {
     "width": 940,
     "height": 940,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       480,
       720
@@ -20,6 +39,10 @@
   "trophy": {
     "width": 469,
     "height": 532,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       469
     ]
@@ -27,46 +50,62 @@
   "jobgold": {
     "width": 1440,
     "height": 900,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       640,
       1200,
       1440
-    ],
-    "blueprint": "/assets/img/jobgold-blueprint-1200.webp"
+    ]
   },
   "tulsi": {
     "width": 1440,
     "height": 900,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       640,
       1200,
       1440
-    ],
-    "blueprint": "/assets/img/tulsi-blueprint-1200.webp"
+    ]
   },
   "wedding": {
     "width": 1440,
     "height": 900,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       640,
       1200,
       1440
-    ],
-    "blueprint": "/assets/img/wedding-blueprint-1200.webp"
+    ]
   },
   "growwit": {
     "width": 1440,
     "height": 900,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       640,
       1200,
       1440
-    ],
-    "blueprint": "/assets/img/growwit-blueprint-1200.webp"
+    ]
   },
   "jobgold-tablet": {
     "width": 1640,
     "height": 2360,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       410,
       820
@@ -75,6 +114,10 @@
   "jobgold-phone": {
     "width": 780,
     "height": 1688,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       200,
       390
@@ -83,6 +126,10 @@
   "tulsi-tablet": {
     "width": 1640,
     "height": 2360,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       410,
       820
@@ -91,6 +138,10 @@
   "tulsi-phone": {
     "width": 780,
     "height": 1688,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       200,
       390
@@ -99,6 +150,10 @@
   "wedding-tablet": {
     "width": 1640,
     "height": 2360,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       410,
       820
@@ -107,6 +162,10 @@
   "wedding-phone": {
     "width": 780,
     "height": 1688,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       200,
       390
@@ -115,6 +174,10 @@
   "growwit-tablet": {
     "width": 1640,
     "height": 2360,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       410,
       820
@@ -123,6 +186,10 @@
   "growwit-phone": {
     "width": 780,
     "height": 1688,
+    "formats": [
+      "avif",
+      "webp"
+    ],
     "variants": [
       200,
       390

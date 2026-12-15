@@ -186,6 +186,8 @@ main:focus { outline: none; }
 /* Touch: no hover, so a Product ⟷ System slider sits on the lower edge */
 @media (hover: none), (pointer: coarse) {
   .lens__slider { display: block; position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 2; }
+  /* keep annotations clear of the slider band (bottom ~80px) */
+  .lens__note { top: calc(var(--ny) * (100% - 80px)); }
   .lens__slider input { width: 100%; height: 44px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; }
   .lens__slider input::-webkit-slider-runnable-track { height: 2px; background: rgba(243, 242, 237, .85); box-shadow: 0 0 0 1px rgba(15, 19, 32, .3); }
   .lens__slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 28px; margin-top: -13px; border-radius: 2px; background: var(--ultramarine); border: 1px solid var(--chalk); }
@@ -201,7 +203,7 @@ main:focus { outline: none; }
 .system body { background-image: linear-gradient(to right, rgba(42, 61, 255, .07) 1px, transparent 1px); background-size: calc((min(100vw, var(--maxw) + 2 * var(--margin)) - 2 * var(--margin) + var(--gutter)) / 12) 100%; background-position: max(var(--margin), calc((100vw - var(--maxw)) / 2)) 0; }
 .system .sec__index span, .system .label { color: var(--ultramarine); }
 .system .sec { border-top-color: rgba(42, 61, 255, .3); }
-.system .device, .system .lens { border-color: var(--ultramarine); }
+.system .lens { border-color: var(--ultramarine); }
 
 /* ---------- manifesto ---------- */
 .manifesto__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
@@ -244,8 +246,9 @@ main:focus { outline: none; }
 .device__bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-bottom: 1px solid var(--hairline); background: var(--paper); }
 .device__bar > span:not(.device__url) { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(15, 19, 32, .28); }
 .device__url { margin-left: 14px; color: var(--graphite); font-size: 11px; text-transform: none; letter-spacing: .02em; }
-.device .lens { border: 0; border-radius: 0; aspect-ratio: 16 / 10; }
-.device .lens__system { background-position: center; }
+/* project screenshots are always shown as-is (System view applies to the hero portrait only) */
+.device__shot { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper); }
+.device__shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .team { margin-top: clamp(64px, 8vw, 120px); padding-top: 40px; border-top: 1px solid var(--ink); }
 .team__head { font: 400 clamp(32px, 3.4vw, 48px)/1.05 var(--serif); margin-bottom: 12px; }
 .team__intro { color: var(--graphite); max-width: 60ch; margin-bottom: 40px; }
@@ -325,7 +328,7 @@ main:focus { outline: none; }
   .route.is-pinned .route__list, .route.is-pinned .route__line { transform: translate3d(var(--shift, 0px), 0, 0); }
   .route.is-pinned .route__line { left: 0; }
   .js .route__node { transition: opacity .6s var(--ease-out); }
-  .js .route.is-pinned .route__node:not(.is-reached) { opacity: .35; }
+  .js .route.is-pinned .route__node:not(.is-reached) .route__dot { border-color: var(--hairline); color: var(--graphite); }
   .route__node.is-reached .route__dot { background: var(--ultramarine); border-color: var(--ultramarine); color: var(--chalk); }
 }
 
@@ -542,3 +545,5 @@ main:focus { outline: none; }
 }
 @media print { .nav, .dock, .pal, .toast, .lens__system, .lens__slider, .cursor, body::before { display: none !important; } body { background: #fff; } }
 .hero .lens__product img { object-position: center top; }
+/* hero: the System layer is a second real photo, revealed as-is */
+.lens--photo .lens__system { background-position: center top; background-color: var(--paper); }
