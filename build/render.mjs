@@ -174,8 +174,10 @@ function footer(d, base) {
       <div><p class="foot__h mono">Web</p><a href="${p.site}">nareshsuthar.me</a><a href="https://groww-it.com/" ${ext}>groww-it.com</a></div>
       <div><p class="foot__h mono">Elsewhere</p>${p.profiles.map((x) => `<a href="${x.url}" ${ext}>${x.label}</a>`).join("")}</div>
     </nav>
-    <p class="foot__sig" data-letters><span class="sr-only">${esc(p.name)}</span><span aria-hidden="true">${sig}</span></p>
-    <p class="foot__line mono">© ${year} ${esc(p.name)} · Founder, Groww-IT · <button type="button" class="linkbtn" data-palette-open aria-haspopup="dialog">Ctrl/⌘ K runs naresh.exe</button> · <button type="button" class="linkbtn" data-keys-open aria-haspopup="dialog">? shortcuts</button></p>
+    <div class="foot__base">
+      <p class="foot__sig" data-letters><span class="sr-only">${esc(p.name)}</span><span aria-hidden="true">${sig}</span></p>
+      <p class="foot__line mono">© ${year} ${esc(p.name)} · Founder, Groww-IT<span class="foot__keys"> · <button type="button" class="linkbtn" data-palette-open aria-haspopup="dialog">Ctrl/⌘ K runs naresh.exe</button> · <button type="button" class="linkbtn" data-keys-open aria-haspopup="dialog">? shortcuts</button></span></p>
+    </div>
   </div>
 </footer>`;
 }
@@ -646,10 +648,10 @@ function contact(d) {
       <h2 class="sec__title contact__title" id="ct-heading">Let's build something <em>that ships.</em></h2>
     </header>
     <aside class="tz" aria-label="Time zones" data-tz>
-      <p class="tz__label mono">Local time, ${esc(p.clockPlace)}</p>
-      <p class="tz__time"><time data-clock>--:--</time><span class="mono">IST · UTC+5:30</span></p>
+      <div class="tz__head"><p class="tz__label mono"><span class="tz__live" aria-hidden="true"></span>Local time, ${esc(p.clockPlace)}</p><span class="tz__zone mono">IST · UTC+5:30</span></div>
+      <p class="tz__time"><time data-clock>--:--</time></p>
       <p class="tz__you" data-tz-you hidden></p>
-      <div class="tz__bar" aria-hidden="true"><span class="tz__fill" data-tz-day></span></div>
+      <div class="tz__bar" aria-hidden="true"><span class="tz__fill" data-tz-day></span><span class="tz__dot"></span></div>
       <div class="tz__scale mono" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
       <p class="tz__note">Email and WhatsApp reach me fastest. Messages from any time zone are welcome.</p>
     </aside>

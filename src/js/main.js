@@ -79,6 +79,7 @@ if (tz) {
   const upd = () => {
     const ist = istMin();
     fill.style.transform = `scaleX(${(ist / 1440).toFixed(4)})`;
+    tz.style.setProperty("--p", (ist / 1440).toFixed(4));
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if (!zone || zone === "Asia/Kolkata" || zone === "Asia/Calcutta") { you.textContent = "You are in the same time zone."; you.hidden = false; return; }
     const d = new Date(), mine = d.getHours() * 60 + d.getMinutes();
