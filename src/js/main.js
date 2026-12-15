@@ -243,7 +243,10 @@ function reveals() {
     const el = e.target;
     if (!seen.has(el)) {
       seen.add(el);
-      if (e.boundingClientRect.top < innerHeight) { io.unobserve(el); return; }
+      // inside a section the browser has not rendered yet (content-visibility),
+      // the box reads 0×0: that section is off screen, so it reveals later too
+      const r = e.boundingClientRect, unrendered = r.width === 0 && r.height === 0;
+      if (!unrendered && r.top < innerHeight) { io.unobserve(el); return; }
       const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.matches(el.tagName)) : [];
       el.style.setProperty("--d", Math.max(0, sibs.indexOf(el)) % 6);
       el.setAttribute("data-reveal", "");
@@ -409,8 +412,16 @@ function form() {
   const recount = () => { const n = msg.value.trim().length; count.textContent = n >= 10 ? `${n} characters` : `${n} / 10 min`; count.classList.toggle("is-ok", n >= 10); if (n >= 10 && msg.getAttribute("aria-invalid") === "true") check(msg); };
   msg?.addEventListener("input", recount);
   const topic = () => { const t = $('input[name="topic"]:checked', f); if (subj && t) subj.value = `${base} · ${t.value}`; };
-  f.addEventListener("change", (e) => e.target.name === "topic" && topic()); topic();
-  f.addEventListener("reset", () => setTimeout(() => { recount(); topic(); }));
+  // "Freelance project" opens the optional services list; ticks travel as one "needs" field
+  const needs = $("[data-needs]", f), needsVal = needs && $('input[name="needs"]', needs);
+  const syncNeeds = () => {
+    if (!needs) return;
+    const on = $('input[name="topic"]:checked', f)?.value === "Freelance project";
+    needs.hidden = !on;
+    needsVal.value = on ? $$('input[type="checkbox"]:checked', needs).map((c) => c.value).join(", ") : "";
+  };
+  f.addEventListener("change", (e) => { if (e.target.name === "topic") topic(); syncNeeds(); }); topic(); syncNeeds();
+  f.addEventListener("reset", () => setTimeout(() => { recount(); topic(); syncNeeds(); }));
   let last = 0;
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -572,6 +583,18 @@ function arrival() {
   if (h && document.referrer && new URL(document.referrer).origin === location.origin) h.focus({ preventScroll: true });
 }
 
+/* ---------- share: the system share sheet where there is one, else copy the link ---------- */
+function share() {
+  const url = location.origin + "/";
+  for (const b of $$("[data-share]")) {
+    b.hidden = false;
+    b.addEventListener("click", async () => {
+      if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch {} return; }
+      copy(url, "Link copied");
+    });
+  }
+}
+
 /* ---------- about terminal: a small real shell over the site's own data ---------- */
 function shell() {
   const t = $("[data-term]"), form = $("[data-term-form]"), input = $("[data-term-in]"), out = $("[data-term-out]"), box = $("[data-term-scroll]");
@@ -631,7 +654,9 @@ function shell() {
 /* ---------- hero name: letters lean toward the pointer ---------- */
 function heroLetters() {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-  const name = $(".hero__name"); if (!name) return;
+  for (const name of [$(".hero__name"), $("[data-letters]")]) if (name) letters(name);
+}
+function letters(name) {
   const chs = $$(".ch", name); let raf = 0, px = -1e4, py = -1e4, on = false;
   const draw = () => {
     raf = 0;
@@ -641,7 +666,7 @@ function heroLetters() {
       c.style.setProperty("--k", k.toFixed(3));
     }
   };
-  const hero = name.closest(".hero") || name;
+  const hero = name.closest(".hero, .foot") || name;
   hero.addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; on = true; if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
   hero.addEventListener("pointerleave", () => { on = false; if (!raf) raf = requestAnimationFrame(draw); });
   name.classList.add("is-live");
@@ -690,7 +715,7 @@ function keys() {
 // Listeners now; anything that reads layout waits until after the first frame
 // (the browser has laid the page out by then, so the reads are cheap), and the
 // below-the-fold enhancements wait for idle time.
-form(); arrival();
+form(); arrival(); share();
 requestAnimationFrame(() => setTimeout(() => {
   reveals(); term(); shell(); keys();
   initLens({ prefs, idle });

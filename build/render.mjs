@@ -22,6 +22,8 @@ export const IC = {
   arrow: svg('<path d="M7 17 17 7M8 7h9v9"/>'),
   down: svg('<path d="M12 4v14m-6-6 6 6 6-6"/>'),
   dl: svg('<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>'),
+  user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 3v4M17 5h4"/>'),
+  share: svg('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>'),
   copy: svg('<rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   menu: svg('<path d="M4 8h16M4 16h16"/>'),
@@ -159,14 +161,20 @@ function header(d, base) {
 function footer(d, base) {
   const p = d.profile;
   const year = new Date().getFullYear();
-  return `<footer class="foot">
+  const sig = [p.givenName, p.familyName].map((w, k) => `<span class="foot__w">${[...w].map((c) => `<span class="ch">${esc(c)}</span>`).join("")}</span>`).join(" ");
+  return `<footer class="foot night">
   <div class="wrap foot__grid">
-    <p class="foot__sig">${esc(p.name)}</p>
+    <div class="foot__cta">
+      <p class="foot__kicker mono">Have a project, an internship or an idea?</p>
+      <a class="foot__mail" href="mailto:${p.email}" data-magnetic><span>${esc(p.email)}</span>${IC.arrow}</a>
+      <p class="foot__alt">or <a href="${p.whatsapp}" ${ext}>WhatsApp</a> · <a href="${base}#contact">the contact form</a></p>
+    </div>
     <nav class="foot__links" aria-label="Footer">
-      <a href="${base}#projects">Work</a><a href="${base}#experience">Groww-IT</a><a href="${base}#hackathons">Hackathons</a><a href="${base}#faq">FAQ</a><a href="${base}#contact">Contact</a><a href="/resume/">Resume</a>
-      <a href="${p.site}">nareshsuthar.me</a><a href="https://groww-it.com/" ${ext}>groww-it.com</a>
-      ${p.profiles.map((x) => `<a href="${x.url}" ${ext}>${x.label}</a>`).join("")}
+      <div><p class="foot__h mono">Site</p><a href="${base}#projects">Work</a><a href="${base}#experience">Groww-IT</a><a href="${base}#hackathons">Hackathons</a><a href="${base}#faq">FAQ</a><a href="${base}#contact">Contact</a><a href="/resume/">Resume</a></div>
+      <div><p class="foot__h mono">Web</p><a href="${p.site}">nareshsuthar.me</a><a href="https://groww-it.com/" ${ext}>groww-it.com</a></div>
+      <div><p class="foot__h mono">Elsewhere</p>${p.profiles.map((x) => `<a href="${x.url}" ${ext}>${x.label}</a>`).join("")}</div>
     </nav>
+    <p class="foot__sig" data-letters><span class="sr-only">${esc(p.name)}</span><span aria-hidden="true">${sig}</span></p>
     <p class="foot__line mono">© ${year} ${esc(p.name)} · Founder, Groww-IT · <button type="button" class="linkbtn" data-palette-open aria-haspopup="dialog">Ctrl/⌘ K runs naresh.exe</button> · <button type="button" class="linkbtn" data-keys-open aria-haspopup="dialog">? shortcuts</button></p>
   </div>
 </footer>`;
@@ -629,7 +637,7 @@ function faq(d) {
 }
 
 function contact(d) {
-  const p = d.profile;
+  const p = d.profile, g = d.experience.items.find((x) => x.id === "groww-it");
   return `<section class="sec contact" id="contact" aria-labelledby="ct-heading">
   <div class="wrap">
     <div class="contact__top">
@@ -655,7 +663,7 @@ function contact(d) {
           <div><dt class="mono">Location</dt><dd><a href="${esc(p.mapsUrl)}" ${ext}>${esc(p.location)}</a></dd></div>
           <div><dt class="mono">Profiles</dt><dd>${p.profiles.map((x) => `<a href="${x.url}" ${ext}>${x.label}</a>`).join(" · ")}</dd></div>
         </dl>
-        <p><a class="btn btn--line" href="/${p.cv}" download data-magnetic><span>Download CV</span>${IC.dl}</a></p>
+        <p class="contact__acts"><a class="btn btn--line" href="/${p.cv}" download data-magnetic><span>Download CV</span>${IC.dl}</a><a class="btn btn--line" href="/naresh-suthar.vcf" download data-magnetic><span>Save contact</span>${IC.user}</a><button type="button" class="btn btn--line" data-share hidden><span>Share</span>${IC.share}</button></p>
       </div>
       <form class="form" action="https://formsubmit.co/ajax/${p.email}" method="POST" id="contact-form" aria-labelledby="form-title" novalidate>
         <h3 class="form__title" id="form-title">Send a message</h3>
@@ -663,6 +671,7 @@ function contact(d) {
         <input type="hidden" name="_subject" value="New message from nareshsuthar.me">
         <p class="form__hp" aria-hidden="true"><label>Leave empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
         <fieldset class="form__topics"><legend class="mono">What is it about?</legend>${["Internship", "Freelance project", "Collaboration", "Just saying hi"].map((t, i) => `<label class="chip"><input type="radio" name="topic" value="${t}"${i ? "" : " checked"}><span>${t}</span></label>`).join("")}</fieldset>
+        ${g ? `<fieldset class="form__needs" data-needs hidden><legend class="mono">What do you need? <span>Optional</span></legend>${g.highlights.map((h) => `<label class="chip chip--sq"><input type="checkbox" value="${esc(h)}"><span>${esc(h)}</span></label>`).join("")}<input type="hidden" name="needs" value=""></fieldset>` : ""}
         <p class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name"><span class="field__err" id="e-name"></span></p>
         <p class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email"><span class="field__err" id="e-email"></span></p>
         <p class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="5" required aria-describedby="e-msg"></textarea><span class="field__row"><span class="field__err" id="e-msg"></span><span class="field__count mono" aria-hidden="true" data-count>0 / 10 min</span></span></p>
@@ -821,6 +830,9 @@ export async function renderSite(root, log = console.log) {
   const notFound = page(d, { title: "Page not found | Naresh Suthar", description: "This page does not exist on nareshsuthar.me.", path: "/404.html", noindex: true },
     `<section class="lost"><div class="wrap"><p class="label">404</p><h1 class="sec__title" tabindex="-1">Nothing is built <em>here.</em></h1><p class="sec__lead">The address may be mistyped, or the page has moved.</p><p class="hero__ctas"><a class="btn btn--ink" href="/">Home</a><a class="btn btn--line" href="/#projects">Work</a><a class="btn btn--line" href="/#contact">Contact</a></p></div></section>`, "/");
   fs.writeFileSync(path.join(root, "404.html"), notFound);
+  // contact card for "Save contact" (vCard 3.0, CRLF lines)
+  { const p = d.profile, v = (x) => String(x).replace(/([,;\\])/g, "\\$1");
+    fs.writeFileSync(path.join(root, "naresh-suthar.vcf"), ["BEGIN:VCARD", "VERSION:3.0", `N:${v(p.familyName)};${v(p.givenName)};;;`, `FN:${v(p.name)}`, "ORG:Groww-IT", `TITLE:${v(`Founder & ${p.role}`)}`, `EMAIL;TYPE=INTERNET:${p.email}`, `TEL;TYPE=CELL:${p.phone}`, `URL:${SITE}/`, `X-SOCIALPROFILE;TYPE=linkedin:${p.profiles.find((x) => x.id === "linkedin")?.url || ""}`, "END:VCARD", ""].join("\r\n")); }
 
   fs.mkdirSync(path.join(root, "resume"), { recursive: true });
   fs.writeFileSync(path.join(root, "resume", "index.html"), renderResume(d, SITE));
