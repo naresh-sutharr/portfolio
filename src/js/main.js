@@ -389,6 +389,33 @@ function form() {
 }
 
 /* ---------- back to top: a ring that fills as the page is read ---------- */
+/* ---------- about terminal: type once when it comes into view ---------- */
+function term() {
+  const t = $("[data-term]");
+  if (!t) return;
+  if (prefs.reduced) { t.classList.add("is-run"); return; }
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { t.classList.add("is-run"); io.disconnect(); } }, { threshold: 0.35 });
+  io.observe(t);
+}
+
+/* ---------- spotlight: a soft light follows the pointer across cards ---------- */
+function spot() {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const SEL = ".flag__tile, .route__card, .faq__item, .term";
+  for (const el of $$(SEL)) el.classList.add("spot");
+  let cur = null;
+  addEventListener("pointermove", (e) => {
+    if (prefs.reduced) return;
+    const el = e.target?.closest?.(".spot");
+    if (cur && cur !== el) cur.classList.remove("is-lit");
+    cur = el;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--sx", (e.clientX - r.left).toFixed(0) + "px"); el.style.setProperty("--sy", (e.clientY - r.top).toFixed(0) + "px");
+    el.classList.add("is-lit");
+  }, { passive: true });
+}
+
 function toTop() {
   const b = $("[data-totop]"); if (!b) return;
   let raf = 0;
@@ -432,8 +459,9 @@ function pointerFx() {
     else if (t.dataset.cursor === "open") { mode = "is-open"; text = "Open"; }
     else if (t.dataset.cursor === "view") { mode = "is-ring"; text = "View"; }
     else if (t.dataset.cursor === "preview") { mode = "is-ring"; text = "Open"; }
+    else if (t.dataset.cursor === "drag") { mode = "is-ring"; text = "Drag"; }
     else mode = "is-link";
-    c.className = "cursor " + mode; label.textContent = text;
+    c.className = "cursor " + mode + (target?.closest?.(".night, .term") ? " on-dark" : ""); label.textContent = text;
   };
   let seen = false, sraf = 0;
   addEventListener("pointermove", (e) => { seen = true; x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(loop); modeAt(e.target); }, { passive: true });
@@ -507,9 +535,9 @@ function arrival() {
 // below-the-fold enhancements wait for idle time.
 form(); arrival();
 requestAnimationFrame(() => setTimeout(() => {
-  reveals();
+  reveals(); term();
   initLens({ prefs, idle });
-  idle(() => { pointerFx(); previews(); decode(); ranks(); counters(); rail(); stackMap(); toTop(); }, { timeout: 1200 });
+  idle(() => { pointerFx(); previews(); decode(); ranks(); counters(); rail(); stackMap(); toTop(); spot(); }, { timeout: 1200 });
   idle(() => { words(); route(); }, { timeout: 2000 });
   // 3D layer: desktop loads it when idle; touch devices wait for the first
   // scroll or touch, so it never competes with the page's first paint

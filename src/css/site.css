@@ -500,6 +500,11 @@ main:focus { outline: none; }
 .cursor.is-open .cursor__dot { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: var(--ink); }
 .cursor.is-open .cursor__label { color: var(--chalk); }
 .cursor.is-text .cursor__dot, .cursor.is-hidden .cursor__dot { opacity: 0; }
+.cursor.on-dark .cursor__dot { background: var(--chalk); }
+.cursor.on-dark.is-link .cursor__dot { background: rgba(243, 242, 237, .1); border-color: var(--chalk); }
+.cursor.on-dark.is-ring .cursor__dot { background: transparent; border-color: var(--ultra-light); }
+.cursor.on-dark .cursor__label { color: var(--ultra-light); }
+.cursor.on-dark.is-open .cursor__dot { background: var(--chalk); } .cursor.on-dark.is-open .cursor__label { color: var(--night); }
 .has-cursor, .has-cursor a, .has-cursor button, .has-cursor summary, .has-cursor [role="button"], .has-cursor label { cursor: none; }
 .has-cursor input, .has-cursor textarea { cursor: text; }
 
@@ -802,3 +807,43 @@ html:not(.js) .totop { display: none; }
 /* below-the-fold sections skip style/layout/paint until they near the viewport;
    "auto" remembers each section's real height once it has rendered */
 main > .sec { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+
+/* ---------- round 7: about terminal, spotlight ---------- */
+.manifesto__top { display: grid; gap: 32px; margin-bottom: clamp(40px, 6vw, 88px); }
+.manifesto__top .sec__head { margin-bottom: 0; }
+@media (min-width: 1024px) {
+  .manifesto__top { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
+  .manifesto__top .sec__head { grid-column: 1 / span 7; }
+  .manifesto__top .term { grid-column: 8 / span 5; }
+}
+.term { margin: 0; background: var(--night); color: #D9DCE8; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 30px 60px -30px rgba(10,14,28,.55); }
+.term__bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.term__bar > span { width: 10px; height: 10px; border-radius: 50%; background: #2B3147; }
+.term__bar > span:first-child { background: #FF5F57; } .term__bar > span:nth-child(2) { background: #FEBC2E; } .term__bar > span:nth-child(3) { background: #28C840; }
+.term__bar p { margin-left: auto; color: var(--mist); font-size: 11px; text-transform: none; letter-spacing: .02em; }
+.term__body { margin: 0; padding: 18px 20px 20px; font: 400 13.5px/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.term__body > span { display: block; }
+.term b { font-weight: 500; color: var(--signal); } .term i { font-style: normal; color: var(--ultra-light); }
+.term u { text-decoration: none; color: #fff; }
+.term q { color: var(--ultra-light); } .term q::before, .term q::after { content: none; }
+.term s { text-decoration: none; color: #F4D58D; }
+.term__caret { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.2em; background: var(--signal); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .term__caret { animation: term-blink 1.1s steps(1) infinite; }
+  html:not(.reduce-motion) .js [data-term]:not(.is-run) .term__body > span { visibility: hidden; }
+  html:not(.reduce-motion) .js [data-term].is-run .term__body > span { animation: term-line .01s calc(var(--i) * 140ms) both; }
+  html:not(.reduce-motion) .js [data-term].is-run .term__cmd u { display: inline-block; overflow: hidden; vertical-align: bottom; white-space: nowrap; animation: term-type .5s calc(var(--i) * 140ms) steps(12) both; }
+}
+@keyframes term-line { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes term-type { from { max-width: 0; } to { max-width: 14ch; } }
+@keyframes term-blink { 50% { opacity: 0; } }
+@media (max-width: 559px) { .term__body { font-size: 12px; padding: 14px; } }
+
+/* spotlight: a soft light follows the pointer across cards */
+.spot { position: relative; isolation: isolate; }
+.spot::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .35s; background: radial-gradient(320px circle at var(--sx, 50%) var(--sy, 50%), rgba(42,61,255,.09), transparent 70%); }
+.spot.is-lit::before { opacity: 1; }
+.night .spot::before { background: radial-gradient(320px circle at var(--sx, 50%) var(--sy, 50%), rgba(138,147,255,.14), transparent 70%); }
+
+@media print { .term { display: none !important; } }
+.term.spot::before { background: radial-gradient(360px circle at var(--sx, 50%) var(--sy, 50%), rgba(138,147,255,.16), transparent 70%); }

@@ -22,4 +22,5 @@ Facts on this site are kept verifiable. Hackathon results are stated as particip
 
 ## Optional
 
+- [Résumé (web page)](https://nareshsuthar.me/resume/)
 - [Résumé (PDF)](https://nareshsuthar.me/Nareshresume.pdf)

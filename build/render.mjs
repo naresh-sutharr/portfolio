@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { loadImageManifest } from "./images.mjs";
+import { renderResume } from "./resume.mjs";
 
 const SITE = "https://nareshsuthar.me";
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -159,7 +160,7 @@ function footer(d, base) {
   <div class="wrap foot__grid">
     <p class="foot__sig">${esc(p.name)}</p>
     <nav class="foot__links" aria-label="Footer">
-      <a href="${base}#projects">Work</a><a href="${base}#experience">Groww-IT</a><a href="${base}#hackathons">Hackathons</a><a href="${base}#faq">FAQ</a><a href="${base}#contact">Contact</a>
+      <a href="${base}#projects">Work</a><a href="${base}#experience">Groww-IT</a><a href="${base}#hackathons">Hackathons</a><a href="${base}#faq">FAQ</a><a href="${base}#contact">Contact</a><a href="/resume/">Resume</a>
       <a href="${p.site}">nareshsuthar.me</a><a href="https://groww-it.com/" ${ext}>groww-it.com</a>
       ${p.profiles.map((x) => `<a href="${x.url}" ${ext}>${x.label}</a>`).join("")}
     </nav>
@@ -256,11 +257,36 @@ function sectionHead(n, label, id, title, lead) {
     </header>`;
 }
 
+// About: a terminal card. Every value comes from profile.json / experience.json; lines type in once when seen (static without JS or with reduced motion).
+function terminal(d) {
+  const p = d.profile, m = p.manifesto, g = d.experience.items.find((x) => x.id === "groww-it");
+  const top = ["React", "Node.js", "PostgreSQL", "MongoDB"];
+  const kv = [["role", p.role], ["founder", g ? g.organization : p.founderOf], ["studying", `B.Tech CSE · ${m.education.school.split(",")[0]}`], ["batch", m.education.batch.replace(/\s/g, "")], ["stack", top], ["open_to", p.availability.replace(/^Available for /, "")]];
+  const val = (v) => Array.isArray(v) ? `[${v.map((x) => `<s>"${esc(x)}"</s>`).join(", ")}]` : `<s>"${esc(v)}"</s>`;
+  const prompt = `<b>naresh@vadodara</b>:<i>~</i>$ `;
+  const lines = [
+    `<span class="term__cmd">${prompt}<u>whoami</u></span>`,
+    `<span>${esc(p.name)}, ${esc(p.role)}</span>`,
+    `<span class="term__cmd">${prompt}<u>cat now.json</u></span>`,
+    `<span>{</span>`,
+    ...kv.map(([k, v], i) => `<span>  <q>"${k}"</q>: ${val(v)}${i < kv.length - 1 ? "," : ""}</span>`),
+    `<span>}</span>`,
+    `<span class="term__cmd">${prompt}<span class="term__caret"></span></span>`,
+  ];
+  return `<figure class="term" aria-hidden="true" data-term>
+        <div class="term__bar"><span></span><span></span><span></span><p class="mono">~/naresh: zsh</p></div>
+        <pre class="term__body">${lines.map((l, i) => l.replace(/^<span/, `<span style="--i:${i}"`)).join("")}</pre>
+      </figure>`;
+}
+
 function manifesto(d, IM) {
   const m = d.profile.manifesto;
   return `<section class="sec manifesto" id="about" aria-labelledby="about-title">
   <div class="wrap">
-    ${sectionHead(2, "About", "about-title", `${esc(m.statement[0])} <em>${esc(m.statement[1])}</em>`)}
+    <div class="manifesto__top">
+      ${sectionHead(2, "About", "about-title", `${esc(m.statement[0])} <em>${esc(m.statement[1])}</em>`)}
+      ${terminal(d)}
+    </div>
     <div class="manifesto__grid">
       <div class="manifesto__copy" data-words>
         ${m.paragraphs.map((t) => `<p>${esc(t)}</p>`).join("\n        ")}
@@ -540,7 +566,7 @@ function stack(d) {
   <div class="wrap">
     <div class="stack__top">
     ${sectionHead(d.hasCerts ? 7 : 6, "Skills", "sk-title", "The stack, <em>by evidence</em>", "Each technology links to the projects that use it. Hover or focus one to trace it.")}
-    <div class="globe" aria-hidden="true"><canvas class="globe__cv" data-globe="${esc(JSON.stringify(used.map((n) => ({ t: n.id, p: n.projects.map((pid) => projects.find((p) => p.id === pid).name) }))))}"></canvas><p class="globe__cap mono">Drag to spin · point at a technology</p></div>
+    <div class="globe" aria-hidden="true"><canvas class="globe__cv" data-cursor="drag" data-globe="${esc(JSON.stringify(used.map((n) => ({ t: n.id, p: n.projects.map((pid) => projects.find((p) => p.id === pid).name) }))))}"></canvas><p class="globe__cap mono">Drag to spin · point at a technology</p></div>
     </div>
     <div class="map" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" class="map__svg">${edges}${glabels}${tnodes}${pnodes}</svg></div>
     <div class="stack__list">${list}</div>
@@ -706,7 +732,7 @@ export async function renderSite(root, log = console.log) {
   const d = {
     profile: rd("profile.json"), projects: rd("projects.json"), stack: rd("stack.json"),
     experience: rd("experience.json"), achievements: rd("achievements.json"),
-    hackathons: rd("hackathons.json"), certificates: rd("certificates.json"),
+    hackathons: rd("hackathons.json"), certificates: rd("certificates.json"), resume: rd("resume.json"),
   };
   validate(d);
   const IM = loadImageManifest(root);
@@ -745,7 +771,10 @@ export async function renderSite(root, log = console.log) {
     `<section class="lost"><div class="wrap"><p class="label">404</p><h1 class="sec__title" tabindex="-1">Nothing is built <em>here.</em></h1><p class="sec__lead">The address may be mistyped, or the page has moved.</p><p class="hero__ctas"><a class="btn btn--ink" href="/">Home</a><a class="btn btn--line" href="/#projects">Work</a><a class="btn btn--line" href="/#contact">Contact</a></p></div></section>`, "/");
   fs.writeFileSync(path.join(root, "404.html"), notFound);
 
-  const urls = ["/", ...pages.map((p) => `/work/${p.slug}/`)];
+  fs.mkdirSync(path.join(root, "resume"), { recursive: true });
+  fs.writeFileSync(path.join(root, "resume", "index.html"), renderResume(d, SITE));
+
+  const urls = ["/", ...pages.map((p) => `/work/${p.slug}/`), "/resume/"];
   fs.writeFileSync(path.join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-  log(`  pages: index.html, 404.html, ${pages.map((p) => `work/${p.slug}/`).join(", ")}, sitemap.xml`);
+  log(`  pages: index.html, 404.html, resume/, ${pages.map((p) => `work/${p.slug}/`).join(", ")}, sitemap.xml`);
 }

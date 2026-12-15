@@ -1,0 +1,143 @@
+{
+  "_comment": [
+    "Resume-only content for /resume/ (printed to Nareshresume.pdf). Everything else on the resume (Groww-IT, client projects, team projects, hackathons, HackIndia) is read from the other data files, so the site and the resume never disagree.",
+    "Only verified facts. Never write Co-Founder. Hackathon results come from hackathons.json (all Participant): never write Finalist or Winner unless that file says so.",
+    "To refresh the PDF after `npm run build`: open http://127.0.0.1:8000/resume/ in Chrome, Ctrl+P, Destination: Save as PDF, Paper: A4, Margins: Default, Background graphics: on, then save over Nareshresume.pdf."
+  ],
+  "location": "Vadodara, Gujarat",
+  "headline": "Full-Stack Developer · Founder, Groww-IT · B.Tech CSE",
+  "summary": "Full-stack developer and Founder of Groww-IT, a web engineering studio building websites, online stores, web apps and dashboards, with local SEO and Google Ads, for businesses in India and abroad. B.Tech CSE student at Parul University. Builds end to end, from data models and JWT-secured REST APIs to React interfaces and production deployment. #6 global and #1 at Parul University on the HackIndia leaderboard (December 2026). Looking for a full-stack internship on a product team.",
+  "education": {
+    "degree": "B.Tech, Computer Science & Engineering",
+    "school": "Parul University, Vadodara",
+    "dates": "Aug 2025 – 2029",
+    "note": "CGPA 8.49 (2nd semester)"
+  },
+  "experience": [
+    {
+      "from": "groww-it",
+      "bullets": [
+        "Founded and run a web engineering studio building business websites, online stores, web applications and dashboards for businesses in India and abroad.",
+        "Lead architecture, relational databases, dashboards and production deployments; deliver local SEO, Google Business Profile setup and Google Ads campaigns."
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "project": "jj-interiors",
+      "bullets": [
+        "Designed and developed the site and installable web app for a Surat interior and modular furniture studio: enquiry form, WhatsApp, call and map links, language switcher, LocalBusiness structured data."
+      ]
+    },
+    {
+      "project": "tulsi-interior",
+      "date": "2026",
+      "stack": [
+        "React",
+        "Vite",
+        "html2pdf.js",
+        "html2canvas",
+        "Lucide React",
+        "Netlify"
+      ],
+      "bullets": [
+        "Responsive React + Vite app for an interior design studio, with an interactive tool that turns reviewed layouts into customised PDF estimates and design summaries (html2pdf.js, html2canvas)."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "project": "aaraksha",
+      "bullets": [
+        "AI travel planning, verified local tourism and offline-first safety for Northeast India across 4 portals (incl. Guardian Portal, Rescuer App, Local Tourism Providers): AI travel assistant with real itineraries and costs, government-verified listings, emergency alerts that work with no data connection, and a predictive risk model trained from scratch with explainable scoring."
+      ]
+    },
+    {
+      "project": "jobgold",
+      "bullets": [
+        "MERN recruitment portal with live search and filtering, REST APIs, role-based JWT auth and candidate and recruiter dashboards."
+      ]
+    },
+    {
+      "name": "Royal Event Management & Digital Invite",
+      "date": "Mar 2026",
+      "stack": [
+        "Tailwind CSS",
+        "JavaScript",
+        "Node.js",
+        "Firebase Firestore",
+        "GSAP",
+        "jsPDF"
+      ],
+      "bullets": [
+        "Full-stack event system: Smart RSVP with QR passes and unique tokens, UPI payments with UTR verification and jsPDF receipts, and a real-time Firestore admin dashboard for guests, check-ins and payments."
+      ]
+    }
+  ],
+  "team": [
+    "b-cart",
+    "levo",
+    "peoplepay360",
+    "traveloop"
+  ],
+  "skills": [
+    [
+      "Languages",
+      "C, C++, Java, JavaScript, TypeScript, Python, SQL"
+    ],
+    [
+      "Frontend",
+      "React, Vite, Tailwind CSS, HTML5, CSS3, GSAP"
+    ],
+    [
+      "Backend",
+      "Node.js, Express, FastAPI, REST, JWT, RBAC, Prisma, Socket.IO"
+    ],
+    [
+      "Data",
+      "PostgreSQL, MongoDB, Firestore, Supabase, SQLAlchemy"
+    ],
+    [
+      "Deploy & tools",
+      "Git, GitHub, Vercel, Netlify, Firebase, Postman"
+    ],
+    [
+      "Growth",
+      "Local SEO, Google Business Profile, Google Ads"
+    ],
+    [
+      "Core",
+      "DSA, OOP, DBMS, ACID transactions, OS"
+    ]
+  ],
+  "certifications": [
+    [
+      "IT Specialist: HTML and CSS",
+      "Certiport",
+      "Mar 2026"
+    ],
+    [
+      "AWS Academy Cloud Foundations",
+      "AWS Academy",
+      "Mar 2026"
+    ],
+    [
+      "Introduction to Cloud Computing",
+      "IBM / Coursera",
+      "Mar 2026"
+    ],
+    [
+      "AWS Partner Accreditation (Technical)",
+      "AWS",
+      "Feb 2026"
+    ],
+    [
+      "AWS Technical Essentials",
+      "AWS",
+      "Feb 2026"
+    ]
+  ],
+  "activities": [
+    "Technical Team Member, SIC · ongoing self-study in backend and cloud architecture"
+  ]
+}
