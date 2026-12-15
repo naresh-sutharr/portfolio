@@ -16,11 +16,11 @@ export const IMAGES = [
   { name: "portrait", src: "assets/images/thumbs/about-three-thumb.jpg", widths: [480, 720, 970], aspect: 4 / 5 },
   { name: "portrait-suit", src: "assets/images/thumbs/footer-three-thumb.jpg", widths: [480, 720], aspect: 1 },
   { name: "trophy", src: "assets/images/shapes/banner-three-man.png", widths: [469] },
-  ...["jobgold", "tulsi", "wedding", "growwit"].map((n) => ({
+  ...["jjinteriors", "jobgold", "tulsi", "wedding", "growwit"].map((n) => ({
     name: n, src: `assets/images/projects/${n}.png`, widths: [640, 1200, 1440],
   })),
   // real tablet (820px) and phone (390px) captures of the live sites, 2x
-  ...["jobgold", "tulsi", "wedding", "growwit"].flatMap((n) => [
+  ...["jjinteriors", "jobgold", "tulsi", "wedding", "growwit"].flatMap((n) => [
     { name: `${n}-tablet`, src: `assets/images/projects/${n}-tablet.png`, widths: [410, 820] },
     { name: `${n}-phone`, src: `assets/images/projects/${n}-phone.png`, widths: [200, 390] },
   ]),

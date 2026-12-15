@@ -25,6 +25,22 @@ Anything listed here is **not rendered** until it is supplied. Nothing gets plac
 4. **Hero line.** "I build complete software products, from interface to infrastructure." Approve or edit.
 5. **Lens annotation zones.** The three labels (FOUNDER · GROWW-IT, CSE · PARUL UNIVERSITY, FULL-STACK DEVELOPER) will be placed on the jacket and the frame edge of `about-three-thumb.jpg`, never on the face. Confirm the positions after the first build.
 
+## Featured projects (added 2026-12-15)
+
+**Aaraksha** is rendered as the flagship panel from the brief's facts only: one line, four feature tiles, stack by layer, "4 portals", and the private-source chip. It has no device stage, portal switcher, signal-lost toggle or case-study page, because no screenshots exist yet.
+- [ ] Screenshots of Guardian Portal, Rescuer App and Local Tourism Providers (desktop, plus phone where the portal is mobile).
+- [ ] Name and screenshot of the **fourth portal**. The panel currently shows "+1".
+- [ ] How Aaraksha relates to the "SIH 2026 Internal Hackathon" timeline entry. Nothing links them yet.
+- [ ] Confirm the layer assignment (Interface / API and realtime / Data / Integrations). The ML layer is left out until you send details of the trained risk model.
+- [ ] The steps of the offline alert flow, for the signal-lost animation. Until then, no mechanism (SMS or other) is named.
+- [ ] When judging ends: whether the repository can be linked.
+
+**J.J. Interiors & Modutech** is a full case study at /work/jj-interiors/ with real captures (1440, 820, 390). It was verified on the live site on 2026-12-15:
+- The footer credit reads "Designed & Developed by Naresh Suthar". Owner: Mukesh Suthar.
+- React (React root), Tailwind CSS (`--tw-` variables), installable web app (`manifest.json` + `sw.js`), consultation enquiry form, WhatsApp/call/map links, Google Translate switcher, HomeAndConstructionBusiness JSON-LD.
+- [ ] **Permission:** confirm the client is happy to be showcased. Gallery images from the site are *not* used until this is confirmed.
+- [ ] Stack beyond what the page proves (the bundle naming suggests Vite, but it isn't confirmed so it isn't listed), hosting, launch year, and whether the repo is public.
+
 ## Missing content
 
 - [ ] **Architecture for each case study**, needed for the exploded view and System annotations: layers (Interface, API, Data, Infra), main routes, data models, auth and deployment target. It must come from the real code. Options: make the ShreeTulsi and Wedding repos public, or send a short list per project.

@@ -24,6 +24,12 @@ export const IC = {
   copy: svg('<rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   menu: svg('<path d="M4 8h16M4 16h16"/>'),
+  shield: svg('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/>'),
+  lock: svg('<rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  spark: svg('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>'),
+  check: svg('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>'),
+  signal: svg('<path d="M4 19h.01M8 19v-4M12 19v-8M16 19V7M20 19V3"/><path d="M3 3l18 18"/>'),
+  model: svg('<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 6h8M7 8l4 8M17 8l-4 8"/>'),
 };
 
 /* ---------- validation: fail the build on missing required fields ---------- */
@@ -34,6 +40,7 @@ function validate(d) {
   for (const p of d.projects.items) {
     need(p, ["slug", "kind", "name"], `projects.json[${p.slug}]`);
     if (p.kind === "case") need(p, ["title", "description", "role", "stack", "live", "screenshot", "screenshotAlt"], `projects.json[${p.slug}]`);
+    if (p.kind === "flagship") need(p, ["name", "badge", "tag", "description", "tiles", "layers", "stack", "sourceStatus"], `projects.json[${p.slug}]`);
     if (p.kind === "team") need(p, ["title", "description", "team", "stack"], `projects.json[${p.slug}]`);
   }
   for (const h of d.hackathons.items) {
@@ -246,7 +253,7 @@ function manifesto(d, IM) {
   const m = d.profile.manifesto;
   return `<section class="sec manifesto" id="about" aria-labelledby="about-title">
   <div class="wrap">
-    ${sectionHead(1, "About", "about-title", `${esc(m.statement[0])} <em>${esc(m.statement[1])}</em>`)}
+    ${sectionHead(2, "About", "about-title", `${esc(m.statement[0])} <em>${esc(m.statement[1])}</em>`)}
     <div class="manifesto__grid">
       <div class="manifesto__copy" data-words>
         ${m.paragraphs.map((t) => `<p>${esc(t)}</p>`).join("\n        ")}
@@ -291,9 +298,38 @@ function caseLinks(p) {
         </p>`;
 }
 
+function flagship(p, i, total) {
+  return `
+    <article class="case flag" id="work-${p.slug}" aria-labelledby="case-${p.slug}">
+      <header class="flag__head">
+        <p class="case__index mono">${pad(i + 1)} / ${total} · ${esc(p.tag)}</p>
+        <p class="flag__badge mono">${IC.shield}<span>${esc(p.badge)}</span></p>
+        <h3 class="case__title flag__title" id="case-${p.slug}">${esc(p.name)}</h3>
+        <p class="case__desc">${esc(p.description)}</p>
+        <ul class="flag__chips mono" aria-label="Status">
+          <li>${p.portals.count} portals</li>
+          <li class="flag__lock">${IC.lock}<span>${esc(p.sourceStatus)}</span></li>
+        </ul>
+      </header>
+      <ul class="flag__tiles">${p.tiles.map((t) => `
+        <li class="flag__tile">${IC[t.icon] || ""}<h4>${esc(t.title)}</h4><p>${esc(t.line)}</p></li>`).join("")}
+      </ul>
+      <figure class="flag__layers" aria-labelledby="layers-${p.slug}">
+        <figcaption class="mono" id="layers-${p.slug}">Stack by layer</figcaption>
+        <ol>${p.layers.map((l, k) => `<li style="--k:${k}"><span class="mono">${esc(l.name)}</span><ul class="tags">${l.tech.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></li>`).join("")}</ol>
+      </figure>
+      <div class="flag__foot">
+        <p class="flag__portals"><span class="mono">Portals</span> ${p.portals.known.map(esc).join(" · ")}&nbsp;<span class="flag__more mono">+1</span></p>
+        <blockquote class="flag__quote"><p>${esc(p.quote)}</p></blockquote>
+      </div>
+    </article>`;
+}
+
 function work(d, IM) {
-  const total = pad(d.cases.length);
-  const cases = d.cases.map((p, i) => `
+  const lead = d.flagships.length;
+  const total = pad(lead + d.cases.length);
+  const flags = d.flagships.map((p, i) => flagship(p, i, total)).join("");
+  const cases = d.cases.map((p, j) => { const i = j + lead; return `
     <article class="case" id="work-${p.slug}" aria-labelledby="case-${p.slug}">
       <div class="case__stage">${device(IM, p)}</div>
       <div class="case__body">
@@ -307,7 +343,7 @@ function work(d, IM) {
           ${p.repo ? `<a class="btn btn--line btn--sm" href="${p.repo}" ${ext}><span>Repository</span>${IC.arrow}</a>` : ""}
         </p>
       </div>
-    </article>`).join("");
+    </article>`; }).join("");
 
   const team = d.team.map((p) => `
       <li class="team__item">
@@ -324,10 +360,10 @@ function work(d, IM) {
 
   return `<section class="sec work" id="projects" aria-labelledby="work-title">
   <div class="wrap">
-    ${sectionHead(2, "Work", "work-title", "Selected <em>work</em>", "Client and personal products, shown with real screenshots of the live sites.")}
+    ${sectionHead(1, "Work", "work-title", "Selected <em>work</em>", "Client and personal products, shown with real screenshots of the live sites.")}
     <div class="work__layout">
-      <nav class="work__rail" aria-label="Projects">${d.cases.map((p, i) => `<a href="#work-${p.slug}" class="mono"><span>${pad(i + 1)}</span> ${esc(p.name)}</a>`).join("")}<a href="#team-work" class="mono"><span>+</span> Team work</a></nav>
-      <div class="work__cases">${cases}
+      <nav class="work__rail" aria-label="Projects">${[...d.flagships, ...d.cases].map((p, i) => `<a href="#work-${p.slug}" class="mono"><span>${pad(i + 1)}</span> ${esc(p.name)}</a>`).join("")}<a href="#experience" class="mono"><span>→</span> Groww-IT</a><a href="#team-work" class="mono"><span>+</span> Team work</a></nav>
+      <div class="work__cases">${flags}${cases}
       </div>
     </div>
     <div class="team" id="team-work">
@@ -458,6 +494,7 @@ function certificates(d) {
 function stack(d) {
   const { groups, nodes, selfReported } = d.stack;
   const projects = [
+    ...d.flagships.map((p) => ({ id: p.slug, name: p.name, tech: p.stack })),
     ...d.cases.map((p) => ({ id: p.slug, name: p.name, tech: [...p.stack, p.deployment].filter(Boolean) })),
     { id: "groww-it", name: "Groww-IT", tech: d.experience.items.find((x) => x.id === "groww-it").tech },
     ...d.team.map((p) => ({ id: p.slug, name: p.name, tech: p.stack })),
@@ -577,7 +614,7 @@ function homeJsonld(d) {
     "@graph": [
       ...personGraph(d),
       { "@type": "ProfilePage", "@id": `${SITE}/#profile`, url: `${SITE}/`, name: "Naresh Suthar | Full-Stack Developer & Founder of Groww-IT", isPartOf: { "@id": `${SITE}/#website` }, mainEntity: { "@id": `${SITE}/#person` }, dateModified: TODAY, inLanguage: "en-IN" },
-      { "@type": "ItemList", "@id": `${SITE}/#projects`, name: "Projects by Naresh Suthar", itemListElement: [...d.cases, ...d.team].map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "WebApplication", name: p.title, description: p.description, applicationCategory: "WebApplication", operatingSystem: "Web", ...(p.kind === "case" ? { url: `${SITE}/work/${p.slug}/`, author: { "@id": `${SITE}/#person` } } : { contributor: { "@id": `${SITE}/#person` } }) } })) },
+      { "@type": "ItemList", "@id": `${SITE}/#projects`, name: "Projects by Naresh Suthar", itemListElement: [...d.flagships, ...d.cases, ...d.team].map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "WebApplication", name: p.title || p.name, description: p.description, applicationCategory: "WebApplication", operatingSystem: "Web", ...(p.kind !== "team" ? { ...(p.kind === "case" ? { url: `${SITE}/work/${p.slug}/` } : {}), author: { "@id": `${SITE}/#person` } } : { contributor: { "@id": `${SITE}/#person` } }) } })) },
       ...env,
       { "@type": "FAQPage", "@id": `${SITE}/#faq`, mainEntity: d.profile.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
     ],
@@ -653,12 +690,13 @@ export async function renderSite(root, log = console.log) {
   };
   validate(d);
   const IM = loadImageManifest(root);
+  d.flagships = d.projects.items.filter((p) => p.kind === "flagship");
   d.cases = d.projects.items.filter((p) => p.kind === "case");
   d.team = d.projects.items.filter((p) => p.kind === "team");
   d.certs = (d.certificates.items || []).filter((c) => c.file && c.thumb);
   d.hasCerts = d.certs.length > 0;
   d.usedTech = new Set();
-  const all = [...d.cases.flatMap((p) => [...p.stack, p.deployment]), ...d.team.flatMap((p) => p.stack), ...d.experience.items.find((x) => x.id === "groww-it").tech];
+  const all = [...d.flagships.flatMap((p) => p.stack), ...d.cases.flatMap((p) => [...p.stack, p.deployment]), ...d.team.flatMap((p) => p.stack), ...d.experience.items.find((x) => x.id === "groww-it").tech];
   for (const n of d.stack.nodes) if (all.some((t) => t === n.id || n.alias?.includes(t))) d.usedTech.add(n.id);
 
   const home = page(d, {
@@ -667,7 +705,7 @@ export async function renderSite(root, log = console.log) {
     path: "/", ogType: "profile",
     preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="/assets/img/portrait-main-480.webp 480w, /assets/img/portrait-main-720.webp 720w, /assets/img/portrait-main-1108.webp 1108w" imagesizes="(min-width: 1024px) 34vw, (min-width: 768px) 60vw, 100vw" fetchpriority="high">`,
     jsonld: homeJsonld(d),
-  }, [hero(d, IM), manifesto(d, IM), work(d, IM), growwit(d, IM), hackindia(d, IM), hackathons(d), certificates(d), stack(d), faq(d), contact(d)].join("\n"));
+  }, [hero(d, IM), work(d, IM), manifesto(d, IM), growwit(d, IM), hackindia(d, IM), hackathons(d), certificates(d), stack(d), faq(d), contact(d)].join("\n"));
   fs.writeFileSync(path.join(root, "index.html"), home);
 
   const g = d.experience.items.find((x) => x.id === "groww-it");

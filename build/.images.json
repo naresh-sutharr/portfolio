@@ -47,6 +47,19 @@
       469
     ]
   },
+  "jjinteriors": {
+    "width": 1440,
+    "height": 900,
+    "formats": [
+      "avif",
+      "webp"
+    ],
+    "variants": [
+      640,
+      1200,
+      1440
+    ]
+  },
   "jobgold": {
     "width": 1440,
     "height": 900,
@@ -97,6 +110,30 @@
       640,
       1200,
       1440
+    ]
+  },
+  "jjinteriors-tablet": {
+    "width": 1640,
+    "height": 2360,
+    "formats": [
+      "avif",
+      "webp"
+    ],
+    "variants": [
+      410,
+      820
+    ]
+  },
+  "jjinteriors-phone": {
+    "width": 780,
+    "height": 1688,
+    "formats": [
+      "avif",
+      "webp"
+    ],
+    "variants": [
+      200,
+      390
     ]
   },
   "jobgold-tablet": {
