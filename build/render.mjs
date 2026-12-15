@@ -167,9 +167,21 @@ function footer(d, base) {
       <a href="${p.site}">nareshsuthar.me</a><a href="https://groww-it.com/" ${ext}>groww-it.com</a>
       ${p.profiles.map((x) => `<a href="${x.url}" ${ext}>${x.label}</a>`).join("")}
     </nav>
-    <p class="foot__line mono">© ${year} ${esc(p.name)} · Founder, Groww-IT · <button type="button" class="linkbtn" data-palette-open aria-haspopup="dialog">Ctrl/⌘ K runs naresh.exe</button></p>
+    <p class="foot__line mono">© ${year} ${esc(p.name)} · Founder, Groww-IT · <button type="button" class="linkbtn" data-palette-open aria-haspopup="dialog">Ctrl/⌘ K runs naresh.exe</button> · <button type="button" class="linkbtn" data-keys-open aria-haspopup="dialog">? shortcuts</button></p>
   </div>
 </footer>`;
+}
+
+function keysDialog() {
+  const K = (x) => `<kbd>${x}</kbd>`;
+  const k = [[`${K("Ctrl")} / ${K("⌘")} + ${K("K")}`, "Run naresh.exe"], [`${K("J")} / ${K("K")}`, "Next / previous section"], [K("T"), "Light / midnight theme"], [K("S"), "System view"], [K("?"), "This list"], [K("Esc"), "Close"]];
+  return `<dialog class="pal keys" id="keys" aria-labelledby="keys-title">
+  <div class="pal__inner">
+    <p class="pal__prompt mono" id="keys-title"><span aria-hidden="true">~$</span> keyboard shortcuts</p>
+    <dl class="keys__list">${k.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+    <p class="pal__hint mono">Or type <b>help</b> in the terminal under About. <button type="button" class="linkbtn" data-keys-close>Close</button></p>
+  </div>
+</dialog>`;
 }
 
 /* naresh.exe command palette: commands are data; JS wires actions */
@@ -213,6 +225,7 @@ ${body}
 </main>
 ${footer(d, base)}
 ${palette(d, base)}
+${keysDialog()}
 </body>
 </html>
 `;
@@ -275,11 +288,32 @@ function terminal(d) {
     `<span>{</span>`,
     ...kv.map(([k, v], i) => `<span>  <q>"${k}"</q>: ${val(v)}${i < kv.length - 1 ? "," : ""}</span>`),
     `<span>}</span>`,
-    `<span class="term__cmd">${prompt}<span class="term__caret"></span></span>`,
+    `<span class="term__cmd term__idle">${prompt}<span class="term__caret"></span></span>`,
   ];
-  return `<figure class="term" aria-hidden="true" data-term>
-        <div class="term__bar"><span></span><span></span><span></span><p class="mono">~/naresh: zsh</p></div>
-        <pre class="term__body">${lines.map((l, i) => l.replace(/^<span/, `<span style="--i:${i}"`)).join("")}</pre>
+  // Data for the interactive prompt (JSON, not script: CSP stays script-src 'self')
+  const ach = d.achievements.hackindia;
+  const data = {
+    name: p.name, role: p.role, email: p.email, whatsapp: p.whatsapp, phone: p.phoneDisplay, cv: `/${p.cv}`, location: p.location,
+    profiles: p.profiles.map((x) => ({ label: x.label, url: x.url })),
+    groww: g ? { url: g.url, summary: g.summary, builds: g.highlights } : null,
+    projects: [...d.flagships, ...d.cases].map((x) => ({ slug: x.slug, name: x.name, line: x.description, href: x.kind === "case" ? `/work/${x.slug}/` : `#work-${x.slug}` })),
+    team: d.team.map((x) => ({ slug: x.slug, name: x.name, line: x.description, href: `#team-${x.slug}` })),
+    hackathons: d.hackathons.items.map((h) => ({ name: h.name, result: h.result })),
+    hackindia: { badges: ach.badges.map((b) => `${b.value} ${b.label}`), note: ach.note, url: ach.profileUrl },
+    stack: d.stack.groups.map((gr) => ({ group: gr, items: d.stack.nodes.filter((n) => n.group === gr).map((n) => n.id) })),
+  };
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  return `<figure class="term" data-term>
+        <div class="term__bar" aria-hidden="true"><span></span><span></span><span></span><p class="mono">~/naresh: zsh</p></div>
+        <div class="term__scroll" data-term-scroll>
+          <pre class="term__body" aria-hidden="true">${lines.map((l, i) => l.replace(/^<span/, `<span style="--i:${i}"`)).join("")}</pre>
+          <div class="term__out" role="log" aria-live="polite" aria-label="Terminal output" data-term-out></div>
+          <form class="term__form" data-term-form style="--i:${lines.length - 1}" autocomplete="off">
+            <label for="term-in" class="term__ps"><span aria-hidden="true"><b>naresh@vadodara</b>:<i>~</i>$</span><span class="sr-only">Terminal. Type a command such as help, then press Enter</span></label>
+            <input id="term-in" class="term__in" type="text" spellcheck="false" autocapitalize="off" enterkeyhint="send" placeholder="type help" data-term-in>
+          </form>
+        </div>
+        <script type="application/json" id="term-data">${json}</script>
       </figure>`;
 }
 

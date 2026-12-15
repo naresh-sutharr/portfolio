@@ -130,13 +130,26 @@ if (spyTargets.length && "IntersectionObserver" in window) {
 function scrollToId(id, push = true) {
   const t = document.getElementById(id);
   if (!t) return false;
-  t.scrollIntoView({ behavior: prefs.reduced ? "auto" : "smooth", block: "start" });
+  // Sections below the fold render lazily (content-visibility), so their real
+  // height is only known once scrolled past: when the scroll ends, check where
+  // the target actually is and correct (at most twice) before settling.
+  let tries = 0;
+  const go = (smooth) => t.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+  const off = () => t.getBoundingClientRect().top - (parseFloat(getComputedStyle(t).scrollMarginTop) || 0);
+  const wait = (smooth) => {
+    let fired = false;
+    const once = () => { if (fired) return; fired = true; removeEventListener("scrollend", once); clearTimeout(tm); done(); };
+    const tm = setTimeout(once, smooth ? 1600 : 80);
+    if (smooth && "onscrollend" in window) addEventListener("scrollend", once);
+  };
   const done = () => {
+    const d = off();
+    if (Math.abs(d) > 6 && tries++ < 2) { const smooth = !prefs.reduced && Math.abs(d) > 240; go(smooth); return wait(smooth); }
     if (push && location.hash !== "#" + id) history.pushState(null, "", "#" + id);
     if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
     t.focus({ preventScroll: true });
   };
-  if ("onscrollend" in window && !prefs.reduced) addEventListener("scrollend", done, { once: true }); else setTimeout(done, prefs.reduced ? 0 : 700);
+  go(!prefs.reduced); wait(!prefs.reduced);
   return true;
 }
 document.addEventListener("click", (e) => {
@@ -559,15 +572,129 @@ function arrival() {
   if (h && document.referrer && new URL(document.referrer).origin === location.origin) h.focus({ preventScroll: true });
 }
 
+/* ---------- about terminal: a small real shell over the site's own data ---------- */
+function shell() {
+  const t = $("[data-term]"), form = $("[data-term-form]"), input = $("[data-term-in]"), out = $("[data-term-out]"), box = $("[data-term-scroll]");
+  const raw = $("#term-data");
+  if (!t || !form || !input || !out || !raw) return;
+  let D; try { D = JSON.parse(raw.textContent); } catch { return; }
+  const hist = []; let hp = 0;
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const link = (text, href, ext) => { const a = el("a", "term__a", text); a.href = href; if (ext) { a.target = "_blank"; a.rel = "noopener"; } return a; };
+  const line = (...parts) => { const p = el("p", "term__ln"); parts.forEach((x) => p.append(typeof x === "string" ? x : x)); out.append(p); return p; };
+  const dim = (s) => el("span", "term__dim", s);
+  const key = (s) => el("span", "term__key", s);
+  const go = (id) => setTimeout(() => scrollToId(id), 350);
+  const find = (q, list) => { q = q.toLowerCase().replace(/[^a-z0-9]/g, ""); const n = parseInt(q, 10); if (n && list[n - 1]) return list[n - 1]; return list.find((x) => x.slug.replace(/-/g, "") === q || x.name.toLowerCase().replace(/[^a-z0-9]/g, "").startsWith(q)); };
+  const all = () => [...D.projects, ...D.team];
+  const C = {
+    help: { d: "list commands", f: () => { for (const [k, v] of Object.entries(C)) if (!v.hide) line(key(k.padEnd(11)), dim(v.d)); line(dim("Tab completes · ↑↓ history · Esc leaves the prompt")); } },
+    whoami: { d: "who I am", f: () => { line(`${D.name}, ${D.role}`); line(dim(D.location)); } },
+    projects: { d: "my projects (open <n>)", f: () => { D.projects.forEach((p, i) => line(key(String(i + 1).padStart(2, "0") + " "), link(p.name, p.href), dim(" " + p.line))); line(dim("Team builds: type team")); } },
+    team: { d: "team projects", f: () => { D.team.forEach((p, i) => line(key(String(D.projects.length + i + 1).padStart(2, "0") + " "), link(p.name, p.href), dim(" " + p.line))); line(dim("Team projects: my part in each is stated on the page.")); } },
+    open: { d: "open a project: open jobgold", f: (a) => { const p = a && find(a, all()); if (!p) return line("usage: open <name or number>. Type projects for the list."); line("opening ", key(p.name), "…"); setTimeout(() => { if (p.href[0] === "#") scrollToId(p.href.slice(1)); else location.href = p.href; }, 350); } },
+    groww: { d: "my web studio, Groww-IT", f: () => { if (!D.groww) return; line(key("Groww-IT"), dim(" · Founder")); line(D.groww.summary); D.groww.builds.forEach((b) => line(dim("  · "), b)); line(link(D.groww.url.replace(/^https?:\/\/|\/$/g, ""), D.groww.url, true)); } },
+    hackathons: { d: "hackathons I took part in", f: () => { D.hackathons.forEach((h) => line(dim("· "), h.name, dim(" (" + h.result.toLowerCase() + ")"))); } },
+    hackindia: { d: "HackIndia leaderboard", f: () => { line(key(D.hackindia.badges.join(" · "))); line(dim(D.hackindia.note)); line(link("HackIndia profile", D.hackindia.url, true)); } },
+    skills: { d: "my stack", f: () => { D.stack.forEach((g) => line(key(g.group.padEnd(10)), g.items.join(", "))); } },
+    contact: { d: "how to reach me", f: () => { line(key("email".padEnd(10)), link(D.email, "mailto:" + D.email)); line(key("whatsapp".padEnd(10)), link(D.phone || "WhatsApp", D.whatsapp, true)); D.profiles.forEach((p) => line(key(p.label.toLowerCase().padEnd(10)), link(p.url.replace(/^https?:\/\/(www\.)?/, ""), p.url, true))); } },
+    resume: { d: "my résumé", f: () => { line(link("Résumé (web)", "/resume/"), dim("  ·  "), link("PDF", D.cv)); } },
+    cd: { d: "jump to a section: cd skills", f: (a) => { const map = { about: "about", work: "projects", projects: "projects", groww: "experience", "groww-it": "experience", hackindia: "achievements", hackathons: "hackathons", skills: "skills", faq: "faq", contact: "contact", "~": "top", "..": "top" }; const id = map[(a || "").toLowerCase()]; if (!id) return line("sections: " + Object.keys(map).filter((k) => !/[~.]/.test(k)).join(", ")); if (id === "top") return void scrollTo({ top: 0, behavior: prefs.reduced ? "auto" : "smooth" }); go(id); } },
+    theme: { d: "light / midnight", f: () => { setTheme(!root.classList.contains("midnight")); line(dim("theme: " + (root.classList.contains("midnight") ? "midnight" : "light"))); } },
+    system: { d: "toggle System view", f: () => { setSystem(!prefs.system); line(dim("System view " + (prefs.system ? "on" : "off"))); } },
+    date: { d: "my local time", f: () => { line(new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "full", timeStyle: "short" }) + " IST"); } },
+    ls: { d: "list files", f: () => { line(key("projects/  team/  groww-it/  hackathons/"), dim("  skills.json  contact.txt  resume.pdf")); } },
+    cat: { hide: true, f: (a) => { const m = { "skills.json": "skills", "contact.txt": "contact", "resume.pdf": "resume", "now.json": "whoami" }; const c = m[(a || "").toLowerCase()]; c ? C[c].f() : line("cat: " + (a || "") + ": no such file. Try ls."); } },
+    clear: { d: "clear the screen", f: () => { out.textContent = ""; t.classList.add("is-clear"); } },
+    sudo: { hide: true, f: (a) => { if (/hire/i.test(a || "")) { line(key("[sudo]"), " permission granted. Taking you to contact…"); go("contact"); } else line("naresh is not in the sudoers file. Try: sudo hire naresh"); } },
+    exit: { hide: true, f: () => { input.blur(); } },
+  };
+  const alias = { about: "whoami", work: "projects", stack: "skills", cv: "resume", mail: "contact", "groww-it": "groww", "?": "help", man: "help" };
+  const run = (v) => {
+    const raw = v.trim(); if (!raw) return;
+    hist.push(raw); hp = hist.length;
+    const echo = line(el("b", null, "naresh@vadodara"), ":", el("i", null, "~"), "$ ", el("u", null, raw)); echo.classList.add("term__echo");
+    let [cmd, ...rest] = raw.split(/\s+/); cmd = cmd.toLowerCase(); cmd = alias[cmd] || cmd;
+    if (C[cmd]) C[cmd].f(rest.join(" ")); else line(`command not found: ${cmd}. Type `, key("help"), ".");
+    box.scrollTop = box.scrollHeight;
+  };
+  form.addEventListener("submit", (e) => { e.preventDefault(); run(input.value); input.value = ""; });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp" && hist.length) { e.preventDefault(); hp = Math.max(0, hp - 1); input.value = hist[hp]; }
+    else if (e.key === "ArrowDown" && hist.length) { e.preventDefault(); hp = Math.min(hist.length, hp + 1); input.value = hist[hp] || ""; }
+    else if (e.key === "Tab" && input.value.trim()) { const q = input.value.trim().toLowerCase(); const m = Object.keys(C).filter((k) => !C[k].hide && k.startsWith(q)); if (m.length) { e.preventDefault(); if (m.length === 1) input.value = m[0] + " "; else line(dim(m.join("  "))); } }
+    else if (e.key === "Escape") input.blur();
+  });
+  t.addEventListener("click", (e) => { if (!e.target.closest("a") && !getSelection().toString()) input.focus({ preventScroll: true }); });
+}
+
+/* ---------- hero name: letters lean toward the pointer ---------- */
+function heroLetters() {
+  if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  const name = $(".hero__name"); if (!name) return;
+  const chs = $$(".ch", name); let raf = 0, px = -1e4, py = -1e4, on = false;
+  const draw = () => {
+    raf = 0;
+    for (const c of chs) {
+      const r = c.getBoundingClientRect(); const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+      const k = on && !prefs.reduced ? Math.max(0, 1 - Math.hypot(dx, dy) / 210) : 0;
+      c.style.setProperty("--k", k.toFixed(3));
+    }
+  };
+  const hero = name.closest(".hero") || name;
+  hero.addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; on = true; if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
+  hero.addEventListener("pointerleave", () => { on = false; if (!raf) raf = requestAnimationFrame(draw); });
+  name.classList.add("is-live");
+}
+
+/* ---------- stack ticker: follows scroll speed and direction ---------- */
+function tickerFx() {
+  const tr = $(".ticker__track"); if (!tr || !tr.getAnimations) return;
+  let anim = null, v = 0, lastY = scrollY, raf = 0, seen = false;
+  const loop = () => {
+    raf = 0;
+    if (!anim) anim = tr.getAnimations()[0] || null;
+    if (!anim || prefs.reduced) return;
+    const y = scrollY, dy = y - lastY; lastY = y;
+    v += (dy - v) * 0.2;
+    const dir = v < -0.5 ? -1 : 1;
+    anim.playbackRate = dir * Math.min(6, 1 + Math.abs(v) / 6);
+    if (seen) raf = requestAnimationFrame(loop);
+  };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; lastY = scrollY; if (seen && !raf) raf = requestAnimationFrame(loop); if (!seen && anim) anim.playbackRate = 1; }).observe(tr.parentElement);
+}
+
+/* ---------- keyboard shortcuts: J/K sections, T theme, ? help ---------- */
+function keys() {
+  const dlg = $("#keys");
+  const secs = () => $$("main > .sec[id]").filter((s) => s.offsetParent !== null);
+  const step = (dir) => {
+    const list = secs(); const y = 96;
+    const i = list.findIndex((s) => s.getBoundingClientRect().top > y + 4);
+    let target;
+    if (dir > 0) target = i === -1 ? null : list[i];
+    else { const above = list.filter((s) => s.getBoundingClientRect().top < y - 4); target = above.length > 1 ? above[above.length - 2] : null; if (!target && above.length) return void scrollTo({ top: 0, behavior: prefs.reduced ? "auto" : "smooth" }); }
+    if (target) scrollToId(target.id);
+  };
+  addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target) || $("dialog[open]")) return;
+    if (e.key === "j" || e.key === "J") step(1);
+    else if (e.key === "k" || e.key === "K") step(-1);
+    else if (e.key === "t" || e.key === "T") setTheme(!root.classList.contains("midnight"));
+    else if (e.key === "?" && dlg) { e.preventDefault(); dlg.showModal(); }
+  });
+  if (dlg) { dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-keys-close]")) dlg.close(); }); $$("[data-keys-open]").forEach((b) => b.addEventListener("click", () => dlg.showModal())); }
+}
+
 /* ---------- boot ---------- */
 // Listeners now; anything that reads layout waits until after the first frame
 // (the browser has laid the page out by then, so the reads are cheap), and the
 // below-the-fold enhancements wait for idle time.
 form(); arrival();
 requestAnimationFrame(() => setTimeout(() => {
-  reveals(); term();
+  reveals(); term(); shell(); keys();
   initLens({ prefs, idle });
-  idle(() => { pointerFx(); previews(); decode(); ranks(); counters(); rail(); stackMap(); toTop(); spot(); }, { timeout: 1200 });
+  idle(() => { pointerFx(); previews(); decode(); ranks(); counters(); rail(); stackMap(); toTop(); spot(); heroLetters(); tickerFx(); }, { timeout: 1200 });
   idle(() => { words(); route(); }, { timeout: 2000 });
   // 3D layer: desktop loads it when idle; touch devices wait for the first
   // scroll or touch, so it never competes with the page's first paint
