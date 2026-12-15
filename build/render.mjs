@@ -4,6 +4,7 @@
  * All content is in the delivered HTML; JS only enhances it.
  */
 import fs from "node:fs";
+import crypto from "node:crypto";
 import path from "node:path";
 import { loadImageManifest } from "./images.mjs";
 import { renderResume } from "./resume.mjs";
@@ -82,6 +83,10 @@ function lens(IM, name, { alt, sizes, eager, notes = [], label, systemPhoto }) {
 }
 
 /* ---------- shared chrome ---------- */
+/* Theme bootstrap runs inline (no extra render-blocking request); CSP allows exactly this script by its hash. */
+const THEME_JS = `try{if(localStorage.getItem("ns-theme")==="midnight")document.documentElement.classList.add("midnight")}catch(e){}`;
+const THEME_HASH = "sha256-" + crypto.createHash("sha256").update(THEME_JS).digest("base64");
+
 function head(d, page) {
   const desc = page.description;
   return `<!doctype html>
@@ -89,7 +94,7 @@ function head(d, page) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://formsubmit.co; form-action https://formsubmit.co; frame-src 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' '${THEME_HASH}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://formsubmit.co; form-action https://formsubmit.co; frame-src 'none'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#F3F2ED">
 <meta name="color-scheme" content="light">
@@ -114,7 +119,7 @@ ${page.noindex ? "" : `<link rel="canonical" href="${SITE}${page.path}">`}
 <link rel="preload" href="/assets/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 ${page.preload || ""}
-<script src="/assets/js/theme.js"></script>
+<script>${THEME_JS}</script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <script type="module" src="/assets/js/main.js"></script>
 ${page.jsonld ? `<script type="application/ld+json">${JSON.stringify(page.jsonld)}</script>` : ""}

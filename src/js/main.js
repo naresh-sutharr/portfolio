@@ -97,7 +97,7 @@ const nav = $("[data-nav]");
 const links = $$(".nav__links .nav__link");
 const dash = $(".nav__dash");
 const spyTargets = [...new Set($$("[data-spy]").map((a) => a.dataset.spy))].map((id) => document.getElementById(id)).filter(Boolean);
-let lastY = scrollY;
+let lastY = 0; // read on the first scroll event, not at load (reading scrollY here forced a full layout)
 let userScrolled = false;
 addEventListener("scroll", () => {
   const y = scrollY;
@@ -717,11 +717,12 @@ function keys() {
 // (the browser has laid the page out by then, so the reads are cheap), and the
 // below-the-fold enhancements wait for idle time.
 form(); arrival(); share();
+// Each enhancement runs in its own task so no single task blocks input for long.
+const queue = (fns) => { const next = () => { const f = fns.shift(); if (!f) return; f(); setTimeout(next, 0); }; next(); };
 requestAnimationFrame(() => setTimeout(() => {
-  reveals(); term(); shell(); keys();
-  initLens({ prefs, idle });
-  idle(() => { pointerFx(); previews(); decode(); ranks(); counters(); rail(); stackMap(); toTop(); spot(); heroLetters(); tickerFx(); }, { timeout: 1200 });
-  idle(() => { words(); route(); }, { timeout: 2000 });
+  queue([reveals, term, shell, keys, () => initLens({ prefs, idle })]);
+  idle(() => queue([pointerFx, previews, decode, ranks, counters, rail, stackMap, toTop, spot, heroLetters, tickerFx]), { timeout: 1200 });
+  idle(() => queue([words, route]), { timeout: 2000 });
   // 3D layer: desktop loads it when idle; touch devices wait for the first
   // scroll or touch, so it never competes with the page's first paint
   const fx = () => idle(() => import("./fx3d.js").then((m) => { m.field({ prefs }); m.globe({ prefs }); m.tilt({ prefs }); }), { timeout: 1500 });
