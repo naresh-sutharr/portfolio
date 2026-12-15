@@ -9,7 +9,8 @@
   ],
   "categories": [
     { "id": "hackathon", "label": "Hackathon Certificates" },
-    { "id": "course", "label": "Course & Technical Certifications" }
+    { "id": "course", "label": "Technical Course Certificates" },
+    { "id": "other", "label": "Other Professional Certifications" }
   ],
   "items": [
     {

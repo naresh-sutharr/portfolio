@@ -1,8 +1,7 @@
 /**
- * Renders the data-driven sections (Experience, Achievements, Hackathons,
- * Certificates) from data/*.json into static HTML inside index.html, between
- * the GENERATED markers. Static HTML keeps the content crawlable and usable
- * without JavaScript; certificates.js adds the viewer on top.
+ * Renders the data-driven sections (Experience, HackIndia Achievement,
+ * Hackathons, Certificates) from data/*.json into static HTML inside
+ * index.html between the GENERATED markers.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +9,6 @@ import sharp from "sharp";
 
 const BEGIN = "<!-- BEGIN generated:sections (edit data/*.json, then run: npm run build) -->";
 const END = "<!-- END generated:sections -->";
-const LEGACY_MARKER = "<!-- @@NEW_SECTIONS@@ -->";
 
 const esc = (v) =>
   String(v ?? "")
@@ -19,15 +17,19 @@ const esc = (v) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const ext = (lnk) =>
-  `target="_blank" rel="noopener noreferrer"`;
+const ext = () => `target="_blank" rel="noopener noreferrer"`;
 
 function formatDate(iso) {
   if (!iso) return null;
   const d = new Date(iso + "T00:00:00Z");
   return {
     iso,
-    text: d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
+    text: d.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
   };
 }
 
@@ -43,62 +45,145 @@ const ICON = {
   globe: '<i class="ph ph-globe" aria-hidden="true"></i>',
 };
 
-const pills = (items) =>
+const tagList = (items, label = "Technologies") =>
   items?.length
-    ? `<ul class="ns-pills" aria-label="Technologies">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`
+    ? `<ul class="ns-tags" aria-label="${esc(label)}">${items.map((t) => `<li class="ns-tag">${esc(t)}</li>`).join("")}</ul>`
     : "";
 
-const sectionHead = (eyebrow, title, id, intro = "") => `
-                <div class="ns-section-head" data-aos="fade-up" data-aos-duration="1000">
-                    <p class="ns-eyebrow">${esc(eyebrow)}</p>
-                    <h2 class="ns-section-title" id="${id}">${esc(title)}</h2>
-                    ${intro ? `<p class="ns-section-intro">${esc(intro)}</p>` : ""}
-                </div>`;
+const CORE_CAPABILITIES = [
+  {
+    num: "01",
+    title: "Full-Stack Web Applications",
+    tech: ["React.js", "Node.js", "MongoDB", "Express.js"],
+  },
+  {
+    num: "02",
+    title: "Backend & REST API Architecture",
+    tech: ["Node.js", "Express", "JWT Authentication", "Database Design"],
+  },
+  {
+    num: "03",
+    title: "Database & Cloud Management",
+    tech: ["MongoDB", "Mongoose", "Firebase", "Vercel / Netlify"],
+  },
+  {
+    num: "04",
+    title: "Modern Frontend Engineering",
+    tech: ["React.js", "Tailwind CSS", "Responsive UI/UX", "State Management"],
+  },
+];
+
+const secHead = (num, eyebrow, id, title, lead) => `
+                <header class="ns-sec-head ns-sec-head--split" data-reveal>
+                    <div>
+                        <p class="ns-index"><span>${num}</span> ${eyebrow}</p>
+                        <h2 class="ns-h2" id="${id}">${title}</h2>
+                    </div>
+                    ${lead ? `<p class="ns-lead">${lead}</p>` : ""}
+                </header>`;
 
 /* ------------------------------------------------------------------ */
 
 function renderExperience(data) {
-  const cards = data.items
-    .map((it) => {
-      const logo = it.logo
-        ? `<img class="ns-exp-logo" src="${esc(it.logo)}" alt="${esc(it.logoAlt || it.organization + " logo")}" width="56" height="56" loading="lazy" decoding="async" />`
-        : `<span class="ns-exp-logo ns-exp-logo--text" aria-hidden="true">${esc(it.organization.slice(0, 2))}</span>`;
-      const shot = it.screenshotWebp
-        ? `<a class="ns-exp-shot" href="${esc(it.url)}" ${ext()}><img src="${esc(it.screenshotWebp.src)}" alt="${esc(it.screenshotAlt)}" width="${it.screenshotWebp.width}" height="${it.screenshotWebp.height}" loading="lazy" decoding="async" /></a>`
-        : "";
-      const highlights = it.highlights?.length
-        ? `<ul class="ns-checklist">${it.highlights.map((h) => `<li>${ICON.check}<span>${esc(h)}</span></li>`).join("")}</ul>`
-        : "";
-      return `
-                    <div class="col-lg-6">
-                        <article class="ns-card ns-exp-card h-100" data-aos="fade-up" data-aos-duration="1000" aria-labelledby="exp-${esc(it.id)}">
-                            ${shot}
-                            <div class="ns-exp-top">
-                                ${logo}
-                                <div>
-                                    <h3 class="ns-card-title" id="exp-${esc(it.id)}">${esc(it.organization)}</h3>
-                                    <p class="ns-exp-role">${esc(it.role)}</p>
-                                </div>
-                            </div>
-                            <p class="ns-text">${esc(it.summary)}</p>
-                            ${it.role_details ? `<p class="ns-text">${esc(it.role_details)}</p>` : ""}
-                            ${highlights}
-                            ${pills(it.tech)}
-                            <div class="ns-actions">
-                                <a class="tw-hover-btn bg-black text-white fw-medium tw-py-3 tw-px-6 d-inline-block hover-text-white tw-rounded-md"
-                                    href="${esc(it.url)}" ${ext()} aria-label="${esc(it.organization)} - ${esc(it.linkLabel)}">${ICON.globe} ${esc(it.linkLabel)}</a>
-                            </div>
-                        </article>
-                    </div>`;
-    })
-    .join("");
-  return `
-            <section class="ns-section py-120 position-relative z-1" id="experience" aria-labelledby="experience-heading">
-                <div class="container tw-container-1800-px">${sectionHead("Experience", "Founder & Website Work", "experience-heading", "Building real products for real businesses: from co-founding a web studio to client website work.")}
-                    <div class="row gy-4">${cards}
+  const founder = data.items.find((it) => it.type === "founder") || data.items[0];
+  const others = data.items.filter((it) => it !== founder);
+  const org = esc(founder.organization);
+
+  const mark = founder.logo
+    ? `<img class="ns-founder-logo" src="${esc(founder.logo)}" alt="${esc(founder.logoAlt || founder.organization + " logo")}" width="120" height="120" loading="lazy" decoding="async" />`
+    : `<span class="ns-founder-logo ns-founder-logo--mono" aria-hidden="true">${esc(founder.organization.slice(0, 2))}</span>`;
+
+  const services = founder.highlights?.length
+    ? `<ol class="ns-founder-services">${founder.highlights
+        .map((h, i) => `<li><span class="ns-founder-svc-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span>${esc(h)}</span></li>`)
+        .join("")}</ol>`
+    : "";
+
+  const founderHtml = `
+                <article class="ns-founder-card" data-reveal data-spotlight aria-labelledby="exp-${esc(founder.id)}">
+                    <div class="ns-founder-mark">
+                        <span class="ns-founder-orbit" aria-hidden="true"></span>
+                        <span class="ns-founder-orbit ns-founder-orbit--2" aria-hidden="true"><i></i></span>
+                        ${mark}
                     </div>
-                </div>
-            </section>`;
+                    <div class="ns-founder-main">
+                        <p class="ns-founder-role"><span class="ns-founder-role-dot" aria-hidden="true"></span>${esc(founder.role)}</p>
+                        <h3 class="ns-founder-org" id="exp-${esc(founder.id)}">${org}</h3>
+                        <div class="ns-founder-copy">
+                            <p>${esc(founder.summary)}</p>
+                            ${founder.role_details ? `<p>${esc(founder.role_details)}</p>` : ""}
+                        </div>
+                        <div class="ns-founder-actions">
+                            <a class="ns-btn ns-btn--primary ns-btn--lg" href="${esc(founder.url)}" ${ext()} data-magnetic aria-label="Visit the ${org} website">
+                                ${ICON.globe} <span>Visit ${org}</span> ${ICON.external}
+                            </a>
+                            <a class="ns-btn ns-btn--ghost ns-btn--lg" href="#projects">
+                                <span>View Client &amp; Engineering Work</span>
+                            </a>
+                        </div>
+                        ${tagList(founder.tech, org + " stack")}
+                    </div>
+                    <aside class="ns-founder-aside" aria-label="${org} services">
+                        <p class="ns-founder-aside-title">What ${org} builds</p>
+                        ${services}
+                    </aside>
+                </article>`;
+
+  const site = founder.screenshotWebp
+    ? `
+                <figure class="ns-founder-site" data-reveal="mask">
+                    <a class="ns-founder-site-link" href="${esc(founder.url)}" ${ext()} data-tilt data-cursor="Visit">
+                        <div class="ns-preview">
+                            <div class="ns-preview-chrome">
+                                <span class="ns-chrome-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                                <span class="ns-chrome-url">${esc(founder.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</span>
+                                <span class="ns-ui-badge ns-ui-badge--ok">LIVE</span>
+                            </div>
+                            <div class="ns-preview-shot"><img src="${esc(founder.screenshotWebp.src)}" width="${founder.screenshotWebp.width}" height="${founder.screenshotWebp.height}" alt="${esc(founder.screenshotAlt || founder.organization + " website")}" loading="lazy" decoding="async" /></div>
+                        </div>
+                    </a>
+                    <figcaption>${org}: live homepage, captured from ${esc(founder.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</figcaption>
+                </figure>`
+    : "";
+
+  const capabilitiesHtml = `
+                <div class="ns-cap-grid">${CORE_CAPABILITIES.map(
+                  (cap) => `
+                    <article class="ns-cap-card" data-reveal data-spotlight>
+                        <p class="ns-cap-num">${cap.num} <span>/ Capability</span></p>
+                        <h3>${esc(cap.title)}</h3>
+                        ${tagList(cap.tech, cap.title + " stack")}
+                    </article>`,
+                ).join("")}
+                </div>`;
+
+  const secondaryHtml = others
+    .map(
+      (it) => `
+                <article class="ns-exp-secondary" data-reveal aria-labelledby="exp-${esc(it.id)}">
+                    <span class="ns-exp-mono" aria-hidden="true">${esc(it.organization.slice(0, 2))}</span>
+                    <div class="ns-exp-secondary-body">
+                        <h3 id="exp-${esc(it.id)}">${esc(it.organization)} <span class="ns-exp-role">${esc(it.role)}</span></h3>
+                        <p>${esc(it.summary)} ${esc(it.role_details || "")}</p>
+                    </div>
+                    <a class="ns-btn ns-btn--ghost ns-btn--sm" href="${esc(it.url)}" ${ext()} aria-label="${esc(it.organization)} - ${esc(it.linkLabel)}">
+                        ${ICON.globe} <span>${esc(it.linkLabel)}</span> ${ICON.external}
+                    </a>
+                </article>`,
+    )
+    .join("");
+
+  return `
+        <section class="ns-section ns-founder" id="experience" aria-labelledby="experience-heading">
+            <div class="ns-container">${secHead(
+              "03",
+              "Founder &amp; Experience",
+              "experience-heading",
+              `Founder <span class="ns-h2-dash" aria-hidden="true">—</span> <span class="ns-accent-text">${org}</span>`,
+              "Production web applications, business platforms &amp; search visibility alongside full-stack client builds.",
+            )}${founderHtml}${site}${capabilitiesHtml}${secondaryHtml}
+            </div>
+        </section>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -106,49 +191,69 @@ function renderExperience(data) {
 function renderAchievement(data) {
   const a = data.hackindia;
   const badges = a.badges
-    .map(
-      (b, i) => `
-                                <div class="ns-rank${i === 0 ? " ns-rank--primary" : ""}">
-                                    <span class="ns-rank-value">${esc(b.value)}</span>
-                                    <span class="ns-rank-label">${esc(b.label)}</span>
-                                    <span class="ns-rank-detail">${esc(b.detail)}</span>
-                                </div>`,
-    )
+    .map((b, i) => {
+      const n = /^#(\d+)$/.exec(b.value);
+      return `
+                            <div class="ns-hi-stat${i === 0 ? " ns-hi-stat--primary" : ""}">
+                                <dt>${esc(b.label)} <span>${esc(b.detail)}</span></dt>
+                                <dd${n ? ` data-rank="${n[1]}"` : ""}>${esc(b.value)}</dd>
+                            </div>`;
+    })
     .join("");
+
   const stats = a.stats
-    .map((s) => `<div class="ns-stat"><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`)
+    .map((s) => {
+      const numeric = /^[\d,]+$/.test(s.value) ? s.value.replace(/,/g, "") : null;
+      const level = /^Level (\d+)$/.exec(s.value);
+      const dd = numeric
+        ? `<dd data-count="${esc(numeric)}" data-locale>${esc(s.value)}</dd>`
+        : level
+          ? `<dd>${esc(s.value)}<span class="ns-pips" aria-hidden="true">${"<i></i>".repeat(Number(level[1]))}</span></dd>`
+          : `<dd>${esc(s.value)}</dd>`;
+      return `
+                            <div class="ns-hi-stat"><dt>${esc(s.label)}</dt>${dd}</div>`;
+    })
     .join("");
-  const poster = a.posterWebp
+
+  const first = a.badges[0]?.value || "";
+  const second = a.badges[1];
+
+  const visual = a.posterWebp
     ? `
-                        <div class="col-lg-5">
-                            <figure class="ns-poster" data-aos="fade-up" data-aos-duration="1000">
-                                <a href="${esc(a.poster)}" ${ext()} aria-label="Open the HackIndia achievement poster in a new tab">
-                                    <img src="${esc(a.posterWebp.src)}" srcset="${esc(a.posterWebp.srcset)}" sizes="(min-width: 992px) 40vw, 100vw"
-                                        width="${a.posterWebp.width}" height="${a.posterWebp.height}" alt="${esc(a.posterAlt)}" loading="lazy" decoding="async" />
-                                </a>
-                            </figure>
-                        </div>`
-    : "";
+                        <a class="ns-hi-poster" href="${esc(a.poster)}" ${ext()} data-cursor="View poster" aria-label="Open the HackIndia achievement poster in a new tab">
+                            <img src="${esc(a.posterWebp.src)}" srcset="${esc(a.posterWebp.srcset)}" sizes="(min-width: 992px) 40vw, 100vw"
+                                width="${a.posterWebp.width}" height="${a.posterWebp.height}" alt="${esc(a.posterAlt)}" loading="lazy" decoding="async" />
+                        </a>`
+    : `
+                        <div class="ns-hi-photo">
+                            <img src="assets/images/shapes/banner-three-man.webp" width="469" height="532"
+                                alt="Naresh Suthar holding a trophy" loading="lazy" decoding="async" />
+                        </div>`;
+
   return `
-            <section class="ns-section ns-achievement bg-black py-120 position-relative z-1" id="achievements" aria-labelledby="achievements-heading">
-                <div class="container tw-container-1800-px">
-                    <div class="row gy-5 align-items-center">
-                        <div class="${poster ? "col-lg-7" : "col-12"}">
-                            <div class="ns-achievement-body" data-aos="fade-up" data-aos-duration="1000">
-                                <p class="ns-eyebrow ns-eyebrow--dark">${ICON.trophy} ${esc(a.eyebrow)}</p>
-                                <h2 class="ns-section-title text-white" id="achievements-heading">${esc(a.title)}</h2>
-                                <div class="ns-ranks">${badges}
-                                </div>
-                                <dl class="ns-stats">${stats}</dl>
-                                <p class="ns-text ns-text--dark">${esc(a.description)}</p>
-                                <p class="ns-note">${esc(a.note)}</p>
-                                <a class="tw-hover-btn bg-white text-black fw-bold tw-py-3 tw-px-8 tw-rounded-md d-inline-block hover-text-black"
-                                    href="${esc(a.profileUrl)}" ${ext()}>${esc(a.profileLabel)} ${ICON.external}</a>
-                            </div>
-                        </div>${poster}
+        <section class="ns-section ns-hackindia" id="achievements" aria-labelledby="achievements-heading">
+            <div class="ns-container">
+                <div class="ns-hi-grid">
+                    <div class="ns-hi-copy" data-reveal>
+                        <p class="ns-index"><span>04</span> ${ICON.trophy} Signature Achievement</p>
+                        <h2 class="ns-h2" id="achievements-heading">${esc(a.title)}</h2>
+                        <p class="ns-lead">${esc(a.description)}</p>
+                        <dl class="ns-hi-stats">${badges}${stats}
+                        </dl>
+                        <p class="ns-disclaimer"><i class="ph ph-info" aria-hidden="true"></i> ${esc(a.note)}</p>
+                        <a class="ns-btn ns-btn--primary ns-btn--lg" href="${esc(a.profileUrl)}" ${ext()} data-magnetic>
+                            <span>${esc(a.profileLabel)}</span> ${ICON.external}
+                        </a>
+                    </div>
+                    <div class="ns-hi-stage" data-reveal data-tilt>
+                        <div class="ns-hi-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+                        <p class="ns-hi-giant" aria-hidden="true">${esc(first)}</p>${visual}
+                        ${second ? `<p class="ns-hi-tag" aria-hidden="true"><b>${esc(second.value)}</b> ${esc(second.label)}</p>` : ""}
+                        <p class="ns-hi-tag ns-hi-tag--global" aria-hidden="true"><b>${esc(first)}</b> ${esc(a.badges[0]?.label || "")}</p>
                     </div>
                 </div>
-            </section>`;
+            </div>
+        </section>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -158,86 +263,117 @@ function renderHackathons(data, certsById) {
     .map((h, i) => {
       const date = formatDate(h.date);
       const meta = [
-        h.organizers?.length ? `<li>${ICON.globe}<span><span class="visually-hidden">Organized by </span>${esc(h.organizers.join(" × "))}</span></li>` : "",
-        h.location ? `<li>${ICON.pin}<span><span class="visually-hidden">Location: </span>${esc(h.location)}</span></li>` : "",
-        date ? `<li>${ICON.calendar}<time datetime="${date.iso}">${esc(date.text)}</time></li>` : "",
-        h.team ? `<li>${ICON.users}<span>${esc(Array.isArray(h.team) ? "Team: Naresh Suthar, " + h.team.join(", ") : h.team)}</span></li>` : "",
+        h.organizers?.length
+          ? `<li>${ICON.globe}<span><span class="sr-only">Organized by </span>${esc(h.organizers.join(" × "))}</span></li>`
+          : "",
+        h.location
+          ? `<li>${ICON.pin}<span><span class="sr-only">Location: </span>${esc(h.location)}</span></li>`
+          : "",
+        date
+          ? `<li>${ICON.calendar}<time datetime="${date.iso}">${esc(date.text)}</time></li>`
+          : "",
+        h.team
+          ? `<li>${ICON.users}<span>${esc(Array.isArray(h.team) ? "Team: Naresh Suthar, " + h.team.join(", ") : h.team)}</span></li>`
+          : "",
       ].join("");
+
+      const focusPills = h.focus?.length
+        ? `<div class="ns-hack-pills">${h.focus.map((f) => `<span>${ICON.check}${esc(f)}</span>`).join("")}</div>`
+        : "";
+
       const project = h.project
         ? `
-                                <div class="ns-hack-project">
-                                    <h4 class="ns-hack-project-title">Project: ${esc(h.project.name)} <span>— ${esc(h.project.tagline)}</span></h4>
-                                    <ul class="ns-checklist ns-checklist--compact">${h.project.features.map((f) => `<li>${ICON.check}<span>${esc(f)}</span></li>`).join("")}</ul>
-                                    ${pills(h.project.tech)}
-                                </div>`
+                            <div class="ns-hack-study">
+                                <h4>Case Study: ${esc(h.project.name)} <span>${esc(h.project.tagline)}</span></h4>
+                                <ul class="ns-checklist">${h.project.features.map((f) => `<li>${ICON.check}<span>${esc(f)}</span></li>`).join("")}</ul>
+                                ${tagList(h.project.tech, h.project.name + " technologies")}
+                            </div>`
         : "";
+
       const cert = h.certificate && certsById.get(h.certificate);
       const certBtn = cert
-        ? `<a class="ns-link-btn" href="${esc(cert.file)}" data-cert-open="${esc(cert.id)}" ${ext()}>${ICON.cert} View Certificate<span class="visually-hidden"> for ${esc(h.name)}</span></a>`
+        ? `<div class="ns-hack-actions"><a class="ns-btn ns-btn--ghost ns-btn--sm" href="${esc(cert.file)}" data-cert-open="${esc(cert.id)}" data-cursor="View certificate" ${ext()}>${ICON.cert} <span>View Certificate</span><span class="sr-only"> for ${esc(h.name)}</span></a></div>`
         : "";
+
       return `
-                        <li class="ns-hack" data-aos="fade-up" data-aos-duration="1000">
-                            <span class="ns-hack-index" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
-                            <article class="ns-card ns-hack-card" aria-labelledby="hack-${esc(h.id)}">
-                                <div class="ns-hack-head">
-                                    <h3 class="ns-card-title" id="hack-${esc(h.id)}">${esc(h.name)}</h3>
-                                    <span class="ns-result ns-result--${esc(h.result.toLowerCase())}">${esc(h.result)}</span>
-                                </div>
-                                <ul class="ns-meta">${meta}</ul>
-                                <p class="ns-text">${esc(h.description)}</p>${project}
-                                ${certBtn}
-                            </article>
-                        </li>`;
+                    <li class="ns-hack-item" id="hack-${esc(h.id)}" data-reveal>
+                        <span class="ns-hack-node" aria-hidden="true"><span>${String(i + 1).padStart(2, "0")}</span></span>
+                        <article class="ns-hack-card${h.project ? " ns-hack-card--case" : ""}" data-spotlight aria-labelledby="hack-title-${esc(h.id)}">
+                            <div class="ns-hack-head">
+                                <h3 id="hack-title-${esc(h.id)}">${esc(h.name)}</h3>
+                                <span class="ns-status-pill ns-status-pill--${esc(h.result.toLowerCase())}">${esc(h.result)}</span>
+                            </div>
+                            <ul class="ns-hack-meta">${meta}</ul>
+                            <p class="ns-hack-desc">${esc(h.description)}</p>${focusPills}${project}${certBtn}
+                        </article>
+                    </li>`;
     })
     .join("");
+
   return `
-            <section class="ns-section py-120 position-relative z-1" id="hackathons" aria-labelledby="hackathons-heading">
-                <div class="container tw-container-1800-px">${sectionHead("Hackathon Journey", "Hackathons", "hackathons-heading", "Theory teaches you syntax, but hackathons teach you real software engineering: fast decisions, teamwork and shipping under strict deadlines.")}
-                    <ol class="ns-timeline">${items}
-                    </ol>
-                </div>
-            </section>`;
+        <section class="ns-section ns-hackathons" id="hackathons" aria-labelledby="hackathons-heading">
+            <div class="ns-container">${secHead(
+              "05",
+              "Hackathon Journey",
+              "hackathons-heading",
+              "Six Engineering Sprints",
+              "Rapid architecture, live debugging, and shipping real software under 24–36 hour deadlines.",
+            )}
+                <ol class="ns-timeline" data-timeline>
+                    <li class="ns-timeline-rail" aria-hidden="true"><span class="ns-timeline-fill"></span></li>${items}
+                </ol>
+            </div>
+        </section>`;
 }
 
 /* ------------------------------------------------------------------ */
 
 function renderCertificates(data, available) {
-  if (!available.length) return "";
-  const groups = data.categories
-    .map((cat) => {
-      const certs = available.filter((c) => c.category === cat.id);
-      if (!certs.length) return "";
-      const cards = certs
-        .map((c) => {
-          const date = formatDate(c.date);
-          const thumb = c.thumb
-            ? `<img src="${esc(c.thumb.src)}" alt="" width="${c.thumb.width}" height="${c.thumb.height}" loading="lazy" decoding="async" />`
-            : `<span class="ns-cert-placeholder" aria-hidden="true">${ICON.file}</span>`;
-          return `
-                            <li class="ns-cert" data-aos="fade-up" data-aos-duration="1000">
-                                <article class="ns-card ns-cert-card" aria-labelledby="${esc(c.id)}-title">
-                                    <a class="ns-cert-thumb" href="${esc(c.file)}" data-cert-open="${esc(c.id)}" ${ext()} tabindex="-1" aria-hidden="true">${thumb}</a>
-                                    <div class="ns-cert-body">
-                                        <p class="ns-cert-award">${esc(c.title)}</p>
-                                        <h4 class="ns-cert-title" id="${esc(c.id)}-title">${esc(c.event)}</h4>
-                                        <p class="ns-cert-issuer">${esc(c.issuer)}${date ? ` · <time datetime="${date.iso}">${esc(date.text)}</time>` : ""}</p>
-                                        <a class="ns-link-btn" href="${esc(c.file)}" data-cert-open="${esc(c.id)}" ${ext()}>${ICON.cert} View Certificate<span class="visually-hidden">: ${esc(c.event)}</span></a>
-                                    </div>
-                                </article>
-                            </li>`;
-        })
-        .join("");
-      return `
-                    <div class="ns-cert-group">
-                        <h3 class="ns-cert-group-title">${esc(cat.label)}</h3>
-                        <ul class="ns-cert-grid">${cards}
-                        </ul>
-                    </div>`;
-    })
-    .join("");
+  const catLabels = new Map(data.categories.map((c) => [c.id, c.label]));
+  const usedCats = data.categories.filter((cat) => available.some((c) => c.category === cat.id));
+  const filterBtns = [
+    `<button type="button" class="ns-filter-btn is-active" data-cert-filter="all" aria-pressed="true">All <span>${String(available.length).padStart(2, "0")}</span></button>`,
+    ...usedCats.map(
+      (cat) =>
+        `<button type="button" class="ns-filter-btn" data-cert-filter="${esc(cat.id)}" aria-pressed="false">${esc(cat.label)}</button>`,
+    ),
+  ].join("");
 
-  // Metadata for the viewer (certificates.js); type="application/json" is
-  // data, not script, so the CSP allows it.
+  let bodyHtml = "";
+  if (available.length) {
+    const cards = available
+      .map((c) => {
+        const date = formatDate(c.date);
+        const thumb = c.thumb
+          ? `<img src="${esc(c.thumb.src)}" alt="" width="${c.thumb.width}" height="${c.thumb.height}" loading="lazy" decoding="async" />`
+          : `<span class="ns-cert-pdf-badge" aria-hidden="true">${ICON.file}</span>`;
+        return `
+                    <li class="ns-cert-card" data-cert-cat="${esc(c.category)}" data-reveal data-tilt>
+                        <a class="ns-cert-thumb" href="${esc(c.file)}" data-cert-open="${esc(c.id)}" data-cursor="View certificate" ${ext()} tabindex="-1" aria-hidden="true">${thumb}<span class="ns-cert-kind">${c.kind === "pdf" ? "PDF" : "IMG"}</span></a>
+                        <div class="ns-cert-body">
+                            <p class="ns-cert-cat">${esc(catLabels.get(c.category) || c.category)}</p>
+                            <h3 class="ns-cert-title">${esc(c.event)}</h3>
+                            <p class="ns-cert-issuer">${esc(c.title)} · ${esc(c.issuer)}${date ? ` · <time datetime="${date.iso}">${esc(date.text)}</time>` : ""}</p>
+                            <a class="ns-btn ns-btn--ghost ns-btn--sm" href="${esc(c.file)}" data-cert-open="${esc(c.id)}" data-cursor="View certificate" ${ext()}>
+                                ${ICON.cert} <span>View Certificate</span><span class="sr-only">: ${esc(c.event)}</span>
+                            </a>
+                        </div>
+                    </li>`;
+      })
+      .join("");
+    bodyHtml = `<ul class="ns-cert-grid">${cards}</ul>`;
+  } else {
+    bodyHtml = `
+                <div class="ns-cert-empty" data-reveal>
+                    <span class="ns-cert-empty-icon" aria-hidden="true">${ICON.cert}</span>
+                    <div>
+                        <h3>Verified credentials vault</h3>
+                        <p>Original hackathon, technical course, and professional certification files appear here once uploaded. Placeholder entries without verified files are intentionally omitted.</p>
+                    </div>
+                    <a class="ns-btn ns-btn--ghost ns-btn--sm" href="#hackathons">View Hackathon History</a>
+                </div>`;
+  }
+
   const viewerData = available.map((c) => ({
     id: c.id,
     file: c.file,
@@ -247,16 +383,23 @@ function renderCertificates(data, available) {
     title: c.title,
     date: formatDate(c.date)?.text || null,
   }));
+
   return `
-            <section class="ns-section ns-certificates py-120 position-relative z-1" id="certificates" aria-labelledby="certificates-heading">
-                <div class="container tw-container-1800-px">${sectionHead("Credentials", "Certificates", "certificates-heading", "Select a certificate to view it in full, zoom in, open the original or download it.")}${groups}
-                </div>
-                <script type="application/json" id="certificate-data">${JSON.stringify(viewerData).replace(/</g, "\\u003c")}</script>
-            </section>`;
+        <section class="ns-section ns-certs" id="certificates" aria-labelledby="certificates-heading">
+            <div class="ns-container">${secHead(
+              "06",
+              "Credentials",
+              "certificates-heading",
+              "Certificate Gallery",
+              "Verified certificates across hackathons, technical courses, and professional certifications. Supports high-resolution zoom, PDF preview, and download.",
+            )}
+                ${available.length ? `<div class="ns-filter-bar" role="group" aria-label="Filter certificates by category">${filterBtns}</div>` : ""}
+                ${bodyHtml}
+            </div>
+            <script type="application/json" id="certificate-data">${JSON.stringify(viewerData).replace(/</g, "\\u003c")}</script>
+        </section>`;
 }
 
-/* ------------------------------------------------------------------ */
-/* Images referenced by the data                                       */
 /* ------------------------------------------------------------------ */
 
 async function webpCopy(root, file, widths, quality = 80) {
@@ -282,7 +425,6 @@ export async function buildSections(root, log = console.log) {
   const hackathons = read("hackathons.json");
   const certificates = read("certificates.json");
 
-  // Duplicate guard (each hackathon and certificate exactly once).
   for (const [label, list] of [["hackathon", hackathons.items], ["certificate", certificates.items]]) {
     const seen = new Set();
     for (const it of list) {
@@ -291,10 +433,10 @@ export async function buildSections(root, log = console.log) {
     }
   }
   const allowedResults = new Set(["Participant", "Finalist", "Winner"]);
-  for (const h of hackathons.items)
+  for (const h of hackathons.items) {
     if (!allowedResults.has(h.result)) throw new Error(`Hackathon ${h.id}: result must be Participant, Finalist or Winner`);
+  }
 
-  // Experience screenshots
   for (const it of experience.items) {
     if (it.screenshot) {
       const [out] = await webpCopy(root, it.screenshot, [900]);
@@ -302,14 +444,12 @@ export async function buildSections(root, log = console.log) {
     }
   }
 
-  // Poster
   const a = achievements.hackindia;
   if (a.poster) {
     const outs = await webpCopy(root, a.poster, [640, 1080], 85);
     a.posterWebp = { ...outs.at(-1), srcset: outs.map((o) => `${o.src} ${o.width}w`).join(", ") };
   }
 
-  // Certificates: only entries with a real file are shown.
   const available = [];
   for (const c of certificates.items) {
     if (!c.file) continue;
@@ -329,26 +469,18 @@ export async function buildSections(root, log = console.log) {
     renderCertificates(certificates, available),
   ].join("\n");
 
-  // Write into index.html
   const indexPath = path.join(root, "index.html");
   let page = fs.readFileSync(indexPath, "utf8");
   const nl = page.includes("\r\n") ? "\r\n" : "\n";
   page = page.replace(/\r\n/g, "\n");
-  const block = `${BEGIN}${html}\n            ${END}`;
+  const block = `${BEGIN}${html}\n        ${END}`;
   if (page.includes(BEGIN)) {
     const i = page.indexOf(BEGIN), j = page.indexOf(END) + END.length;
     page = page.slice(0, i) + block + page.slice(j);
-  } else if (page.includes(LEGACY_MARKER)) {
-    page = page.replace(LEGACY_MARKER, block);
-  } else throw new Error("index.html has no section marker");
-
-  // Menu link to the certificate gallery only when it exists.
-  const certLi = '\n                                <li><a href="#certificates">Certificates</a></li>';
-  if (available.length && !page.includes(certLi)) {
-    page = page.replace('<li><a href="#hackathons">Hackathons</a></li>', '<li><a href="#hackathons">Hackathons</a></li>' + certLi);
-  } else if (!available.length) {
-    page = page.replace(certLi, "");
+  } else {
+    throw new Error("index.html has no section marker");
   }
+
   fs.writeFileSync(indexPath, page.replace(/\n/g, nl));
   return { certificates: available.length };
 }

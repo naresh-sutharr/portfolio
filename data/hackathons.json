@@ -12,7 +12,8 @@
       "date": null,
       "team": null,
       "result": "Participant",
-      "description": "Participated in the Adobe University Hackathon, gaining practical experience in rapid prototyping, architecture decisions, problem-solving, clean coding and shipping functional solutions under strict deadlines.",
+      "description": "Shipped a functional prototype under strict hackathon time limits.",
+      "focus": ["Rapid Prototyping", "Architecture Decisions", "Clean Code"],
       "certificate": "cert-adobe-university-hackathon"
     },
     {
@@ -29,7 +30,8 @@
         "Parth Tuptewar"
       ],
       "result": "Participant",
-      "description": "A 24-hour build at Odoo India HQ: we took an ambitious concept from raw architecture to a working product, defended our data model in front of mentors and debugged edge cases through the night as a team.",
+      "description": "24-hour sprint at Odoo India HQ: went from architecture to working product and defended our data model before mentors.",
+      "focus": ["24h Sprint", "Mentor Data-Model Defense", "Team Execution"],
       "project": {
         "name": "PeoplePay360",
         "tagline": "Enterprise HR & Payroll Ecosystem",
@@ -39,12 +41,12 @@
           "Tailwind CSS"
         ],
         "features": [
-          "Connected employee lifecycle: profiles, attendance and leave balances linked to active contracts",
-          "Attendance and leave management",
-          "Two-step payroll wizard with batch payroll creation",
-          "Dynamic salary rules for Basic, HRA, PF and Loss of Pay (LOP)",
-          "Payroll anomaly alerts, such as missing bank or IFSC details",
-          "Executive payroll insights",
+          "Employee lifecycle: profiles, attendance & leaves linked to active contracts",
+          "Attendance & leave balance sync",
+          "Two-step batch payroll creation wizard",
+          "Dynamic salary rules (Basic, HRA, PF, Loss of Pay)",
+          "Anomaly alerts for missing bank or IFSC details",
+          "Executive payroll insights & summaries",
           "Printable PDF payslips"
         ]
       },
@@ -58,7 +60,8 @@
       "date": null,
       "team": null,
       "result": "Participant",
-      "description": "Built, broke and fixed things on the fly with my team, collaborating on rapid prototyping and practical problem-solving to ship a working prototype under strict time limits.",
+      "description": "Collaborated in Parul University's internal qualifier to prototype and ship under tight deadlines.",
+      "focus": ["Team Collaboration", "Rapid Prototyping", "Problem Solving"],
       "certificate": "cert-sih-2026-internal"
     },
     {
@@ -71,7 +74,8 @@
       "date": null,
       "team": "Team Google",
       "result": "Participant",
-      "description": "From late-night brainstorming to fixing last-minute bugs right before the presentation: brainstorming, implementation, debugging and presenting a prototype under time pressure.",
+      "description": "Brainstormed, built, debugged last-minute edge cases, and presented a live prototype in Jaipur.",
+      "focus": ["Live Pitch", "Rapid Debugging", "North India Region"],
       "certificate": "cert-hackindia-spark-12"
     },
     {
@@ -84,7 +88,8 @@
       "date": null,
       "team": "Team SIC",
       "result": "Participant",
-      "description": "Hours of brainstorming, troubleshooting and building alongside other developers, with practical experience in teamwork, technical problem-solving, live debugging and rapid development.",
+      "description": "Collaborated with Team SIC at NIT Delhi on live debugging, teamwork, and rapid delivery.",
+      "focus": ["NCR Region", "Teamwork", "Live Debugging"],
       "certificate": "cert-hackindia-spark-6"
     },
     {
@@ -97,7 +102,8 @@
       "date": "2026-06-05",
       "team": null,
       "result": "Participant",
-      "description": "Participated as a first-year B.Tech student, focusing on sustainability, innovation, problem-solving and technology-driven solutions.",
+      "description": "First-year B.Tech hackathon entry focused on sustainability and practical engineering solutions.",
+      "focus": ["Sustainability", "Innovation", "First-Year Sprint"],
       "certificate": "cert-environment-hackathon-2026"
     }
   ]

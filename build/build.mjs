@@ -7,15 +7,12 @@
  *   npm run build    (after editing any source CSS/JS/images below)
  *
  * Outputs
- *   assets/css/styles.min.css   fonts + icons + Bootstrap + AOS + main + custom,
- *                               with selectors unused by index.html/JS removed
- *   assets/js/bundle.min.js     every runtime script, in the original order
+ *   assets/css/styles.min.css       fonts + icons + 2027 design system, purged & minified
+ *   assets/js/bundle.min.js         runtime scripts (portfolio.js + certificates.js)
  *   assets/fonts/phosphor-*.woff2   icon fonts reduced to the icons in use
- *   assets/images/**.webp       resized WebP copies of the page images
- *   index.html (sections)       Experience / Achievements / Hackathons /
- *                               Certificates, rendered from data/*.json
- *
- * Icon subsetting needs Python with fontTools:  pip install fonttools brotli
+ *   assets/images/**.webp           resized WebP copies of the page images
+ *   index.html (sections)           Experience / Achievements / Hackathons /
+ *                                   Certificates, rendered from data/*.json
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -25,6 +22,7 @@ import { PurgeCSS } from "purgecss";
 import { transform as transformCss } from "lightningcss";
 import { minify as minifyJs } from "terser";
 import sharp from "sharp";
+import { build as esbuild } from "esbuild";
 import { buildSections } from "./sections.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -32,78 +30,53 @@ const r = (...p) => path.join(ROOT, ...p);
 const read = (p) => fs.readFileSync(r(p), "utf8");
 const kib = (n) => (n / 1024).toFixed(1) + " KiB";
 
-/* ------------------------------------------------------------------ */
-/* Inputs                                                              */
-/* ------------------------------------------------------------------ */
-
-// Runtime scripts, in load order. Not bundled because nothing on the page
-// uses them: swiper-bundle.min.js (no sliders), magnific-popup.min.js (no
-// popups), boostrap.bundle.min.js (no Bootstrap JS components),
-// gsap/chroma.min.js (only used by an .animated-title that is not on the page),
-// phosphor-icon.js (replaced by self-hosted, subset icon fonts).
 const JS_FILES = [
-  "assets/js/jquery-3.7.1.min.js",
-  "assets/js/aos.js",
-  "assets/js/jquery.marquee.min.js",
-  "assets/js/purecounter.js",
-  "assets/js/gsap/gsap.js",
-  "assets/js/gsap/gsap-scroll-to-plugin.js",
-  "assets/js/gsap/gsap-scroll-smoother.js",
-  "assets/js/gsap/gsap-scroll-trigger.js",
-  "assets/js/gsap/gsap-split-text.js",
-  "assets/js/slider-active.js",
-  "assets/js/custom-gsap.js",
-  "assets/js/main.js",
-  "assets/js/tw-cursor.js",
-  "assets/js/site.js",
+  "assets/js/portfolio.js",
+  "assets/js/fx.js",
+  "assets/js/exe.js",
   "assets/js/certificates.js",
 ];
 
-// Stylesheets, in cascade order. swiper-bundle.css and magnific-popup.css
-// are dropped for the same reason as their scripts.
 const CSS_FILES = [
   "assets/css/fonts.css",
-  "build/.phosphor.css", // generated below
-  "assets/css/bootstrap.min.css",
-  "assets/css/aos.css",
-  "assets/css/main.css",
-  "assets/css/custom.css",
-  "assets/css/sections.css",
+  "build/.phosphor.css",
+  "assets/css/design-system.css",
 ];
 
-// Files PurgeCSS scans for class names that are in use.
-const CONTENT_FILES = ["index.html", ...JS_FILES.filter((f) => !f.includes("/gsap/"))];
+const CONTENT_FILES = ["index.html", "404.html", ...JS_FILES];
 
-// Classes added at runtime by scripts (some are built from strings that a
-// scanner cannot see), kept even if they do not appear in the HTML.
 const SAFELIST = {
   standard: [
-    "fixed-header", "opened", "apply", "animated-text", "back-to-top-btn-show",
-    "with-blur", "ball-view", "mask", "split-line", "expanded", "dropdown-opened",
-    "dropdown-toggle-btn", "current", "mleave", "active", "show", "is-mobile",
-    /^mask-\d$/, /^aos-/, /^js-marquee/, /^tw-offcanvas/,
+    "is-scrolled", "is-active", "is-open", "is-visible", "is-ok", "is-err",
+    "is-zoomed", "is-live", "is-lit", "is-key", "is-tilting", "is-on",
+    "is-hidden", "is-link", "is-label", "is-text", "is-press", "is-project",
+    "is-tech", "is-mile", "has-cursor", "js-ready", "ns-w",
+    "ns-cursor", "ns-cursor-dot", "ns-cursor-ring", "ns-cursor-shape", "ns-cursor-label",
+    "ns-viewer-open", "ns-viewer", "ns-viewer-inner", "ns-viewer-bar",
+    "ns-viewer-heading", "ns-viewer-title", "ns-viewer-meta", "ns-viewer-tools",
+    "ns-viewer-zoom", "ns-viewer-zoom-label", "ns-viewer-btn",
+    "ns-viewer-btn--text", "ns-viewer-btn--accent", "ns-viewer-stage",
+    "ns-viewer-img", "ns-viewer-pdf", "ns-viewer-pdf-fallback", "ns-viewer-hint",
+    "ns-exe-open", "ns-exe", "ns-exe-shell", "ns-exe-bar", "ns-exe-dots",
+    "ns-exe-title", "ns-exe-sys", "ns-exe-close", "ns-exe-body", "ns-exe-map",
+    "ns-exe-canvas", "ns-exe-map-head", "ns-exe-legend", "ns-exe-node",
+    "ns-exe-map-hint", "ns-exe-term", "ns-exe-out", "ns-exe-line", "ns-exe-gap",
+    "ns-exe-quick", "ns-exe-cmd", "ns-exe-form", "ns-exe-prompt", "ns-exe-input",
+    "t-cmd", "t-dim", "t-acc", "t-ok", "t-warn", "t-head", "t-big", "t-bar", "t-link", "t-btn",
+    "ns-cert-grid", "ns-cert-card", "ns-cert-thumb", "ns-cert-pdf-badge",
+    "ns-cert-body", "ns-cert-cat", "ns-cert-title", "ns-cert-issuer",
+    "ns-filter-bar", "ns-filter-btn", "ns-poster-stage",
   ],
-  greedy: [/data-aos/, /data-kind/], // data-kind is set via dataset.kind in certificates.js
+  greedy: [/data-/, /^ns-exe/, /^t-/, /^is-/, /^has-/],
 };
 
-// Images: source -> WebP outputs. `width` is the largest size the layout
-// shows (×2 for retina where the source allows it).
 const IMAGES = [
-  { src: "assets/images/shapes/banner-three-man.png", out: [{ width: 469 }], quality: 82 },
-  { src: "assets/images/thumbs/about-three-thumb.jpg", out: [{ width: 970 }] },
-  { src: "assets/images/thumbs/portfolio-three-thumb1.jpg", out: [{ width: 765 }, { width: 480, suffix: "-480" }] },
-  { src: "assets/images/thumbs/portfolio-three-thumb2.jpg", out: [{ width: 765 }, { width: 480, suffix: "-480" }] },
-  { src: "assets/images/thumbs/portfolio-three-thumb3.jpg", out: [{ width: 765 }, { width: 480, suffix: "-480" }] },
-  { src: "assets/images/thumbs/service-three-thumb1.png", out: [{ width: 552 }] },
-  { src: "assets/images/thumbs/service-three-thumb2.png", out: [{ width: 552 }] },
-  { src: "assets/images/thumbs/service-three-thumb3.png", out: [{ width: 552 }] },
-  { src: "assets/images/thumbs/service-three-thumb4.png", out: [{ width: 552 }] },
-  { src: "assets/images/thumbs/footer-three-thumb.jpg", out: [{ width: 320 }] },
-  { src: "assets/images/shapes/footer-three-bg-shape.png", out: [{ width: 1920 }], quality: 75 },
-  { src: "assets/images/thumbs/team-img1.png", out: [{ width: 52 }] },
-  { src: "assets/images/thumbs/team-img2.png", out: [{ width: 52 }] },
-  { src: "assets/images/thumbs/team-img3.png", out: [{ width: 52 }] },
-  { src: "assets/images/thumbs/team-img4.png", out: [{ width: 52 }] },
+  { src: "assets/images/shapes/banner-three-man.png", out: [{ width: 469 }], quality: 84 },
+  { src: "assets/images/thumbs/about-three-thumb.jpg", out: [{ width: 800 }, { width: 600, suffix: "-600" }, { width: 480, suffix: "-480" }], quality: 82 },
+  { src: "assets/images/thumbs/footer-three-thumb.jpg", out: [{ width: 720 }, { width: 480, suffix: "-480" }], quality: 84 },
+  ...["jobgold", "tulsi", "wedding", "growwit"].map((n) => ({
+    src: `assets/images/projects/${n}.png`, out: [{ width: 1200 }, { width: 640, suffix: "-640" }], quality: 80,
+  })),
 ];
 
 const PHOSPHOR = r("node_modules/@phosphor-icons/web/src");
@@ -121,11 +94,9 @@ function buildIcons() {
   let css = "/* Generated by build/build.mjs: Phosphor icons subset */\n";
 
   for (const w of weights) {
-    // Icon names used together with this weight's base class, e.g. class="ph ph-github-logo".
     const re = new RegExp(`class=["'][^"']*\\b${w.cls.replace("-", "\\-")}\\s+(?:[\\w-]+\\s+)*?ph-([a-z0-9-]+)`, "g");
     const names = new Set();
     for (const m of sources.matchAll(re)) names.add(m[1]);
-    // Icons inserted by scripts with the regular weight (e.g. main.js dropdown caret).
     if (w.cls === "ph") for (const m of sources.matchAll(/class=\\?['"]ph ph-([a-z0-9-]+)/g)) names.add(m[1]);
     names.delete("bold");
     if (!names.size) continue;
@@ -169,7 +140,6 @@ async function buildCss() {
     variables: false,
     keyframes: true,
     fontFace: false,
-    // Keep classes containing ':' or '/' and attribute-style tokens intact.
     defaultExtractor: (content) => content.match(/[\w-/:%.]+(?<!:)/g) || [],
   });
   const joined = purged.map((p) => p.css).join("\n");
@@ -177,9 +147,9 @@ async function buildCss() {
     filename: "styles.css",
     code: Buffer.from(joined),
     minify: true,
-    errorRecovery: true, // the template has a few invalid media queries; keep going like browsers do
+    errorRecovery: true,
   });
-  if (warnings.length) console.log(`  css: ${warnings.length} parser warning(s) in template CSS (recovered)`);
+  if (warnings.length) console.log(`  css: ${warnings.length} parser warning(s)`);
   fs.writeFileSync(r("assets/css/styles.min.css"), code);
   const before = raw.reduce((n, f) => n + Buffer.byteLength(f.raw), 0);
   console.log(`  css: ${kib(before)} -> ${kib(code.length)}`);
@@ -190,8 +160,6 @@ async function buildCss() {
 /* ------------------------------------------------------------------ */
 
 async function buildJs() {
-  // Each file is wrapped in its own statement boundary; they are classic
-  // scripts that rely on globals (jQuery, gsap), so order is preserved.
   const parts = JS_FILES.map((f) => `/* ${f} */\n${read(f).replace(/\/\/# sourceMappingURL=.*$/gm, "")}\n;`);
   const result = await minifyJs(parts.join("\n"), {
     compress: { passes: 2 },
@@ -203,12 +171,32 @@ async function buildJs() {
   console.log(`  js:  ${kib(before)} -> ${kib(result.code.length)}`);
 }
 
+/* WebGL universe: three.js tree-shaken into one lazily imported module */
+async function buildUniverse() {
+  const outfile = r("assets/js/universe.min.js");
+  await esbuild({
+    entryPoints: [r("assets/js/src/universe.mjs")],
+    bundle: true, minify: true, format: "esm", target: "es2020",
+    outfile, legalComments: "none", logLevel: "warning",
+  });
+  console.log(`  universe: ${kib(fs.statSync(outfile).size)} (lazy)`);
+}
+
+/* Fonts: copy the variable latin subsets from @fontsource-variable */
+function buildFonts() {
+  const map = [
+    ["@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2", "space-grotesk-latin.woff2"],
+    ["@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2", "manrope-latin.woff2"],
+  ];
+  for (const [from, to] of map) fs.copyFileSync(r("node_modules", from), r("assets/fonts", to));
+  console.log("  fonts: space-grotesk, manrope");
+}
+
 /* ------------------------------------------------------------------ */
 /* Images                                                              */
 /* ------------------------------------------------------------------ */
 
 async function buildFavicons() {
-  // logo.png (630x667) is too heavy for a favicon; make small square icons.
   const square = (size) =>
     sharp(r("logo.png")).resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png({ compressionLevel: 9 });
   await square(48).toFile(r("favicon-48.png"));
@@ -224,7 +212,7 @@ async function buildImages() {
       const width = Math.min(o.width, meta.width);
       await sharp(r(img.src))
         .resize({ width, withoutEnlargement: true })
-        .webp({ quality: img.quality || 78, effort: 6, alphaQuality: 90 })
+        .webp({ quality: img.quality || 80, effort: 6, alphaQuality: 90 })
         .toFile(dest);
       const { height } = await sharp(dest).metadata();
       console.log(`  img: ${path.relative(ROOT, dest)} ${width}x${height} ${kib(fs.statSync(dest).size)}`);
@@ -236,10 +224,10 @@ async function buildImages() {
 
 const only = process.argv[2];
 console.log("Building…");
-// Sections first: the icon subset and CSS purge scan the rendered HTML.
 if (!only || only === "sections" || only === "css") await buildSections(ROOT);
 if (!only || only === "icons" || only === "css") buildIcons();
 if (!only || only === "css") await buildCss();
-if (!only || only === "js") await buildJs();
+if (!only || only === "css") buildFonts();
+if (!only || only === "js") { await buildJs(); await buildUniverse(); }
 if (!only || only === "images") { await buildImages(); await buildFavicons(); }
 console.log("Done.");

@@ -11,10 +11,14 @@
     "build:sections": "node build/build.mjs sections"
   },
   "devDependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
     "@phosphor-icons/web": "2.1.1",
+    "esbuild": "^0.28.2",
     "lightningcss": "^1.33.0",
     "purgecss": "^9.1.0",
     "sharp": "^0.35.6",
-    "terser": "^5.51.4"
+    "terser": "^5.51.4",
+    "three": "^0.187.0"
   }
 }
